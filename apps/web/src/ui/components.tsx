@@ -125,8 +125,17 @@ export function ArtImage({
   );
 }
 
-/** The Bumper Goal wordmark (art), with the text logo as fallback. */
+/** Bumper Goal uses the same badge as the browser and Android launcher. */
 export function Logo({ big = false }: { big?: boolean }) {
+  const { t } = useTranslation();
+  if (!rakhtkan) {
+    return (
+      <span className={`logo logo--bumper ${big ? 'logo--big' : ''}`}>
+        <img className="logo__mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
+        <bdi>{t('app.name')}</bdi>
+      </span>
+    );
+  }
   return (
     <span className={`logo ${big ? 'logo--big' : ''}`} aria-label="Bumper Goal">
       <span className="logo__flick">Bumper</span> <span className="logo__kick">Goal</span>

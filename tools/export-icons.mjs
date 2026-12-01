@@ -1,31 +1,26 @@
-// Exports the app icons (web app manifest, Android/iOS home screen) from the
-// logo mark master into apps/web/public.
-//   node tools/export-icons.mjs
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Render install icons from the same vector mark used by the browser and game.
 import sharp from 'sharp';
+import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mark = join(root, 'art-source/masters/fk_logo_mark.png');
-const out = (file) => join(root, 'apps/web/public', file);
+const publicDir = new URL('../apps/web/public/', import.meta.url);
+const mark = fileURLToPath(new URL('favicon.svg', publicDir));
+const output = (file) => fileURLToPath(new URL(file, publicDir));
+const background = '#0e1630';
 
-const icon = (size, file) => sharp(mark).resize(size, size).png({ compressionLevel: 9 }).toFile(out(file));
-await icon(192, 'icon-192.png');
-await icon(512, 'icon-512.png');
-await icon(180, 'apple-touch-icon.png');
+for (const [size, file] of [
+  [192, 'icon-192.png'],
+  [512, 'icon-512.png'],
+  [180, 'apple-touch-icon.png'],
+]) {
+  const icon = sharp(mark, { density: 288 }).resize(size, size);
+  if (size === 180) icon.flatten({ background });
+  await icon.png({ compressionLevel: 9 }).toFile(output(file));
+}
 
-// Maskable: the art sits in the safe zone and the mark's own background colour
-// fills the rest, so Android's circle/squircle crop never cuts it.
-const { data } = await sharp(mark)
-  .extract({ left: 4, top: 4, width: 1, height: 1 })
-  .raw()
-  .toBuffer({ resolveWithObject: true });
-const background = { r: data[0], g: data[1], b: data[2], alpha: 1 };
-const inner = Math.round(512 * 0.78);
-const pad = (512 - inner) >> 1;
-await sharp(mark)
-  .resize(inner, inner)
-  .extend({ top: pad, bottom: 512 - inner - pad, left: pad, right: 512 - inner - pad, background })
+// Keep the full badge inside the maskable icon's central safe zone.
+await sharp(mark, { density: 288 })
+  .resize(400, 400)
+  .extend({ top: 56, bottom: 56, left: 56, right: 56, background })
+  .flatten({ background })
   .png({ compressionLevel: 9 })
-  .toFile(out('icon-maskable-512.png'));
-console.log(`icons written; background rgb(${data[0]}, ${data[1]}, ${data[2]})`);
+  .toFile(output('icon-maskable-512.png'));

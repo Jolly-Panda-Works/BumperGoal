@@ -100,6 +100,23 @@ a {
   font-family: var(--font);
 }
 
+.logo--bumper {
+  align-items: center;
+  gap: 0.22em;
+  direction: inherit;
+  color: #fff3cd;
+  text-shadow:
+    0 0.045em 0 #755019,
+    0 0.085em 0.12em #09162f;
+}
+
+.logo__mark {
+  display: block;
+  flex: none;
+  inline-size: 1.36em;
+  block-size: 1.36em;
+}
+
 .logo__flick {
   color: var(--c-text);
 }
