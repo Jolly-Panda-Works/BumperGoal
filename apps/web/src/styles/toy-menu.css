@@ -10,11 +10,31 @@ body .toy-menu {
   isolation: isolate;
   container-type: size;
   direction: ltr;
-  background: url('/assets/home/toy-stadium-white.webp') center / cover no-repeat;
   --toy-safe-left: max(18px, env(safe-area-inset-left));
   --toy-safe-right: max(18px, env(safe-area-inset-right));
   --toy-safe-top: max(12px, env(safe-area-inset-top));
   --toy-safe-bottom: max(18px, env(safe-area-inset-bottom));
+}
+.toy-menu > .boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--c-bg-deep);
+}
+.toy-menu__stage[data-loading='true'] {
+  visibility: hidden;
+}
+.toy-menu__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.toy-menu__car:has(.home-car-render[data-ready='true']) > .stadium-hero__fallback {
+  visibility: hidden;
 }
 .toy-menu__stage::before {
   content: '';

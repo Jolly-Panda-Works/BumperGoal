@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test';
 
+test('lobby stays hidden until the car renders its first frame', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('flickkick.profile.v1', JSON.stringify({ welcomed: true, tutorialDone: true }));
+  });
+  let releaseCar!: () => void;
+  const carMayLoad = new Promise<void>((resolve) => {
+    releaseCar = resolve;
+  });
+  await page.route(/\/assets\/cars\/[^/]+\.glb$/, async (route) => {
+    await carMayLoad;
+    await route.continue();
+  });
+  try {
+    await Promise.all([page.waitForRequest(/\/assets\/cars\/[^/]+\.glb$/), page.goto('/home')]);
+    await expect(page.locator('.toy-menu > .boot')).toBeVisible();
+    await expect(page.locator('.toy-menu__stage')).toBeHidden();
+  } finally {
+    releaseCar();
+  }
+  await expect(page.locator('.toy-menu > .boot')).toHaveCount(0);
+  await expect(page.locator('.toy-menu__car [data-ready="true"] canvas')).toBeVisible();
+  await expect(page.locator('.toy-menu__car .stadium-hero__fallback')).toBeHidden();
+});
+
 for (const [width, height, language] of [
   [1280, 720, 'en'],
   [844, 390, 'en'],

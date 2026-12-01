@@ -5,7 +5,7 @@ import { assetUrl } from '../game/art';
 import { cosmetics } from '@flickkick/config';
 
 /** Static showroom rendering of the equipped model; its camera preserves proportions. */
-export default function HomeCar({ model }: { model: string }) {
+export default function HomeCar({ model, onReady }: { model: string; onReady?: (model: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = ref.current!;
@@ -14,6 +14,7 @@ export default function HomeCar({ model }: { model: string }) {
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     } catch {
+      onReady?.(model);
       return;
     }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -31,6 +32,15 @@ export default function HomeCar({ model }: { model: string }) {
     rim.position.set(3, 2, -3);
     scene.add(rim);
     let root: THREE.Object3D | undefined;
+    let settled = false;
+    const finish = (rendered: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (rendered) host.dataset.ready = 'true';
+      onReady?.(model);
+    };
+    const timeout = setTimeout(() => finish(false), 12_000);
     const disposeTree = (tree: THREE.Object3D) => {
       const textures = new Set<THREE.Texture>();
       tree.traverse((o) => {
@@ -47,32 +57,30 @@ export default function HomeCar({ model }: { model: string }) {
     const render = () => {
       const w = host.clientWidth,
         h = host.clientHeight;
-      if (!w || !h) return;
+      if (!root || !w || !h) return;
       renderer.setSize(w, h);
       camera.aspect = w / h;
       // The stadium horizon is near mid-frame: view the car almost at pitch level.
       const direction = new THREE.Vector3(-1.5, 0.35, 2.2).normalize();
       camera.position.copy(direction);
       camera.lookAt(0, 0, 0);
-      let distance = 4;
-      if (root) {
-        // Fit all eight model bounds in camera space, leaving a 10% safe border.
-        const box = new THREE.Box3().setFromObject(root);
-        const rotation = camera.quaternion.clone().invert();
-        const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 0.9;
-        distance = 0;
-        for (const x of [box.min.x, box.max.x])
-          for (const y of [box.min.y, box.max.y])
-            for (const z of [box.min.z, box.max.z]) {
-              const p = new THREE.Vector3(x, y, z).applyQuaternion(rotation);
-              distance = Math.max(distance, p.z + Math.abs(p.x) / (tan * camera.aspect), p.z + Math.abs(p.y) / tan);
-            }
-      }
+      // Fit all eight model bounds in camera space, leaving a 10% safe border.
+      const box = new THREE.Box3().setFromObject(root);
+      const rotation = camera.quaternion.clone().invert();
+      const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * 0.9;
+      let distance = 0;
+      for (const x of [box.min.x, box.max.x])
+        for (const y of [box.min.y, box.max.y])
+          for (const z of [box.min.z, box.max.z]) {
+            const p = new THREE.Vector3(x, y, z).applyQuaternion(rotation);
+            distance = Math.max(distance, p.z + Math.abs(p.x) / (tan * camera.aspect), p.z + Math.abs(p.y) / tan);
+          }
       if (model.startsWith('ball:')) distance = 1.08 / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2);
       camera.position.copy(direction.multiplyScalar(distance));
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
+      finish(true);
     };
     host.appendChild(renderer.domElement);
     const observer = new ResizeObserver(render);
@@ -141,12 +149,11 @@ export default function HomeCar({ model }: { model: string }) {
       ball.rotation.set(0.2, 0.35, 0.15);
       scene.add(ball);
       render();
-      host.dataset.ready = 'true';
     } else
       new GLTFLoader().load(
         assetUrl(`cars/${model}.glb`),
         (gltf) => {
-          if (disposed) {
+          if (disposed || settled) {
             disposeTree(gltf.scene);
             return;
           }
@@ -158,21 +165,19 @@ export default function HomeCar({ model }: { model: string }) {
           root.position.copy(center.multiplyScalar(-scale));
           scene.add(root);
           render();
-          host.dataset.ready = 'true';
         },
         undefined,
-        () => {
-          /* Keep the static preview if WebGL or loading fails. */
-        },
+        () => finish(false),
       );
     return () => {
       disposed = true;
+      clearTimeout(timeout);
       observer.disconnect();
       if (root) disposeTree(root);
       renderer.dispose();
       renderer.domElement.remove();
       delete host.dataset.ready;
     };
-  }, [model]);
+  }, [model, onReady]);
   return <div className="home-car-render" ref={ref} aria-hidden="true" />;
 }

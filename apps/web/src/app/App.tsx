@@ -16,7 +16,8 @@ import { restoreLocalRankedProgress } from '../services/localRanked';
 import { connect } from '../services/online';
 import { useConfigRevision } from '../services/remoteConfig';
 import { useAssetsVersion } from '../services/assets';
-import { ErrorState, Logo, Spinner } from '../ui/components';
+import { Logo, Spinner } from '../ui/components';
+import { BootScreen } from '../ui/BootScreen';
 import { enableImmersiveMode } from '../services/device';
 import { Shell } from './Shell';
 import { rakhtkan } from '../services/gameVariant';
@@ -54,6 +55,7 @@ function useBoot(): [BootState, number, () => void] {
   const [progress, setProgress] = useState(0);
   const load = useCallback(() => {
     setState('loading');
+    setProgress(0);
     Promise.all([loadPhysics(), loadBaseAssets(profileStore.get().welcomed, setProgress)]).then(
       () => setState('ready'),
       () => setState('error'),
@@ -83,7 +85,6 @@ function OrientationNotice() {
 }
 
 export function App() {
-  const { t } = useTranslation();
   const settings = useSettings();
   useConfigRevision(); // screens read the balance objects directly; re-render when the server changes them
   useAssetsVersion(); // and when uploaded art finishes loading
@@ -113,21 +114,7 @@ export function App() {
   }, []);
 
   if (boot !== 'ready') {
-    return (
-      <div className="boot">
-        <div aria-label={t('app.name')}>
-          <Logo big />
-        </div>
-        {boot === 'loading' ? (
-          <>
-            <Spinner label={t('boot.loading')} />
-            <progress className="boot__progress" value={progress} max={1} aria-hidden="true" />
-          </>
-        ) : (
-          <ErrorState title={t('boot.failed')} onRetry={retry} />
-        )}
-      </div>
-    );
+    return <BootScreen progress={progress} onRetry={boot === 'error' ? retry : undefined} />;
   }
 
   return (

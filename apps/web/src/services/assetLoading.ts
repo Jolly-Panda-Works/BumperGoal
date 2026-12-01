@@ -2,9 +2,10 @@
 import { assetUrl, themeOf, uiUrl } from '../game/art';
 import { baseBundle, idleBundle, matchBundle, screenBundle } from '../game/assetBundles';
 import { createAssetStream } from './assetStream';
+import { rakhtkan } from './gameVariant';
 
 /** A stalled file must not hold the game back: the boot screen gives up waiting after this. */
-const BASE_WAIT_MS = 6_000;
+const BASE_WAIT_MS = 12_000;
 
 const stream = createAssetStream({
   fetchFile: async (url, signal) => {
@@ -28,9 +29,11 @@ function welcomePromo(): string | undefined {
 }
 
 export function loadBaseAssets(welcomed: boolean, onProgress: (share: number) => void): Promise<void> {
-  const base = stream.request(urls(baseBundle(welcomed ? undefined : welcomePromo())), 'now', (done, total) =>
-    onProgress(total ? done / total : 1),
-  );
+  const files = baseBundle(welcomed ? undefined : welcomePromo());
+  if (!rakhtkan) {
+    files.push(...idleBundle(), ...['/tutorial', '/play/ai', '/play/online', '/result'].flatMap(screenBundle));
+  }
+  const base = stream.request(urls(files), 'now', (done, total) => onProgress(total ? done / total : 1));
   return Promise.race([base, new Promise<void>((resolve) => setTimeout(resolve, BASE_WAIT_MS))]);
 }
 

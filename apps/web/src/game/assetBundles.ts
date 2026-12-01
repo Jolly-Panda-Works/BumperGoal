@@ -33,6 +33,7 @@ export function baseBundle(promo?: string): string[] {
     ...ui('wordmark', 'coin', 'gem', 'mode_online', 'mode_ai', 'mode_local'),
     'lobby/background.webp',
     'lobby/menu_background.webp',
+    'home/toy-stadium-white.webp',
     'lobby/card_blue.webp',
     'lobby/card_green.webp',
     'lobby/card_gold.webp',

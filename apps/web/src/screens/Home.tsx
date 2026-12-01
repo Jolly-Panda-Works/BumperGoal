@@ -1,5 +1,5 @@
 import { ShieldAvatar } from '../ui/ShieldAvatar';
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { assetUrl } from '../game/art';
@@ -9,7 +9,8 @@ import { formatNumber } from '../i18n';
 import { Dialog } from '../ui/components';
 import { useLocalInventory } from '../services/localInventory';
 import { ResourceMeters } from '../ui/ResourceMeters';
-const HomeCar = lazy(() => import('../ui/HomeCar'));
+import { BootScreen } from '../ui/BootScreen';
+import HomeCar from '../ui/HomeCar';
 /** Live controls over independent art layers; no text is baked into the scenery. */
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -18,6 +19,11 @@ export function HomeScreen() {
   const inventory = useLocalInventory();
   const dailyReady = inventory.lastDaily !== new Date().toDateString();
   const model = carModelForTeam(profile.teamId);
+  const ball = `ball:${profile.ballId}`;
+  const [carReady, setCarReady] = useState('');
+  const [ballReady, setBallReady] = useState('');
+  const [stadiumReady, setStadiumReady] = useState(false);
+  const loading = carReady !== model || ballReady !== ball || !stadiumReady;
   const modes = [
     { to: '/play/ai', title: t('home.playAI'), desc: t('home.playAIDesc') },
     { to: '/play/local', title: t('home.local2p'), desc: t('home.local2pDesc') },
@@ -25,7 +31,15 @@ export function HomeScreen() {
   ];
   return (
     <div className="screen home stadium-home toy-menu">
-      <div className="toy-menu__stage">
+      {loading && <BootScreen />}
+      <div className="toy-menu__stage" inert={loading} data-loading={loading}>
+        <img
+          className="toy-menu__backdrop"
+          src={assetUrl('home/toy-stadium-white.webp')}
+          alt=""
+          onLoad={() => setStadiumReady(true)}
+          onError={() => setStadiumReady(true)}
+        />
         <header className="toy-menu__header">
           <Link to="/profile" className="toy-profile" aria-label={t('nav.profile')}>
             <ShieldAvatar id={profile.avatarId} />
@@ -68,14 +82,10 @@ export function HomeScreen() {
         <div className="toy-menu__hero" aria-hidden="true">
           <div className="toy-menu__car">
             <img className="stadium-hero__fallback" src={assetUrl(`cars/${model}-preview.png`)} alt="" />
-            <Suspense fallback={null}>
-              <HomeCar model={model} />
-            </Suspense>
+            <HomeCar model={model} onReady={setCarReady} />
           </div>
           <div className="toy-menu__ball">
-            <Suspense fallback={<span className="stadium-ball-fallback" />}>
-              <HomeCar model={`ball:${profile.ballId}`} />
-            </Suspense>
+            <HomeCar model={ball} onReady={setBallReady} />
           </div>
         </div>
         <nav className="toy-menu__bottom" aria-label={t('nav.main')}>
