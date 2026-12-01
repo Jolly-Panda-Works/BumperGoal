@@ -1,6 +1,20 @@
 import { physicsConfig } from '@flickkick/config';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { rakhtkan } from '../services/gameVariant';
+
+const arcadePaint: Partial<Record<number, number>> = {
+  0x349e40: 0x263e52,
+  0x819fc1: 0x465784,
+  0x089deb: 0x2d61aa,
+  0x67e5ff: 0x598ac9,
+  0x507caa: 0x294577,
+  0x78a9d1: 0x435f94,
+  0xc3e3f7: 0x8c9bc2,
+  0xa9cbe9: 0x6276a5,
+  0x106ce0: 0x29499a,
+  0x218bfa: 0x3758af,
+};
 
 /** Original low-poly scenery in the warm stone / olive grass / blue-roof palette. */
 export function cartoonSurroundings() {
@@ -8,7 +22,9 @@ export function cartoonSurroundings() {
   const group = new THREE.Group();
   const materials = new Map<number, THREE.MeshToonMaterial>();
   const material = (color: number) => {
-    if (!materials.has(color)) materials.set(color, new THREE.MeshToonMaterial({ color }));
+    if (!materials.has(color)) {
+      materials.set(color, new THREE.MeshToonMaterial({ color: rakhtkan ? color : (arcadePaint[color] ?? color) }));
+    }
     return materials.get(color)!;
   };
   const block = (w: number, h: number, d: number, color: number, x: number, y: number, z: number) => {

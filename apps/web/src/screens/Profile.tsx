@@ -8,7 +8,7 @@ import { TrailPreview } from '../ui/TrailPreview';
 import { LevelStar } from '../ui/LevelStar';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { cosmetics, progressionConfig, physicsConfig } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
@@ -28,25 +28,18 @@ import {
   ScreenHeader,
   Tabs,
 } from '../ui/components';
-import {
-  IconCheck,
-  IconEdit,
-  IconUsers,
-  IconTrophy,
-  IconHistory,
-  IconCar,
-  IconBall,
-  IconFormation,
-  IconTrail,
-} from '../ui/icons';
+import { IconCheck, IconEdit, IconUsers, IconHistory, IconTrail } from '../ui/icons';
 import { localOnlineEnabled } from '../services/localRanked';
 import { ownsLocal, useLocalInventory } from '../services/localInventory';
 import { toast } from '../ui/toast';
+import { ArcadeCatalogFeature, ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
 const ProfileModel = lazy(() => import('../ui/HomeCar'));
 
 /** F-10: profile. Local identity and practice stats; online stats arrive with the server. */
 export function ProfileScreen() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const reaction = useCollectibleReaction();
   const profile = useLocalProfile();
   const server = useOnline();
@@ -77,6 +70,7 @@ export function ProfileScreen() {
 
   return (
     <div className="screen profile-screen profile-art">
+      <ScreenHeader title={t('nav.profile')} arcadeIcon="helmet" onBack={() => navigate('/home')} />
       <div className="profile-art__layout">
         <section className="profile-art__identity" aria-label={t('profile.displayName')}>
           <button
@@ -141,19 +135,18 @@ export function ProfileScreen() {
         </section>
         <section className="profile-art__details" aria-labelledby="profile-statistics-title">
           <h2 id="profile-statistics-title" className="profile-art__section-title">
-            <IconBall size={36} />
+            <ArcadeIcon name="standings" />
             {t('profile.statistics')}
-            <IconBall size={36} />
           </h2>
           <dl className="profile-art__stats">
             {(
               [
-                ['played', p.played, <IconUsers size={48} />],
-                ['won', p.won, <IconTrophy size={48} />],
-                ['lost', p.lost, <IconTrophy size={48} />],
-                ['goalsFor', p.goalsFor, <IconBall size={48} />],
-                ['goalsAgainst', p.goalsAgainst, <IconBall size={48} />],
-                ['winRate', `${formatNumber(winRate)}%`, <IconCheck size={48} />],
+                ['played', p.played, <ArcadeIcon name="match" />],
+                ['won', p.won, <ArcadeIcon name="league" />],
+                ['lost', p.lost, <ArcadeIcon name="helmet" />],
+                ['goalsFor', p.goalsFor, <ArcadeIcon name="target" />],
+                ['goalsAgainst', p.goalsAgainst, <ArcadeIcon name="ball" />],
+                ['winRate', `${formatNumber(winRate)}%`, <ArcadeIcon name="xp" />],
               ] as const
             ).map(([key, value, icon]) => (
               <div key={key} className={`profile-art__stat profile-art__stat--${key}`}>
@@ -358,6 +351,7 @@ export { HistoryScreen } from './History';
 /** Owned teams and balls, with one active choice in each category. */
 export function LockerScreen() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const reaction = useCollectibleReaction();
   const profile = useLocalProfile();
   const [params, setParams] = useSearchParams();
@@ -390,11 +384,17 @@ export function LockerScreen() {
           : tab === 'avatars'
             ? profile.avatarId
             : profile.formationId;
+  const [previewId, setPreviewId] = useState('');
+  const visibleItems = ownedItems.slice(page, page + motion.visibleCount);
+  const featured =
+    visibleItems.find((item) => item.id === previewId) ??
+    visibleItems.find((item) => item.id === current) ??
+    visibleItems[0];
   return (
     <div className="screen shop-screen locker-screen catalog-art">
       <div className="shop-heading">
         <div className="section-heading">
-          <ScreenHeader title={t('nav.inventory')} arcadeIcon="garage" />
+          <ScreenHeader title={t('nav.inventory')} arcadeIcon="garage" onBack={() => navigate('/home')} />
           <Link className="btn btn--ghost" to="/shop">
             {t('nav.shop')}
           </Link>
@@ -407,13 +407,7 @@ export function LockerScreen() {
           tabs={(['teams', 'balls', 'avatars', 'formations', 'trails'] as const).map((id) => ({
             id,
             label: t(`shop.tabs.${id}`),
-            icon: {
-              teams: <IconCar />,
-              balls: <IconBall />,
-              avatars: <Avatar id="avatar_fox" size={48} />,
-              formations: <IconFormation />,
-              trails: <IconTrail />,
-            }[id],
+            icon: <ArcadeCatalogIcon category={id} />,
           }))}
         />
         {tab === 'trails' && (
@@ -435,21 +429,41 @@ export function LockerScreen() {
           </div>
         )}
       </div>
-      <div className="catalog-viewport">
+      <div className={`catalog-viewport ${featured ? 'arcade-catalog-layout' : ''}`}>
+        {featured && (
+          <ArcadeCatalogFeature
+            name={t(`${tab}.${featured.id}`)}
+            details={
+              <>
+                {featured.id === current && <Badge tone="success">{t('locker.equipped')}</Badge>}
+                {tab === 'teams' && <TeamAttributes id={featured.id} />}
+              </>
+            }
+          >
+            <ItemPreview kind={tab} id={featured.id} />
+          </ArcadeCatalogFeature>
+        )}
         <div className="shop-products" ref={motion.listRef}>
           {tab === 'trails' && !cosmetics.trails.some((item) => ownsLocal('trails', item.id)) && (
             <p className="catalog-empty">{t('locker.trailEmpty')}</p>
           )}
-          {ownedItems.slice(page, page + motion.visibleCount).map((item) => (
+          {visibleItems.map((item) => (
             <Card
               key={item.id}
               data-catalog-id={item.id}
               className={`shop-product is-owned ${tab === 'teams' ? 'shop-product--team' : ''} ${current === item.id ? 'is-equipped' : ''}`}
             >
               {reaction.render(item.id)}
-              <ItemPreview kind={tab} id={item.id} />
+              <button
+                className="arcade-catalog-select"
+                type="button"
+                aria-pressed={featured?.id === item.id}
+                aria-label={t(`${tab}.${item.id}`)}
+                onClick={() => setPreviewId(item.id)}
+              >
+                <ItemPreview kind={tab} id={item.id} />
+              </button>
               <strong>{t(`${tab}.${item.id}`)}</strong>
-              {tab === 'teams' && <TeamAttributes id={item.id} />}
               {current === item.id ? (
                 <Badge tone="success">
                   <IconCheck size={14} /> {t('locker.equipped')}

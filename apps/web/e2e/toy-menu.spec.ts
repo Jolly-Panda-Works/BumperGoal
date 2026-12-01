@@ -54,6 +54,17 @@ for (const [width, height, language] of [
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/home');
     await expect(page.locator('.toy-menu__car [data-ready="true"]')).toBeVisible();
+    const sideItems = page.locator('.arcade-lobby__side-actions > .toy-control');
+    await expect(sideItems).toHaveCount(4);
+    const playRect = await page.locator('.toy-play').boundingBox();
+    const garageRect = await page.locator('.toy-garage').boundingBox();
+    const firstItem = await sideItems.first().boundingBox();
+    const lastItem = await sideItems.last().boundingBox();
+    expect(playRect!.height).toBeGreaterThanOrEqual(48);
+    expect(playRect!.width).toBeGreaterThan(garageRect!.width);
+    expect(Math.abs(playRect!.y + playRect!.height - garageRect!.y - garageRect!.height)).toBeLessThan(2);
+    expect(firstItem!.y + firstItem!.height).toBeLessThan(lastItem!.y);
+    expect(language === 'fa' ? playRect!.x < firstItem!.x : playRect!.x > firstItem!.x).toBe(true);
     const controls = page.locator('.toy-menu a, .toy-menu button, .stadium-wallet > a');
     for (const control of await controls.all()) {
       const rect = await control.boundingBox();

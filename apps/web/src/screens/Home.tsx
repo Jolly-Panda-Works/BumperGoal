@@ -48,7 +48,7 @@ export function HomeScreen() {
           { to: '/play/ai', icon: 'practice', title: t('home.practiceMode'), desc: t('home.practiceModeDesc') },
         ];
   return (
-    <div className="screen home stadium-home toy-menu">
+    <div className="screen home stadium-home toy-menu arcade-lobby">
       {loading && <BootScreen stage="lobby" progress={progress} />}
       <div className="toy-menu__stage" inert={loading} data-loading={loading}>
         <img
@@ -72,9 +72,6 @@ export function HomeScreen() {
               <b>{formatNumber(profile.knownLevel)}</b>
             </span>
           </Link>
-          <Link className="toy-control toy-settings" to="/settings" aria-label={t('nav.settings')}>
-            <ArcadeIcon name="settings" />
-          </Link>
           <Link
             className="toy-control arcade-lobby-wallet"
             to="/shop?tab=currency&group=coins"
@@ -85,31 +82,6 @@ export function HomeScreen() {
             <span>{t('common.coins')}</span>
           </Link>
         </header>
-        <aside className="toy-menu__left">
-          <Link className="toy-shortcut" to="/league" aria-label={t('nav.league')}>
-            <span className="toy-control toy-shortcut__face">
-              <ArcadeIcon name="league" />
-            </span>
-          </Link>
-          <button
-            className="toy-shortcut arcade-daily-shortcut"
-            type="button"
-            onClick={() => setDaily(true)}
-            aria-label={t('rewards.daily')}
-          >
-            <span className="toy-control toy-shortcut__face">
-              <ArcadeIcon name="reward" />
-            </span>
-            {dailyReady && (
-              <span className="toy-badge" aria-label={t('rewards.claim')}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 5v9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                  <circle cx="12" cy="19" r="1.6" fill="currentColor" />
-                </svg>
-              </span>
-            )}
-          </button>
-        </aside>
         <div className="toy-menu__hero" aria-hidden="true">
           <div className="toy-menu__car">
             <img className="stadium-hero__fallback" src={assetUrl(`cars/${model}-preview.png`)} alt="" />
@@ -120,22 +92,44 @@ export function HomeScreen() {
           </div>
         </div>
         <nav className="toy-menu__bottom" aria-label={t('nav.main')}>
-          <Link className="toy-control toy-bottom-button toy-shop" to="/shop" aria-label={t('nav.shop')}>
-            <ArcadeIcon name="shop" />
-            <span>{t('nav.shop')}</span>
-          </Link>
-          <Link className="toy-control toy-bottom-button toy-garage" to="/locker" aria-label={t('nav.inventory')}>
-            <ArcadeIcon name="garage" />
-          </Link>
-          <button
-            className="toy-control toy-play"
-            aria-label={t('home.startMatch')}
-            type="button"
-            onClick={() => setPlay('mode')}
-          >
-            <ArcadeIcon name="match" />
-            <span>{t('home.startMatch')}</span>
-          </button>
+          <div className="arcade-lobby__primary-actions">
+            <button
+              className="toy-control toy-play"
+              aria-label={t('home.startMatch')}
+              type="button"
+              onClick={() => setPlay('mode')}
+            >
+              <ArcadeIcon name="lobby-play" />
+              <span>{t('home.startMatch')}</span>
+            </button>
+            <Link className="toy-control toy-bottom-button toy-garage" to="/locker" aria-label={t('nav.inventory')}>
+              <ArcadeIcon name="lobby-garage" />
+              <span>{t('nav.inventory')}</span>
+            </Link>
+          </div>
+          <div className="arcade-lobby__side-actions">
+            <Link className="toy-control toy-bottom-button toy-shop" to="/shop" aria-label={t('nav.shop')}>
+              <ArcadeIcon name="lobby-shop" />
+              <span>{t('nav.shop')}</span>
+            </Link>
+            <Link className="toy-control toy-bottom-button" to="/league">
+              <ArcadeIcon name="lobby-league" />
+              <span>{t('nav.league')}</span>
+            </Link>
+            <button
+              className="toy-control toy-bottom-button arcade-daily-shortcut"
+              type="button"
+              onClick={() => setDaily(true)}
+            >
+              <ArcadeIcon name="lobby-reward" />
+              <span>{t('home.rewards')}</span>
+              {dailyReady && <span className="arcade-reward-dot" aria-label={t('rewards.claim')} />}
+            </button>
+            <Link className="toy-control toy-bottom-button" to="/settings">
+              <ArcadeIcon name="lobby-settings" />
+              <span>{t('nav.settings')}</span>
+            </Link>
+          </div>
         </nav>
       </div>
       <Dialog

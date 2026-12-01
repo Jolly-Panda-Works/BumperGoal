@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { arenasConfig, arenaPrize, progressionConfig } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
@@ -9,9 +9,12 @@ import { formatNumber } from '../i18n';
 import { arenaName } from '../i18n/arenaName';
 import { Avatar, Card, RankBadge, rankForLevel, ScreenHeader, ProgressBar } from '../ui/components';
 import { IconTrophy, IconLock } from '../ui/icons';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { rakhtkan } from '../services/gameVariant';
 
 export function LeagueScreen() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const profile = useLocalProfile();
   const server = useOnline();
   const inventory = useLocalInventory();
@@ -22,8 +25,13 @@ export function LeagueScreen() {
   return (
     <div className="screen league-screen">
       <div className="section-heading">
-        <ScreenHeader title={t('league.title')} arcadeIcon="league" />
+        <ScreenHeader
+          title={t('league.title')}
+          arcadeIcon="league"
+          onBack={!rakhtkan ? () => navigate('/home') : undefined}
+        />
         <Link className="btn btn--ghost" to="/leaderboard">
+          {!rakhtkan && <ArcadeIcon name="standings" />}
           {t('league.rankings')}
         </Link>
       </div>
@@ -56,6 +64,12 @@ export function LeagueScreen() {
             <dd>{formatNumber(server.profile?.stats.won ?? wins)}</dd>
           </div>
         </dl>
+        {!rakhtkan && (
+          <Link className="btn btn--primary arcade-league-play" to="/play/online">
+            <ArcadeIcon name="match" />
+            {t('league.play')}
+          </Link>
+        )}
       </Card>
       <p className="section-note">{t(server.status === 'online' ? 'league.online' : 'league.local')}</p>
       <div className="section-heading">
@@ -68,7 +82,7 @@ export function LeagueScreen() {
           return (
             <Card key={arena.id} className={`league-stage ${unlocked ? 'is-unlocked' : 'is-locked'}`}>
               <div className="league-stage__number">{formatNumber(index + 1)}</div>
-              <IconTrophy size={52} />
+              {rakhtkan ? <IconTrophy size={52} /> : <ArcadeIcon name="stadium" />}
               <h3>{arenaName(arena.id, t, i18n.language)}</h3>
               <p>{t('common.levelLong', { level: formatNumber(arena.minLevel) })}</p>
               <dl>

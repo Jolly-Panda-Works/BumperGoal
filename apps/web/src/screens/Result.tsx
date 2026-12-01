@@ -147,7 +147,9 @@ function OnlineRewardsCard({ rewards }: { rewards: OnlineRewards | null }) {
       <dl className="stat-grid">
         <div>
           <dt>{t('result.xp')}</dt>
-          <dd>+{formatNumber(rewards.xp)}</dd>
+          <dd>
+            {!rakhtkan && <ArcadeIcon name="xp" />}+{formatNumber(rewards.xp)}
+          </dd>
         </div>
         <div>
           <dt>{t('online.prize')}</dt>

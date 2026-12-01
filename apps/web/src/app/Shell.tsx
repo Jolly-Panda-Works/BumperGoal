@@ -10,6 +10,21 @@ import { PageHeading } from '../ui/PageHeading';
 import { ResourceMeters } from '../ui/ResourceMeters';
 import { Avatar, CurrencyPill } from '../ui/components';
 import { IconHome, IconOffline, IconShop, IconLocker, IconTrophy, IconUser } from '../ui/icons';
+import { ArcadeIcon, type ArcadeIconName } from '../ui/ArcadeIcon';
+
+const pageIcons: Partial<Record<string, ArcadeIconName>> = {
+  'nav.shop': 'shop',
+  'nav.inventory': 'garage',
+  'nav.league': 'league',
+  'nav.leaderboard': 'standings',
+  'nav.rewards': 'reward',
+  'nav.home': 'stadium',
+  'profile.title': 'helmet',
+  'profile.history': 'clock',
+  'settings.title': 'settings',
+  'home.chooseMode': 'match',
+  'rewards.levelRewards': 'xp',
+};
 
 function useNetwork(): boolean {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
@@ -39,11 +54,11 @@ export function Shell() {
   const inventory = useLocalInventory();
   const wallet = server.status === 'online' ? server.profile?.wallet : inventory;
   const nav = [
-    { to: '/home', label: t('nav.home'), icon: <IconHome /> },
-    { to: '/shop', label: t('nav.shop'), icon: <IconShop /> },
-    { to: '/league', label: t('nav.league'), icon: <IconTrophy /> },
-    { to: '/locker', label: t('nav.inventory'), icon: <IconLocker /> },
-    { to: '/profile', label: t('nav.profile'), icon: <IconUser /> },
+    { to: '/home', label: t('nav.home'), icon: rakhtkan ? <IconHome /> : <ArcadeIcon name="stadium" /> },
+    { to: '/shop', label: t('nav.shop'), icon: rakhtkan ? <IconShop /> : <ArcadeIcon name="shop" /> },
+    { to: '/league', label: t('nav.league'), icon: rakhtkan ? <IconTrophy /> : <ArcadeIcon name="league" /> },
+    { to: '/locker', label: t('nav.inventory'), icon: rakhtkan ? <IconLocker /> : <ArcadeIcon name="garage" /> },
+    { to: '/profile', label: t('nav.profile'), icon: rakhtkan ? <IconUser /> : <ArcadeIcon name="helmet" /> },
   ].filter((item) => !rakhtkan || item.to === '/home' || item.to === '/shop');
 
   const owner =
@@ -113,7 +128,7 @@ export function Shell() {
         </header>
       ) : location.pathname !== '/home' ? (
         <header className="topbar unified-topbar">
-          <PageHeading title={t(pageTitle)} to={backTo} />
+          <PageHeading title={t(pageTitle)} to={backTo} icon={pageIcons[pageTitle]} />
           <ResourceMeters />
         </header>
       ) : null}

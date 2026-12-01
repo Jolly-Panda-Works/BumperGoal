@@ -41,6 +41,9 @@ export function baseBundle(promo?: string): string[] {
           ...['league', 'friendly', 'practice', 'match', 'settings', 'shop', 'garage', 'reward', 'coins'].map(
             (icon) => `arcade/icons/${icon}.webp`,
           ),
+          ...['play', 'garage', 'shop', 'league', 'reward', 'settings'].map(
+            (icon) => `arcade/icons/lobby-${icon}.webp`,
+          ),
         ]
       : []),
     'lobby/card_blue.webp',
@@ -65,6 +68,7 @@ export function matchBundle(theme: string, teamIds: string[], ballId: string, av
     ballShadeArt()?.file,
     ...avatarIds.map((id) => avatarArt(id)?.file),
     ...ui('banner_goal', 'banner_info'),
+    ...(!rakhtkan ? ['arcade/panel-skin.webp', 'arcade/icons/pause.webp'] : []),
   ]);
 }
 
@@ -77,8 +81,15 @@ export function screenBundle(pathname: string): string[] {
     return ['rookie', 'amateur', 'pro', 'elite'].map((bot) => `lobby/bot_${bot}.webp`);
   }
   if (pathname === '/tutorial') return ui('coach_1', 'coach_2', 'coach_3');
-  if (pathname === '/shop') return ['lobby/shop_shelf.webp', ...thumbs(), ...trails()];
-  if (pathname === '/locker') return trails();
+  if (pathname === '/shop' || pathname === '/locker') {
+    const catalogArt = !rakhtkan
+      ? [
+          'arcade/garage-art.webp',
+          ...['car', 'ball', 'helmet', 'target', 'trail'].map((icon) => `arcade/icons/${icon}.webp`),
+        ]
+      : [];
+    return [...(pathname === '/shop' ? ['lobby/shop_shelf.webp', ...thumbs()] : []), ...trails(), ...catalogArt];
+  }
   if (pathname.startsWith('/rewards')) return [...ui('levelup'), ...thumbs()];
   if (pathname === '/result') return [...ui('result_victory', 'result_defeat', 'levelup'), 'arcade/garage-art.webp'];
   return [];

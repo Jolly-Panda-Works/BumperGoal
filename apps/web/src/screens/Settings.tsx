@@ -11,6 +11,7 @@ import { localInventory } from '../services/localInventory';
 import { profileStore } from '../services/localProfile';
 import { settingsStore, useSettings } from '../services/settings';
 import { Button, Card, ConfirmDialog, ScreenHeader, Segmented, Slider, Toggle } from '../ui/components';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
 
 const APP_VERSION = '0.1.0';
 
@@ -26,105 +27,120 @@ export function SettingsScreen() {
 
   return (
     <PanelScreen className="settings">
-      <ScreenHeader title={t('settings.title')} arcadeIcon="settings" onBack={() => navigate('/profile')} />
+      <ScreenHeader title={t('settings.title')} arcadeIcon="settings" onBack={() => navigate('/home')} />
 
-      <Card>
-        <h2>{t('settings.audio')}</h2>
-        <Slider
-          label={t('settings.music')}
-          value={s.musicVolume}
-          format={pct}
-          disabled={s.muted}
-          onChange={(musicVolume) => settingsStore.set({ musicVolume })}
-        />
-        <Slider
-          label={t('settings.sfx')}
-          value={s.sfxVolume}
-          format={pct}
-          disabled={s.muted}
-          onChange={(sfxVolume) => {
-            settingsStore.set({ sfxVolume });
-            audio.play('tap');
-          }}
-        />
-        <Toggle label={t('settings.mute')} checked={s.muted} onChange={(muted) => settingsStore.set({ muted })} />
-        <Toggle
-          label={t('settings.voiceChat')}
-          hint={t('settings.voiceChatNote')}
-          checked={s.voiceChat}
-          onChange={(voiceChat) => settingsStore.set({ voiceChat })}
-        />
-      </Card>
+      <div className="arcade-settings-grid">
+        <div className="arcade-settings-column">
+          <Card>
+            <h2>
+              <ArcadeIcon name="audio" />
+              {t('settings.audio')}
+            </h2>
+            <Slider
+              label={t('settings.music')}
+              value={s.musicVolume}
+              format={pct}
+              disabled={s.muted}
+              onChange={(musicVolume) => settingsStore.set({ musicVolume })}
+            />
+            <Slider
+              label={t('settings.sfx')}
+              value={s.sfxVolume}
+              format={pct}
+              disabled={s.muted}
+              onChange={(sfxVolume) => {
+                settingsStore.set({ sfxVolume });
+                audio.play('tap');
+              }}
+            />
+            <Toggle label={t('settings.mute')} checked={s.muted} onChange={(muted) => settingsStore.set({ muted })} />
+            <Toggle
+              label={t('settings.voiceChat')}
+              hint={t('settings.voiceChatNote')}
+              checked={s.voiceChat}
+              onChange={(voiceChat) => settingsStore.set({ voiceChat })}
+            />
+          </Card>
 
-      <Card>
-        <Segmented
-          label={t('settings.language')}
-          value={s.language}
-          options={languageOptions.map((l) => ({ value: l.id, label: l.label }))}
-          onChange={(language) => settingsStore.set({ language })}
-        />
-      </Card>
+          <Card>
+            <Segmented
+              label={t('settings.language')}
+              value={s.language}
+              options={languageOptions.map((l) => ({ value: l.id, label: l.label }))}
+              onChange={(language) => settingsStore.set({ language })}
+            />
+          </Card>
+        </div>
 
-      <Card>
-        <h2>{t('settings.gameplay')}</h2>
-        <Segmented
-          label={t('settings.graphics')}
-          value={s.graphics}
-          options={[
-            { value: 'low', label: t('settings.graphicsLow') },
-            { value: 'high', label: t('settings.graphicsHigh') },
-          ]}
-          onChange={(graphics) => settingsStore.set({ graphics })}
-        />
-        <Slider
-          label={t('settings.aimSensitivity')}
-          value={s.aimSensitivity}
-          min={0.5}
-          max={2}
-          step={0.1}
-          format={(v) => `×${formatNumber(Math.round(v * 10) / 10)}`}
-          onChange={(aimSensitivity) => settingsStore.set({ aimSensitivity })}
-        />
-        <Toggle
-          label={t('settings.aimGuide')}
-          checked={s.aimGuide}
-          onChange={(aimGuide) => settingsStore.set({ aimGuide })}
-        />
-      </Card>
+        <div className="arcade-settings-column">
+          <Card>
+            <h2>
+              <ArcadeIcon name="tools" />
+              {t('settings.gameplay')}
+            </h2>
+            <Segmented
+              label={t('settings.graphics')}
+              value={s.graphics}
+              options={[
+                { value: 'low', label: t('settings.graphicsLow') },
+                { value: 'high', label: t('settings.graphicsHigh') },
+              ]}
+              onChange={(graphics) => settingsStore.set({ graphics })}
+            />
+            <Slider
+              label={t('settings.aimSensitivity')}
+              value={s.aimSensitivity}
+              min={0.5}
+              max={2}
+              step={0.1}
+              format={(v) => `×${formatNumber(Math.round(v * 10) / 10)}`}
+              onChange={(aimSensitivity) => settingsStore.set({ aimSensitivity })}
+            />
+            <Toggle
+              label={t('settings.aimGuide')}
+              checked={s.aimGuide}
+              onChange={(aimGuide) => settingsStore.set({ aimGuide })}
+            />
+          </Card>
 
-      <Card>
-        <h2>{t('settings.accessibility')}</h2>
-        <Toggle
-          label={t('settings.reducedMotion')}
-          checked={s.reducedMotion}
-          onChange={(reducedMotion) => settingsStore.set({ reducedMotion })}
-        />
-        <Toggle
-          label={t('settings.highContrast')}
-          checked={s.highContrast}
-          onChange={(highContrast) => settingsStore.set({ highContrast })}
-        />
-        <Toggle
-          label={t('settings.vibration')}
-          checked={s.vibration}
-          onChange={(vibration) => settingsStore.set({ vibration })}
-        />
-        <Toggle
-          label={t('settings.notifications')}
-          checked={s.inGameToasts}
-          onChange={(inGameToasts) => settingsStore.set({ inGameToasts })}
-        />
-      </Card>
+          <Card>
+            <h2>
+              <ArcadeIcon name="settings" />
+              {t('settings.accessibility')}
+            </h2>
+            <Toggle
+              label={t('settings.reducedMotion')}
+              checked={s.reducedMotion}
+              onChange={(reducedMotion) => settingsStore.set({ reducedMotion })}
+            />
+            <Toggle
+              label={t('settings.highContrast')}
+              checked={s.highContrast}
+              onChange={(highContrast) => settingsStore.set({ highContrast })}
+            />
+            <Toggle
+              label={t('settings.vibration')}
+              checked={s.vibration}
+              onChange={(vibration) => settingsStore.set({ vibration })}
+            />
+            <Toggle
+              label={t('settings.notifications')}
+              checked={s.inGameToasts}
+              onChange={(inGameToasts) => settingsStore.set({ inGameToasts })}
+            />
+          </Card>
 
-      <Card>
-        <h2>{t('settings.privacy')}</h2>
-        <Toggle
-          label={t('settings.analytics')}
-          hint={t('settings.analyticsNote')}
-          checked={s.analyticsOptIn}
-          onChange={(analyticsOptIn) => settingsStore.set({ analyticsOptIn })}
-        />
-      </Card>
+          <Card>
+            <h2>{t('settings.privacy')}</h2>
+            <Toggle
+              label={t('settings.analytics')}
+              hint={t('settings.analyticsNote')}
+              checked={s.analyticsOptIn}
+              onChange={(analyticsOptIn) => settingsStore.set({ analyticsOptIn })}
+            />
+          </Card>
+        </div>
+      </div>
 
       <div className="button-row">
         <Button variant="ghost" onClick={() => setConfirm('reset')}>

@@ -5,7 +5,7 @@ import { activateEquipment, equipmentState } from '../services/equipment';
 import { useLocalProfile } from '../services/localProfile';
 import { useCollectibleReaction } from '../ui/collectibleReaction';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { cosmetics } from '@flickkick/config';
 import { IconCar, IconPacks, IconBall, IconFormation, IconTrail } from '../ui/icons';
@@ -16,9 +16,11 @@ import { TeamAttributes } from '../ui/TeamAttributes';
 import { ItemPreview } from './Profile';
 import { claimPack, getOnline, purchaseItem, useOnline } from '../services/online';
 import { toast } from '../ui/toast';
+import { ArcadeCatalogFeature, ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
 type Tab = 'teams' | 'balls' | 'avatars' | 'formations' | 'trails' | 'currency';
 export function ShopScreen() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const reaction = useCollectibleReaction();
   const inventory = useLocalInventory();
   useLocalProfile();
@@ -107,13 +109,19 @@ export function ShopScreen() {
   const pages = Math.max(1, (tab === 'currency' ? packItems.length : items.length) - motion.visibleCount + 1);
   const currentPage = Math.min(page, pages - 1);
   const visibleItems = rakhtkan ? items : items.slice(currentPage, currentPage + motion.visibleCount);
+  const [previewId, setPreviewId] = useState('');
+  const featured = visibleItems.find((item) => item.id === previewId) ?? visibleItems[0];
   return (
     <div
       className={`screen shop-screen ${!rakhtkan ? 'catalog-art' : ''} ${rakhtkan ? 'rakhtkan-shop' : ''} ${tab === 'currency' ? 'shop-screen--packs' : ''}`}
     >
       <div className="shop-heading">
         <div className="section-heading">
-          <ScreenHeader title={t('shop.title')} arcadeIcon="shop" />
+          <ScreenHeader
+            title={t('shop.title')}
+            arcadeIcon="shop"
+            onBack={!rakhtkan ? () => navigate('/home') : undefined}
+          />
           <Link className="btn btn--ghost" to="/locker">
             {t('nav.inventory')}
           </Link>
@@ -137,14 +145,18 @@ export function ShopScreen() {
             .map((id) => ({
               id,
               label: t(`shop.tabs.${id}`),
-              icon: {
-                teams: <IconCar />,
-                balls: <IconBall />,
-                avatars: <Avatar id="avatar_fox" size={48} />,
-                formations: <IconFormation />,
-                trails: <IconTrail />,
-                currency: <IconPacks />,
-              }[id],
+              icon: !rakhtkan ? (
+                <ArcadeCatalogIcon category={id} />
+              ) : (
+                {
+                  teams: <IconCar />,
+                  balls: <IconBall />,
+                  avatars: <Avatar id="avatar_fox" size={48} />,
+                  formations: <IconFormation />,
+                  trails: <IconTrail />,
+                  currency: <IconPacks />,
+                }[id]
+              ),
             }))}
         />
       </div>
@@ -166,7 +178,20 @@ export function ShopScreen() {
           />
         )}
       </div>
-      <div className="catalog-viewport">
+      <div className={`catalog-viewport ${!rakhtkan && featured ? 'arcade-catalog-layout' : ''}`}>
+        {!rakhtkan && featured && tab !== 'currency' && (
+          <ArcadeCatalogFeature
+            name={t(`${tab}.${featured.id}`)}
+            details={
+              <>
+                <PriceTag price={featured.price} />
+                {tab === 'teams' && <TeamAttributes id={featured.id} />}
+              </>
+            }
+          >
+            <ItemPreview kind={tab} id={featured.id} />
+          </ArcadeCatalogFeature>
+        )}
         <div
           ref={listRef}
           className="shop-products"
@@ -203,9 +228,21 @@ export function ShopScreen() {
                   data-catalog-id={item.id}
                 >
                   {reaction.render(item.id)}
-                  <ItemPreview kind={tab} id={item.id} />
+                  {rakhtkan ? (
+                    <ItemPreview kind={tab} id={item.id} />
+                  ) : (
+                    <button
+                      className="arcade-catalog-select"
+                      type="button"
+                      aria-pressed={featured?.id === item.id}
+                      aria-label={t(`${tab}.${item.id}`)}
+                      onClick={() => setPreviewId(item.id)}
+                    >
+                      <ItemPreview kind={tab} id={item.id} />
+                    </button>
+                  )}
                   <strong>{t(`${tab}.${item.id}`)}</strong>
-                  {tab === 'teams' && <TeamAttributes id={item.id} />}
+                  {rakhtkan && tab === 'teams' && <TeamAttributes id={item.id} />}
                   {(rakhtkan || ownsLocal(tab, item.id)) && <PriceTag price={item.price} />}
                   <ShopActions>
                     {rakhtkan && equipmentState(tab, item.id) === 'active' ? (

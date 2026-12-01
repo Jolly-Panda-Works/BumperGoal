@@ -25,6 +25,7 @@ import {
   Team,
 } from './ecs/traits';
 import { cartoonSurroundings } from './cartoonSurroundings';
+import { rakhtkan } from '../services/gameVariant';
 import { fitArenaCamera } from './arenaCamera';
 import { arenaPosition, carHeading, FIELD_WIDTH_SCALE, shotFromGround } from './arena3dProjection';
 import { TireMarks } from './tireMarks';
@@ -101,8 +102,9 @@ export class ThreeArena {
       nightForMatch(init.controller.current.rngSeed, init.controller.current.matchId);
     this.signals = new CarSignals(this.night);
     this.renderer.domElement.dataset.timeOfDay = this.night ? 'night' : 'day';
-    this.scene.background = new THREE.Color(this.night ? '#08172c' : '#31a54e');
-    this.scene.fog = new THREE.Fog(this.night ? '#08172c' : '#31a54e', 80, 150);
+    const sky = this.night ? 0x08172c : rakhtkan ? 0x31a54e : 0x263e52;
+    this.scene.background = new THREE.Color(sky);
+    this.scene.fog = new THREE.Fog(sky, 80, 150);
     this.scene.add(new THREE.HemisphereLight(this.night ? 0x90baff : 0xe6f7ff, 0x284b65, this.night ? 0.35 : 0.9));
     const sun = new THREE.DirectionalLight(this.night ? 0x9abbff : 0xffffff, this.night ? 0.48 : 1.6);
     sun.position.set(-7, 15, 8);
@@ -215,11 +217,12 @@ export class ThreeArena {
     canvas.width = 768;
     canvas.height = 1280;
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#169938';
+    const grass = rakhtkan ? ['#169938', '#2bb445'] : ['#237049', '#2e8053'];
+    ctx.fillStyle = grass[0]!;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     for (let row = 0; row < 12; row++)
       for (let column = 0; column < 6; column++) {
-        ctx.fillStyle = (row + column) % 2 ? '#169938' : '#2bb445';
+        ctx.fillStyle = grass[(rakhtkan ? row + column : row) % 2]!;
         ctx.fillRect(
           (column * canvas.width) / 6,
           (row * canvas.height) / 12,
@@ -247,8 +250,8 @@ export class ThreeArena {
     const length = halfLength * 2;
     const goalLine = halfLength - 0.07;
     this.scene.add(cartoonSurroundings());
-    this.box(11.4, 0.65, length + 4, 0x305c88, 0, -0.46, 0);
-    this.box(10.7, 0.18, length + 3.3, 0xebcb78, 0, -0.14, 0);
+    this.box(11.4, 0.65, length + 4, rakhtkan ? 0x305c88 : 0x192b60, 0, -0.46, 0);
+    this.box(10.7, 0.18, length + 3.3, rakhtkan ? 0xebcb78 : 0x405987, 0, -0.14, 0);
     const turf = new THREE.Mesh(
       new THREE.PlaneGeometry(9, length),
       new THREE.MeshToonMaterial({ map: this.grassTexture() }),
@@ -284,10 +287,11 @@ export class ThreeArena {
       rect(-1.4, sign * goalLine, 1.4, sign * (halfLength - 0.9));
       this.goal(sign);
       // Low perimeter curbs keep the near goal and cars unobstructed.
-      for (const x of [-3.3, 3.3]) this.box(2.35, 0.18, 0.13, 0xffe6a0, x, 0.1, sign * (halfLength + 0.08));
+      for (const x of [-3.3, 3.3])
+        this.box(2.35, 0.18, 0.13, rakhtkan ? 0xffe6a0 : 0xb38b4c, x, 0.1, sign * (halfLength + 0.08));
     }
     for (const side of [-1, 1]) {
-      this.box(0.16, 0.25, length + 0.35, 0xffe6a0, side * 4.65, 0.1, 0);
+      this.box(0.16, 0.25, length + 0.35, rakhtkan ? 0xffe6a0 : 0xb38b4c, side * 4.65, 0.1, 0);
       for (const sign of [-1, 1])
         this.box(
           0.18,
@@ -801,7 +805,7 @@ export class ThreeArena {
       }
     this.drawTracks();
     (this.scene.background as THREE.Color).setHex(
-      this.clock < this.goalFlashUntil ? this.goalFlashColor : this.night ? 0x08172c : 0x31a54e,
+      this.clock < this.goalFlashUntil ? this.goalFlashColor : this.night ? 0x08172c : rakhtkan ? 0x31a54e : 0x263e52,
     );
     this.cameraRest.copy(this.camera.position);
     if (!settings.reducedMotion && settings.graphics === 'high')

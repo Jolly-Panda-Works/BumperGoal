@@ -28,6 +28,8 @@ import { enterMatchMode, leaveMatchMode } from '../services/device';
 import { createSim } from '../services/sim';
 import { Avatar, Button, ConfirmDialog, Dialog, ErrorState, IconButton, Spinner, Toggle } from '../ui/components';
 import { IconPause } from '../ui/icons';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { rakhtkan } from '../services/gameVariant';
 import { Notice, toast } from '../ui/toast';
 
 const BOT_NAME = 'FlickBot';
@@ -430,7 +432,7 @@ function MatchView({
           />
         )}
         <IconButton label={t('match.pause')} onClick={openPause} className="hud__pause">
-          <IconPause />
+          {rakhtkan ? <IconPause /> : <ArcadeIcon name="pause" />}
         </IconButton>
       </div>
       {voiceReady && voice.audioBlocked && <AudioUnlock onUnlock={() => void voiceChat.resumeAudio()} />}
