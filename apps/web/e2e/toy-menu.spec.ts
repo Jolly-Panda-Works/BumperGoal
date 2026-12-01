@@ -14,14 +14,14 @@ test('lobby stays hidden until the car renders its first frame', async ({ page }
     await route.continue();
   });
   try {
-    await Promise.all([page.waitForRequest('**/assets/cars/tiny-racer-3.glb'), page.goto('/home')]);
+    await Promise.all([page.waitForRequest('**/assets/cars/super-car-07.glb'), page.goto('/home')]);
     const loading = page.locator('.boot--stadium');
     await expect(loading).toBeVisible();
     expect(await loading.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
     await expect(loading.locator('img')).toHaveJSProperty('complete', true);
     await expect(loading.getByRole('progressbar')).toHaveAttribute('value', '93');
     await expect(loading.locator('.boot__hint')).toContainText('Pull the car back');
-    await expect(loading.locator('.boot__hint')).toContainText('no clear shot', { timeout: 6000 });
+    await expect(loading.locator('.boot__hint')).toContainText('No clear shot', { timeout: 6000 });
     await expect(page.locator('.toy-menu__stage')).toBeHidden();
   } finally {
     releaseCar();
@@ -31,7 +31,7 @@ test('lobby stays hidden until the car renders its first frame', async ({ page }
   await expect(page.locator('.toy-menu__car .stadium-hero__fallback')).toBeHidden();
   await expect(page.locator('.toy-menu__car .stadium-hero__fallback')).toHaveAttribute(
     'src',
-    /\/tiny-racer-3-preview\.png$/,
+    /\/super-car-07-preview\.png$/,
   );
 });
 

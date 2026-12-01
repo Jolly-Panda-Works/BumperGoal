@@ -666,13 +666,13 @@ input[type='range'] {
 .boot__art {
   z-index: -2;
   object-fit: cover;
-  object-position: 45% center;
+  object-position: 52% center;
 }
 
 .boot--stadium::before {
   z-index: -1;
   content: '';
-  background: linear-gradient(180deg, #0b1439a6, transparent 26%, transparent 58%, #09162be8);
+  background: linear-gradient(180deg, #0b143979, transparent 26%, transparent 62%, #080d16f5);
 }
 
 .boot__brand {
@@ -680,36 +680,37 @@ input[type='range'] {
   filter: drop-shadow(0 3px 6px #060e2bdb);
 }
 
+.boot__brand .logo__kick {
+  color: #ffe294;
+}
+
 .boot__panel {
   grid-row: 3;
   display: grid;
-  gap: 0.6rem;
-  inline-size: min(100%, 34rem);
-  padding: clamp(0.65rem, 2vmin, 1rem) clamp(0.85rem, 3vmin, 1.4rem);
-  border: 1px solid #9ed9ff52;
-  border-radius: 1rem;
-  background: #0c1935ef;
-  box-shadow: 0 0.55rem 1.8rem #04122a85;
+  gap: 0.45rem;
+  inline-size: min(100%, 27rem);
+  margin-block-end: clamp(0.2rem, 1.4vmin, 1rem);
 }
 
-.boot__status {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: clamp(0.8rem, 2.4vmin, 1rem);
+.boot__meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4ch;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
-.boot__status bdi {
-  color: #b6f8ff;
+.boot__meter bdi {
+  color: #ffe294;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 .boot__progress {
   appearance: none;
   inline-size: 100%;
-  block-size: 0.75rem;
+  block-size: 0.42rem;
   overflow: hidden;
   border: 1px solid #a2dcff5c;
   border-radius: 999px;
@@ -722,7 +723,7 @@ input[type='range'] {
 
 .boot__progress::-webkit-progress-value {
   border-radius: 999px;
-  background: linear-gradient(90deg, #2bc8ff, #acff73);
+  background: linear-gradient(90deg, #ffae38, #ffe294);
   transition:
     inline-size 180ms ease-out,
     width 180ms ease-out;
@@ -730,22 +731,16 @@ input[type='range'] {
 
 .boot__progress::-moz-progress-bar {
   border-radius: 999px;
-  background: linear-gradient(90deg, #2bc8ff, #acff73);
+  background: linear-gradient(90deg, #ffae38, #ffe294);
 }
 
 .boot__hint {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
   min-block-size: 2lh;
   margin: 0;
-  color: #edf5ff;
-  font-size: clamp(0.8rem, 2.3vmin, 1rem);
-  text-align: start;
-}
-
-.boot__hint strong {
-  color: #caff84;
+  color: #f0f8ff;
+  font-size: clamp(0.8rem, 2.25vmin, 0.95rem);
+  text-shadow: 0 1px 5px #05090f;
+  text-wrap: balance;
 }
 
 .reduced-motion .boot__progress::-webkit-progress-value {

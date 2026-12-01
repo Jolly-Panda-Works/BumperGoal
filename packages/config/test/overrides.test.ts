@@ -48,10 +48,11 @@ describe('balance overrides', () => {
     expect(cosmetics.teams.some((t) => t.group === 'club')).toBe(false);
     applyConfigOverrides(2, {});
     expect(cosmetics.teams.some((t) => t.group === 'club')).toBe(false);
-    expect(cosmetics.teams).toHaveLength(12);
+    expect(cosmetics.teams).toHaveLength(15);
   });
 
   it('rejects locked, structural and mistyped edits', () => {
+    const defaultDiscsPerTeam = rulesConfig.discsPerTeam;
     const skipped = applyConfigOverrides(1, {
       'rules/discsPerTeam': 6,
       'cosmetics/teams/@team_volt/default': false,
@@ -63,7 +64,7 @@ describe('balance overrides', () => {
       'economy/tutorialReward': { diamonds: 1 },
     });
     expect(skipped).toHaveLength(8);
-    expect(rulesConfig.discsPerTeam).toBe(5);
+    expect(rulesConfig.discsPerTeam).toBe(defaultDiscsPerTeam);
   });
 
   it('keeps defaults separate from the live objects', () => {

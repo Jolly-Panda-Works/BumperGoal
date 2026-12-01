@@ -41,11 +41,10 @@
   "boot": {
     "loading": "Warming up the pitch…",
     "failed": "The game physics could not be loaded.",
-    "hint": "Tip",
     "hints": {
-      "shot": "Pull the car back and release to shoot. Pull farther for a stronger shot.",
-      "defense": "If you have no clear shot, move a car between the ball and your goal.",
-      "goal": "Score twice to win the match."
+      "shot": "Pull the car back and release to shoot.",
+      "defense": "No clear shot? Put a car in front of your goal.",
+      "goal": "Score twice to win."
     }
   },
   "welcome": {
@@ -455,7 +454,10 @@
     "team_tiny_6": "Rusty McToot",
     "team_tiny_7": "Pickle Tank",
     "team_tiny_8": "Drama Llama",
-    "team_tiny_9": "Professor Vroom"
+    "team_tiny_9": "Professor Vroom",
+    "team_super_13": "Turbo Taxi",
+    "team_super_14": "Flame Van",
+    "team_super_15": "Night Rally"
   },
   "balls": {
     "ball_classic": "Classic",

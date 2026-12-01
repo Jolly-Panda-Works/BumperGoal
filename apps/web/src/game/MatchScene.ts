@@ -41,8 +41,6 @@ const MIN_DRAG_PX = 14;
 const GOAL_HOLD_MS = 1100;
 /** Power threshold for stronger shot haptics. */
 const POWER_SHOT = 0.75;
-const CAR_MODELS = ['cicada', 'cruiser', 'carrier'] as const;
-const TEAM_CARS = ['cicada', 'cruiser'] as const;
 const CAR_SIZE = 3.25;
 
 const toPx = (x: number, y: number) => ({ x: CX + x * S, y: CY - y * S });
@@ -98,7 +96,7 @@ export class MatchScene extends Phaser.Scene {
     }
     load('crowd-fans', 'crowd/fans-atlas.png');
     load(`goal-${this.setup.theme}`, goalArt(this.setup.theme)?.file);
-    for (const model of CAR_MODELS) {
+    for (const { carModel: model } of this.teams) {
       load(`car-${model}`, `cars/${model}.png`);
     }
     const ballKey = ballTextureKey(this.setup.ballId);
@@ -522,8 +520,7 @@ export class MatchScene extends Phaser.Scene {
       const shadow = this.add.ellipse(0, 0, radius * 2.1, radius * 1.6, 0x000000, 0.28).setDepth(9);
       const teamIndex = isBall ? 0 : e.get(Team)!.side === 'L' ? 0 : 1;
       const team = this.teams[teamIndex];
-      const model = TEAM_CARS[teamIndex]!;
-      const artKey = isBall ? ballTextureKey(ball.id) : `car-${model}`;
+      const artKey = isBall ? ballTextureKey(ball.id) : `car-${team.carModel}`;
       const key = this.textures.exists(artKey) ? artKey : isBall ? `ball-${ball.id}` : `disc-${teamIndex}-${team.id}`;
       const rollKey = ballTextureKey(ball.id) === `ball-art-${ball.id}` ? `ball-roll-${ball.id}` : '';
       if (isBall && this.textures.exists(rollKey)) {

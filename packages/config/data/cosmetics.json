@@ -14,7 +14,7 @@
         "aim": 4,
         "weight": 5
       },
-      "carModel": "tiny-racer-3"
+      "carModel": "super-car-07"
     },
     {
       "id": "team_coral",
@@ -30,7 +30,7 @@
         "aim": 5,
         "weight": 7
       },
-      "carModel": "tiny-racer-8"
+      "carModel": "super-car-12"
     },
     {
       "id": "team_ocean",
@@ -47,11 +47,11 @@
         "aim": 8,
         "weight": 9
       },
-      "carModel": "tiny-racer-7"
+      "carModel": "super-car-09"
     },
     {
       "id": "team_tiny_1",
-      "carModel": "tiny-racer-1",
+      "carModel": "super-car-01",
       "primary": "#45CFFF",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -68,7 +68,7 @@
     },
     {
       "id": "team_tiny_2",
-      "carModel": "tiny-racer-2",
+      "carModel": "super-car-02",
       "primary": "#FFD23D",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -85,7 +85,7 @@
     },
     {
       "id": "team_tiny_3",
-      "carModel": "tiny-racer-3",
+      "carModel": "super-car-03",
       "primary": "#FF5838",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -102,7 +102,7 @@
     },
     {
       "id": "team_tiny_4",
-      "carModel": "tiny-racer-4",
+      "carModel": "super-car-04",
       "primary": "#C4F5FF",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -119,7 +119,7 @@
     },
     {
       "id": "team_tiny_5",
-      "carModel": "tiny-racer-5",
+      "carModel": "super-car-05",
       "primary": "#A4FF3D",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -136,7 +136,7 @@
     },
     {
       "id": "team_tiny_6",
-      "carModel": "tiny-racer-6",
+      "carModel": "super-car-06",
       "primary": "#DC9F48",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -153,7 +153,7 @@
     },
     {
       "id": "team_tiny_7",
-      "carModel": "tiny-racer-7",
+      "carModel": "super-car-08",
       "primary": "#88D524",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -170,7 +170,7 @@
     },
     {
       "id": "team_tiny_8",
-      "carModel": "tiny-racer-8",
+      "carModel": "super-car-10",
       "primary": "#4C9FFF",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -187,7 +187,7 @@
     },
     {
       "id": "team_tiny_9",
-      "carModel": "tiny-racer-9",
+      "carModel": "super-car-11",
       "primary": "#B353F6",
       "secondary": "#182F3C",
       "emblem": "car",
@@ -199,6 +199,57 @@
         "force": 8,
         "time": 4,
         "aim": 6,
+        "weight": 8
+      }
+    },
+    {
+      "id": "team_super_13",
+      "carModel": "super-car-13",
+      "primary": "#FFD54E",
+      "secondary": "#3A3C47",
+      "emblem": "car",
+      "price": {
+        "coins": 950
+      },
+      "group": "original",
+      "attributes": {
+        "force": 6,
+        "time": 8,
+        "aim": 8,
+        "weight": 6
+      }
+    },
+    {
+      "id": "team_super_14",
+      "carModel": "super-car-14",
+      "primary": "#EF584D",
+      "secondary": "#F3B742",
+      "emblem": "car",
+      "price": {
+        "coins": 1100
+      },
+      "group": "original",
+      "attributes": {
+        "force": 8,
+        "time": 5,
+        "aim": 6,
+        "weight": 9
+      }
+    },
+    {
+      "id": "team_super_15",
+      "carModel": "super-car-15",
+      "primary": "#E45540",
+      "secondary": "#252B37",
+      "emblem": "car",
+      "price": {
+        "coins": 1200
+      },
+      "group": "original",
+      "attributes": {
+        "force": 9,
+        "time": 6,
+        "aim": 5,
         "weight": 8
       }
     }

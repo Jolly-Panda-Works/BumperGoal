@@ -25,7 +25,7 @@ test('equipped trail renders behind moving cars', async ({ page }) => {
   await page.getByRole('button', { name: 'Kick off' }).click();
   const canvas = page.getByLabel('Bumper Goal 3D football arena');
   await expect(canvas).toBeVisible();
-  await expect.poll(() => models.has('tiny-racer-7.glb')).toBe(true);
+  await expect.poll(() => models.has('super-car-09.glb')).toBe(true);
   for (let attempt = 0; attempt < 2; attempt++) {
     const state = await page.evaluate(() => (window as any).__fkMatch.state());
     const car = state.bodies[state.turn.side === 'L' ? 1 : 4];

@@ -38,15 +38,11 @@ export function BootScreen({
           <ErrorState title={t('boot.failed')} onRetry={onRetry} />
         ) : (
           <>
-            <div className="boot__status">
-              <span>{t('boot.loading')}</span>
+            <div className="boot__meter">
+              <progress className="boot__progress" value={percent} max={100} aria-label={t('boot.loading')} />
               <bdi aria-hidden="true">{percentLabel}</bdi>
             </div>
-            <progress className="boot__progress" value={percent} max={100} aria-label={t('boot.loading')} />
-            <p className="boot__hint">
-              <strong>{t('boot.hint')}</strong>
-              <span>{t(`boot.hints.${HINTS[hint]}`)}</span>
-            </p>
+            <p className="boot__hint">{t(`boot.hints.${HINTS[hint]}`)}</p>
           </>
         )}
       </div>

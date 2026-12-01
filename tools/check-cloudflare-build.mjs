@@ -11,6 +11,12 @@ async function walk(directory) {
   }
 }
 await walk(root);
+const { teams } = JSON.parse(
+  await readFile(new URL('../packages/config/data/cosmetics.json', import.meta.url), 'utf8'),
+);
+const carAssets = [...new Set(teams.map((team) => team.carModel))].flatMap((model) =>
+  ['.glb', '.png', '-preview.png'].map((suffix) => `assets/cars/${model}${suffix}`),
+);
 if (files.length > 20_000) throw new Error(`Pages file limit exceeded: ${files.length}`);
 for (const file of files) {
   if (file.size > 25 * 1024 * 1024) {
@@ -24,10 +30,8 @@ for (const path of [
   'assets/fonts/Mikhak-VF.woff2',
   'assets/home/toy-stadium-white.webp',
   'assets/home/toy-icons.webp',
-  'assets/cars/cicada.glb',
-  'assets/cars/cruiser.glb',
-  'assets/cars/carrier.glb',
-  ...Array.from({ length: 9 }, (_, index) => `assets/cars/tiny-racer-${index + 1}.glb`),
+  'assets/home/loading-stadium.webp',
+  ...carAssets,
 ]) {
   if (!(await stat(resolve(root, path))).isFile()) throw new Error(`Missing deployment asset: ${path}`);
 }
@@ -38,4 +42,4 @@ const largest = files.reduce((a, b) => (a.size > b.size ? a : b));
 const total = files.reduce((sum, file) => sum + file.size, 0);
 console.log(`Cloudflare Pages ready: ${files.length} files, ${(total / 1024 / 1024).toFixed(1)} MiB total.`);
 console.log(`Largest asset: ${relative(root, largest.path)} (${(largest.size / 1024 / 1024).toFixed(2)} MiB).`);
-console.log('SPA routing, font, menu art and all 12 car models verified.');
+console.log('SPA routing, font, menu art and all configured car assets verified.');

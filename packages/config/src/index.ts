@@ -123,7 +123,7 @@ export interface TeamAttributes {
   aim: number;
 }
 export interface TeamDef {
-  carModel: 'cicada' | 'cruiser' | 'carrier' | `tiny-racer-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
+  carModel: `super-car-${`0${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | 10 | 11 | 12 | 13 | 14 | 15}`;
   attributes: TeamAttributes;
   id: string;
   group: TeamGroup;

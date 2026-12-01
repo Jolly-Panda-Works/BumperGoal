@@ -19,7 +19,7 @@ test('new racing models play with animated wheels, exhaust and nitro', async ({ 
   await page.locator('.local-team').nth(0).getByRole('radio', { name: 'Rusty McToot', exact: true }).click();
   await page.locator('.local-team').nth(1).getByRole('radio', { name: 'Professor Vroom', exact: true }).click();
   await page.getByRole('button', { name: 'Kick off' }).click();
-  await expect.poll(() => models.has('tiny-racer-6.glb') && models.has('tiny-racer-9.glb')).toBe(true);
+  await expect.poll(() => models.has('super-car-06.glb') && models.has('super-car-11.glb')).toBe(true);
   const canvas = page.getByLabel('Bumper Goal 3D football arena');
   await expect(canvas).toHaveAttribute('data-models-ready', '6');
   expect(errors).toEqual([]);
