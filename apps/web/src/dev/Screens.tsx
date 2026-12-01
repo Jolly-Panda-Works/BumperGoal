@@ -1,6 +1,6 @@
 import { rakhtkan } from '../services/gameVariant';
 import { useEffect, useState } from 'react';
-import { Link, Route, Routes, useParams } from 'react-router';
+import { Link, Route, Routes, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { MatchmakingStage } from '../screens/Matchmaking';
 import { ResultScreen } from '../screens/Result';
@@ -9,6 +9,8 @@ import { profileStore } from '../services/localProfile';
 import { settingsStore } from '../services/settings';
 import { streamScreenAssets } from '../services/assetLoading';
 import { resultFixture, seedScreens } from './fixtures';
+import { Dialog } from '../ui/components';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
 import './screens.css';
 
 const pages: [string, string][] = [
@@ -17,6 +19,7 @@ const pages: [string, string][] = [
   ['آموزش', '/tutorial'],
   ['انتخاب حریف هوش مصنوعی', '/play/ai'],
   ['بازی دونفره', '/play/local'],
+  ['دعوت دوست', '/play/local?tab=invite'],
   ['انتخاب زمین آنلاین', '/play/online'],
   ['جست‌وجوی حریف', '/dev/search'],
   ['حریف پیدا شد', '/dev/found'],
@@ -118,27 +121,43 @@ function LevelPreview() {
 }
 
 function SearchPreview({ found = false }: { found?: boolean }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const stage = (
+    <MatchmakingStage
+      player={{ name: 'Crafted', avatarId: profileStore.get().avatarId, level: 8 }}
+      arenaId="park"
+      entryFee={100}
+      prize={200}
+      searching={!found}
+      preview={
+        found
+          ? {
+              opponent: { name: 'FlickBot', avatarId: 'bot', level: 8, isBot: true },
+              arena: 'park',
+              entryFee: 100,
+              prize: 200,
+              started: false,
+            }
+          : undefined
+      }
+    />
+  );
+  if (rakhtkan) return <main className="panel-screen matchmaking">{stage}</main>;
   return (
-    <main className="panel-screen matchmaking">
-      <MatchmakingStage
-        player={{ name: 'Crafted', avatarId: profileStore.get().avatarId, level: 8 }}
-        arenaId="park"
-        entryFee={100}
-        prize={200}
-        searching={!found}
-        preview={
-          found
-            ? {
-                opponent: { name: 'FlickBot', avatarId: 'bot', level: 8, isBot: true },
-                arena: 'park',
-                entryFee: 100,
-                prize: 200,
-                started: false,
-              }
-            : undefined
-        }
-      />
-    </main>
+    <>
+      <div className="arcade-matchmaking-scene" aria-hidden="true" />
+      <Dialog
+        open
+        title={t(found ? 'mm.foundBot' : 'mm.title')}
+        className="arcade-matchmaking-dialog"
+        closeLabel={t('common.back')}
+        onClose={() => navigate('/dev')}
+      >
+        {!found && <ArcadeIcon className="arcade-search-clock" name="clock" />}
+        {stage}
+      </Dialog>
+    </>
   );
 }
 

@@ -12,7 +12,9 @@ import { uiUrl } from '../game/art';
 import { formatNumber } from '../i18n';
 import { matchSession } from '../services/matchSession';
 import { getOnline, getSocket, onSocket, rpc } from '../services/online';
-import { Avatar, Button, Card, PriceTag, ScreenHeader, ArtImage } from '../ui/components';
+import { Avatar, Button, Card, Dialog, PriceTag, ScreenHeader, ArtImage } from '../ui/components';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { rakhtkan } from '../services/gameVariant';
 import { useSettings } from '../services/settings';
 import { useLocalProfile } from '../services/localProfile';
 
@@ -216,59 +218,77 @@ export function MatchmakingScreen() {
     navigate('/play/online', { replace: true });
   };
 
+  const stage = (
+    <Card className="mm-card mm-showdown">
+      {!rakhtkan && phase.kind !== 'found' && <ArcadeIcon className="arcade-search-clock" name="clock" />}
+      <MatchmakingStage
+        player={{ name: profile.displayName, avatarId: profile.avatarId, level: profile.knownLevel }}
+        preview={phase.kind === 'found' ? phase.preview : undefined}
+        searching={phase.kind === 'starting' || phase.kind === 'searching' || phase.kind === 'resolving'}
+        entryFee={arena.entryFee}
+        prize={arenaPrize(arena)}
+        arenaId={arena.id}
+      />
+      <div className="mm-status" role="status" aria-live="polite">
+        {phase.kind === 'starting' && <p>{t('mm.starting')}</p>}
+        {phase.kind === 'searching' && (
+          <>
+            <p>{t('mm.searching')}</p>
+            <p className="muted">
+              {t('mm.elapsed', { s: formatNumber(Math.max(0, Math.floor((now - phase.startedAt) / 1000))) })}
+            </p>
+          </>
+        )}
+        {phase.kind === 'resolving' && <p>{t('mm.resolving')}</p>}
+        {phase.kind === 'found' && (
+          <>
+            <h2>
+              {t(phase.preview.started ? 'mm.resume' : phase.preview.opponent.isBot ? 'mm.foundBot' : 'mm.foundHuman')}
+            </h2>
+            <p className="muted">
+              {t('mm.startingIn', {
+                s: formatNumber(Math.max(0, Math.ceil((COUNTDOWN_MS[phase.opponent] - (now - phase.at)) / 1000))),
+              })}
+            </p>
+          </>
+        )}
+      </div>
+      {phase.kind === 'error' && (
+        <div className="mm-error">
+          <Notice text={phase.message} tone="error" />
+          <Button
+            size="sm"
+            onClick={() => {
+              setPhase({ kind: 'starting' });
+              setAttempt((a) => a + 1);
+            }}
+          >
+            {t('common.retry')}
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+  if (!rakhtkan) {
+    return (
+      <>
+        <div className="arcade-matchmaking-scene" aria-hidden="true" />
+        <Dialog
+          open
+          title={t('mm.title')}
+          className="arcade-matchmaking-dialog"
+          closeLabel={t('common.cancel')}
+          onClose={cancel}
+        >
+          {stage}
+        </Dialog>
+      </>
+    );
+  }
   return (
     <PanelScreen className="matchmaking">
       <ScreenHeader title={t('mm.title')} onBack={cancel} />
-      <Card className="mm-card mm-showdown">
-        <MatchmakingStage
-          player={{ name: profile.displayName, avatarId: profile.avatarId, level: profile.knownLevel }}
-          preview={phase.kind === 'found' ? phase.preview : undefined}
-          searching={phase.kind === 'starting' || phase.kind === 'searching' || phase.kind === 'resolving'}
-          entryFee={arena.entryFee}
-          prize={arenaPrize(arena)}
-          arenaId={arena.id}
-        />
-        <div className="mm-status" role="status" aria-live="polite">
-          {phase.kind === 'starting' && <p>{t('mm.starting')}</p>}
-          {phase.kind === 'searching' && (
-            <>
-              <p>{t('mm.searching')}</p>
-              <p className="muted">
-                {t('mm.elapsed', { s: formatNumber(Math.max(0, Math.floor((now - phase.startedAt) / 1000))) })}
-              </p>
-            </>
-          )}
-          {phase.kind === 'resolving' && <p>{t('mm.resolving')}</p>}
-          {phase.kind === 'found' && (
-            <>
-              <h2>
-                {t(
-                  phase.preview.started ? 'mm.resume' : phase.preview.opponent.isBot ? 'mm.foundBot' : 'mm.foundHuman',
-                )}
-              </h2>
-              <p className="muted">
-                {t('mm.startingIn', {
-                  s: formatNumber(Math.max(0, Math.ceil((COUNTDOWN_MS[phase.opponent] - (now - phase.at)) / 1000))),
-                })}
-              </p>
-            </>
-          )}
-        </div>
-        {phase.kind === 'error' && (
-          <div className="mm-error">
-            <Notice text={phase.message} tone="error" />
-            <Button
-              size="sm"
-              onClick={() => {
-                setPhase({ kind: 'starting' });
-                setAttempt((a) => a + 1);
-              }}
-            >
-              {t('common.retry')}
-            </Button>
-          </div>
-        )}
-      </Card>
+      {stage}
       <Button variant="ghost" onClick={cancel}>
         {t('common.cancel')}
       </Button>
@@ -318,7 +338,11 @@ export function MatchmakingStage({
           )}
         </div>
         <span className="mm-vs">
-          <ArtImage className="mm-vs__art" src={uiUrl('vs')} fallback="VS" />
+          {rakhtkan ? (
+            <ArtImage className="mm-vs__art" src={uiUrl('vs')} fallback="VS" />
+          ) : (
+            <ArcadeIcon className="mm-vs__art" name="match" />
+          )}
           <span className="visually-hidden">VS</span>
         </span>
         <div className="mm-player mm-player--opponent">

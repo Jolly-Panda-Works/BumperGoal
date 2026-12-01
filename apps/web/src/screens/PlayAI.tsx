@@ -7,7 +7,7 @@ import { formatNumber } from '../i18n';
 import { matchSession } from '../services/matchSession';
 import { useLocalProfile } from '../services/localProfile';
 import { botPortraitUrl } from '../game/art';
-import { ArtImage, Button, ScreenHeader } from '../ui/components';
+import { ArtImage, Button, Dialog } from '../ui/components';
 
 /** F-08: local match vs AI. Difficulty follows the player's level by default. */
 export function PlayAIScreen() {
@@ -23,30 +23,35 @@ export function PlayAIScreen() {
   };
 
   return (
-    <div className="screen ai-screen">
-      <ScreenHeader title={t('ai.title')} onBack={() => navigate('/home')} />
-      <h2 className="section-title">{t('ai.override')}</h2>
-      <div className="difficulty-grid" role="radiogroup" aria-label={t('ai.override')}>
-        {[...aiProfiles]
-          .sort((a, b) => a.minLevel - b.minLevel)
-          .map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="radio"
-              aria-checked={choice === p.id}
-              className={`choice ${choice === p.id ? 'is-active' : ''}`}
-              onClick={() => setChoice(p.id)}
-            >
-              <ArtImage className="bot-portrait" src={botPortraitUrl(p.id)} size={112} />
-              <strong>{t(`ai.profiles.${p.id}`)}</strong>
-              {p.id === matched.id && <em>{t('common.levelLong', { level: formatNumber(profile.knownLevel) })}</em>}
-            </button>
-          ))}
-      </div>
-      <Button size="lg" onClick={start}>
-        {t('ai.start')}
-      </Button>
-    </div>
+    <>
+      <div className="arcade-matchmaking-scene" aria-hidden="true" />
+      <Dialog
+        open
+        title={t('ai.title')}
+        className="arcade-mode-dialog arcade-arenas"
+        closeLabel={t('common.back')}
+        onClose={() => navigate('/home')}
+        actions={<Button onClick={start}>{t('ai.start')}</Button>}
+      >
+        <div className="arcade-arena-strip difficulty-grid" role="radiogroup" aria-label={t('ai.override')}>
+          {[...aiProfiles]
+            .sort((a, b) => a.minLevel - b.minLevel)
+            .map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={choice === p.id}
+                className={`arcade-mode-tile ${choice === p.id ? 'arcade-mode-tile--featured' : ''}`}
+                onClick={() => setChoice(p.id)}
+              >
+                <ArtImage className="bot-portrait" src={botPortraitUrl(p.id)} size={112} />
+                <strong>{t(`ai.profiles.${p.id}`)}</strong>
+                {p.id === matched.id && <em>{t('common.levelLong', { level: formatNumber(profile.knownLevel) })}</em>}
+              </button>
+            ))}
+        </div>
+      </Dialog>
+    </>
   );
 }

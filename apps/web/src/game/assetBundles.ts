@@ -1,6 +1,7 @@
 // Which art each stage of a session needs. Paths are relative to public/assets;
 // test/assetBundles.test.ts checks that every one of them exists.
 import { cosmetics } from '@flickkick/config';
+import { rakhtkan } from '../services/gameVariant';
 import { avatarArt, ballArt, ballRollArt, ballShadeArt, discArt, goalArt, streamableArt, themeArt } from './art';
 
 const ICONS = [
@@ -33,7 +34,15 @@ export function baseBundle(promo?: string): string[] {
     ...ui('wordmark', 'coin', 'gem', 'mode_online', 'mode_ai', 'mode_local'),
     'lobby/background.webp',
     'lobby/menu_background.webp',
-    'home/toy-stadium-white.webp',
+    ...(!rakhtkan
+      ? [
+          'arcade/lobby-art.webp',
+          'arcade/panel-skin.webp',
+          ...['league', 'friendly', 'practice', 'match', 'settings', 'shop', 'garage', 'reward', 'coins'].map(
+            (icon) => `arcade/icons/${icon}.webp`,
+          ),
+        ]
+      : []),
     'lobby/card_blue.webp',
     'lobby/card_green.webp',
     'lobby/card_gold.webp',
@@ -71,7 +80,7 @@ export function screenBundle(pathname: string): string[] {
   if (pathname === '/shop') return ['lobby/shop_shelf.webp', ...thumbs(), ...trails()];
   if (pathname === '/locker') return trails();
   if (pathname.startsWith('/rewards')) return [...ui('levelup'), ...thumbs()];
-  if (pathname === '/result') return ui('result_victory', 'result_defeat', 'levelup');
+  if (pathname === '/result') return [...ui('result_victory', 'result_defeat', 'levelup'), 'arcade/garage-art.webp'];
   return [];
 }
 

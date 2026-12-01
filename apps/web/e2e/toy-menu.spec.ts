@@ -67,8 +67,13 @@ for (const [width, height, language] of [
     }
     await page.locator('.toy-play').click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('dialog').locator('a')).toHaveCount(3);
-    await page.getByRole('dialog').locator('a[href="/play/ai"]').click();
+    const chooser = page.getByRole('dialog');
+    await expect(chooser.locator('.arcade-mode-tile')).toHaveCount(3);
+    await expect(chooser.locator('a[href="/league"]')).toBeVisible();
+    await chooser.locator('button.arcade-mode-tile').click();
+    await expect(chooser.locator('a[href="/play/local?tab=invite"]')).toBeVisible();
+    await chooser.locator('.dialog__header button').click();
+    await chooser.locator('a[href="/play/ai"]').click();
     await expect(page).toHaveURL(/\/play\/ai$/);
     await page.goto('/home');
     await page.locator('.toy-garage').click();

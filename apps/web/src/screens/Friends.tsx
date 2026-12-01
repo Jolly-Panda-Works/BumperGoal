@@ -1,22 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { LocalSetupScreen } from './LocalSetup';
-import { Button, Card, PanelScreen, ScreenHeader, Segmented } from '../ui/components';
+import { Button, Card, Dialog, PanelScreen, ScreenHeader, Segmented } from '../ui/components';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { rakhtkan } from '../services/gameVariant';
 import { useOnline } from '../services/online';
 import { friendRequest, localFriendsAvailable, type Invitation } from '../services/friends';
 import { Notice, toast } from '../ui/toast';
 import { matchSession } from '../services/matchSession';
+import { carModelForTeam } from '@flickkick/config';
+import { assetUrl } from '../game/art';
+import { useLocalProfile } from '../services/localProfile';
 
 export function FriendsScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'local' | 'invite'>('local');
+  const [params, setParams] = useSearchParams();
+  const mode = params.get('tab') === 'invite' ? 'invite' : 'local';
   const controls = (
     <Segmented
       label={t('friends.title')}
       value={mode}
-      onChange={setMode}
+      onChange={(next) => setParams(next === 'invite' ? { tab: 'invite' } : {}, { replace: true })}
       options={[
         { value: 'local', label: t('friends.sameDevice') },
         { value: 'invite', label: t('friends.invite') },
@@ -38,6 +44,7 @@ function InviteLobby() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const online = useOnline();
+  const model = carModelForTeam(useLocalProfile().teamId);
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -149,56 +156,60 @@ function InviteLobby() {
       if (mounted.current) setBusy(false);
     }
   };
+  const cancelInvitation = async () => {
+    if (!invitation || cancelling.current) return;
+    cancelling.current = true;
+    setBusy(true);
+    try {
+      await friendRequest('cancel', invitation.code, invitation.local);
+      owned.current = null;
+      setInvitation(null);
+    } catch (error) {
+      notifyFailure(error);
+    } finally {
+      cancelling.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  };
+  const invitationTicket = invitation && (
+    <Card className="friend-invitation arcade-invite-ticket">
+      {!rakhtkan && <ArcadeIcon name="invite" />}
+      <h2>{t('friends.yourCode')}</h2>
+      <strong className="friend-code" dir="ltr">
+        {invitation.code}
+      </strong>
+      <Button
+        onClick={() => {
+          void navigator.clipboard
+            ?.writeText(invitation.code)
+            .then(() => {
+              setCopied(true);
+              toast(t('friends.copied'), 'success');
+            })
+            .catch(() => {
+              setCopied(false);
+              toast(t('friends.copyFailed'), 'warning');
+            });
+        }}
+      >
+        {t(copied ? 'friends.copied' : 'friends.copy')}
+      </Button>
+      <p>{t('friends.waiting')}</p>
+      <small>{t('friends.expires')}</small>
+      {rakhtkan && (
+        <Button variant="secondary" disabled={busy} onClick={() => void cancelInvitation()}>
+          {t('common.cancel')}
+        </Button>
+      )}
+    </Card>
+  );
   return (
     <>
       {!localFriendsAvailable && online.status !== 'online' && (
         <Notice text={t('friends.needsConnection')} tone="warning" />
       )}
-      {invitation ? (
-        <Card className="friend-invitation">
-          <h2>{t('friends.yourCode')}</h2>
-          <strong className="friend-code" dir="ltr">
-            {invitation.code}
-          </strong>
-          <p>{t('friends.waiting')}</p>
-          <small>{t('friends.expires')}</small>
-          <Button
-            onClick={() => {
-              void navigator.clipboard
-                ?.writeText(invitation.code)
-                .then(() => {
-                  setCopied(true);
-                  toast(t('friends.copied'), 'success');
-                })
-                .catch(() => {
-                  setCopied(false);
-                  toast(t('friends.copyFailed'), 'warning');
-                });
-            }}
-          >
-            {t(copied ? 'friends.copied' : 'friends.copy')}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={async () => {
-              cancelling.current = true;
-              setBusy(true);
-              try {
-                await friendRequest('cancel', invitation.code, invitation.local);
-                owned.current = null;
-                setInvitation(null);
-              } catch (error) {
-                notifyFailure(error);
-              } finally {
-                cancelling.current = false;
-                if (mounted.current) setBusy(false);
-              }
-            }}
-          >
-            {t('common.cancel')}
-          </Button>
-        </Card>
+      {rakhtkan && invitation ? (
+        invitationTicket
       ) : (
         <>
           <Card className="friend-invitation">
@@ -232,6 +243,22 @@ function InviteLobby() {
             </form>
           </Card>
         </>
+      )}
+      {!rakhtkan && (
+        <Dialog
+          open={!!invitation}
+          title={t('friends.invite')}
+          className="arcade-invite-dialog"
+          closeLabel={t('common.cancel')}
+          onClose={() => void cancelInvitation()}
+        >
+          <div className="arcade-invite-layout">
+            <div className="arcade-invite-scene">
+              <img src={assetUrl(`cars/${model}-preview.png`)} alt="" />
+            </div>
+            {invitationTicket}
+          </div>
+        </Dialog>
       )}
     </>
   );

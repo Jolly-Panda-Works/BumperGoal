@@ -10,6 +10,7 @@ import { matchSession, type MatchOutcome } from '../services/matchSession';
 import { useLocalProfile } from '../services/localProfile';
 import { uiUrl } from '../game/art';
 import { ArtImage, Avatar, Button, Card, PriceTag } from '../ui/components';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
 import type { OnlineRewards } from '../game/OnlineMatchController';
 
 /** Full-screen result with all actions visible on portrait phones. */
@@ -29,6 +30,77 @@ export function ResultScreen({ outcome: suppliedOutcome }: { outcome?: MatchOutc
   const { state, setup } = outcome;
   const result = state.result!;
   const [left, right] = state.players;
+  const statsUrl = `/profile/history/${setup.mode === 'online' ? 'online' : 'practice'}/${encodeURIComponent(state.matchId)}`;
+  const playAgain = () => {
+    if (setup.friendMatch) {
+      navigate('/play/local');
+      return;
+    }
+    if (setup.mode === 'online') {
+      navigate(`/play/online/search?arena=${setup.arena ?? 'park'}`);
+      return;
+    }
+    if (rakhtkan && setup.mode === 'local_ai') {
+      navigate('/play/online');
+      return;
+    }
+    matchSession.setSetup(setup);
+    navigate('/match');
+  };
+  const statsLink = (
+    <Link className="btn btn--secondary btn--md result__stats-link" to={statsUrl}>
+      {t('stats.view')}
+    </Link>
+  );
+  const homeButton = (
+    <Button variant="secondary" onClick={() => navigate('/home')}>
+      {t('result.home')}
+    </Button>
+  );
+  const resultRewards =
+    !setup.friendMatch &&
+    (setup.mode === 'online' ? (
+      <OnlineRewardsCard rewards={outcome.rewards ?? null} />
+    ) : (
+      <div className="result__local-rewards" aria-label={t('result.rewards')}>
+        <PriceTag price={{ coins: outcome.rewards?.coins ?? 0 }} />
+        <PriceTag price={{ gems: outcome.rewards?.gems ?? 0 }} />
+        <span>
+          {t('result.xp')}: {formatNumber(outcome.rewards?.xp ?? 0)}
+        </span>
+      </div>
+    ));
+
+  if (!rakhtkan) {
+    const winnerName = result.winner === 'L' ? left.displayName : right.displayName;
+    return (
+      <main className="arcade-result">
+        <header className="arcade-result__header">
+          <strong className="arcade-result__brand">{t('app.name')}</strong>
+          {homeButton}
+        </header>
+        <section className="arcade-result__ceremony">
+          <ArcadeIcon name={won || pvp ? 'league' : 'match'} />
+          <h1>{pvp && result.winner ? winnerName : t(won ? 'result.win' : 'result.lose')}</h1>
+          <bdi className="arcade-result__score">
+            {formatNumber(state.score.L)} – {formatNumber(state.score.R)}
+          </bdi>
+          <div className="arcade-result__names" dir="ltr">
+            <bdi>{left.displayName}</bdi>
+            <bdi>{right.displayName}</bdi>
+          </div>
+          {result.reason.startsWith('forfeit') && (
+            <small>{t(`result.reasons.${result.reason}${!won ? '_self' : ''}`)}</small>
+          )}
+          {resultRewards}
+          <div className="button-row">
+            <Button onClick={playAgain}>{t('result.playAgain')}</Button>
+            {statsLink}
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="result result-screen">
@@ -55,49 +127,12 @@ export function ResultScreen({ outcome: suppliedOutcome }: { outcome?: MatchOutc
             <small className="result__ending-note">{t(`result.reasons.${result.reason}${!won ? '_self' : ''}`)}</small>
           )}
         </Card>
-        {!setup.friendMatch &&
-          (setup.mode === 'online' ? (
-            <OnlineRewardsCard rewards={outcome.rewards ?? null} />
-          ) : (
-            <div className="result__local-rewards" aria-label={t('result.rewards')}>
-              <PriceTag price={{ coins: outcome.rewards?.coins ?? 0 }} />
-              <PriceTag price={{ gems: outcome.rewards?.gems ?? 0 }} />
-              <span>
-                {t('result.xp')}: {formatNumber(outcome.rewards?.xp ?? 0)}
-              </span>
-            </div>
-          ))}
-        <Link
-          className="btn btn--secondary btn--md result__stats-link"
-          to={`/profile/history/${setup.mode === 'online' ? 'online' : 'practice'}/${encodeURIComponent(state.matchId)}`}
-        >
-          {t('stats.view')}
-        </Link>
+        {resultRewards}
+        {statsLink}
       </section>
       <div className="button-row">
-        <Button variant="secondary" onClick={() => navigate('/home')}>
-          {t('result.home')}
-        </Button>
-        <Button
-          onClick={() => {
-            if (setup.friendMatch) {
-              navigate('/play/local');
-              return;
-            }
-            if (setup.mode === 'online') {
-              navigate(`/play/online/search?arena=${setup.arena ?? 'park'}`);
-              return;
-            }
-            if (rakhtkan && setup.mode === 'local_ai') {
-              navigate('/play/online');
-              return;
-            }
-            matchSession.setSetup(setup);
-            navigate('/match');
-          }}
-        >
-          {t('result.playAgain')}
-        </Button>
+        {homeButton}
+        <Button onClick={playAgain}>{t('result.playAgain')}</Button>
       </div>
     </main>
   );

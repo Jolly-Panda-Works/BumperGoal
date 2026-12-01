@@ -89,7 +89,13 @@
     "ready": "حالت بازی را انتخاب کن و گل بزن!",
     "shortcuts": "دسترسی سریع",
     "startMatch": "شروع مسابقه",
-    "chooseMode": "انتخاب حالت بازی"
+    "chooseMode": "انتخاب حالت بازی",
+    "leagueModeDesc": "امتیاز، تجربه و سکه بگیر.",
+    "friendlyMode": "دوستانه",
+    "friendlyModeDesc": "روی یک دستگاه یا با کد دعوت بازی کن.",
+    "practiceMode": "تمرینی",
+    "practiceModeDesc": "با هوش مصنوعی بازی کن و شوت تمرین کن.",
+    "inviteDesc": "روی دو دستگاه با هم بازی کنین."
   },
   "online": {
     "title": "انتخاب ورزشگاه",

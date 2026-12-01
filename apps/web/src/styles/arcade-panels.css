@@ -1,0 +1,589 @@
+.bumper-panels {
+  --arcade-trim: #839ee8;
+  --arcade-gold: #ffce70;
+  --arcade-frame: url('/assets/arcade/panel-skin.webp');
+  --arcade-showroom: url('/assets/arcade/garage-art.webp');
+  --arcade-stadium: url('/assets/arcade/lobby-art.webp');
+  --arcade-button: linear-gradient(165deg, #3855ac, #1d347f 48%, #101e54);
+  --arcade-primary: linear-gradient(#fff1ad, #ffc554 56%, #daa12f);
+  --arcade-cut: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.arcade-icon {
+  display: inline-block;
+  inline-size: 30px;
+  block-size: 30px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex: none;
+}
+
+.currency-icon > .arcade-icon {
+  inline-size: var(--currency-size);
+  block-size: var(--currency-size);
+}
+
+.bumper-panels .screen-header h1:has(.arcade-icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bumper-panels body :is(.shell--catalog-art, .shell--profile-art)::before {
+  background:
+    linear-gradient(#10194344, #090d2c66),
+    var(--arcade-showroom) center / cover;
+  filter: none;
+}
+
+.bumper-panels body :is(.shell--catalog-art, .shell--profile-art) {
+  background-color: #121b48;
+}
+
+.bumper-panels body :is(.shell, .arcade-result, .dialog-backdrop) :is(.btn, .icon-btn, .cartoon-button),
+.bumper-panels body :is(.shell, .dialog-backdrop) :is(.segmented, .tabs) button,
+.bumper-panels body .toy-menu :is(.toy-control, .toy-profile) {
+  background: var(--arcade-button) !important;
+  border: 1px solid var(--arcade-trim) !important;
+  border-radius: 0;
+  color: #f4f6ff !important;
+  clip-path: var(--arcade-cut);
+  -webkit-text-stroke: 0;
+}
+
+.bumper-panels body :is(.shell, .arcade-result, .dialog-backdrop) :is(.btn--primary, .cartoon-button--gold),
+.bumper-panels
+  body
+  :is(.shell, .dialog-backdrop)
+  :is(.segmented, .tabs)
+  button:is([aria-selected='true'], [aria-checked='true']),
+.bumper-panels body .toy-menu .toy-play {
+  background: var(--arcade-primary) !important;
+  border-color: #ffe294 !important;
+  color: #261d37 !important;
+}
+
+.bumper-panels
+  body
+  :is(.shell, .arcade-result, .dialog-backdrop, .toy-menu)
+  :is(.btn, .icon-btn, .arcade-mode-tile, .toy-control, .toy-profile):focus-visible {
+  outline: 2px solid #fff4bd;
+  outline-offset: -4px;
+}
+
+.bumper-panels body :is(.shell, .arcade-result, .dialog-backdrop, .admin-screen) .card,
+.bumper-panels body .dialog-backdrop .dialog {
+  color: #f4f6ff;
+  background:
+    linear-gradient(145deg, #293e85e8, #142355ed),
+    var(--arcade-frame) center / cover !important;
+  border: 7px solid transparent !important;
+  border-image: var(--arcade-frame) 9% stretch !important;
+  border-radius: 0;
+}
+
+.bumper-panels body .dialog-backdrop {
+  background: #090f36b0;
+  backdrop-filter: none;
+}
+
+.bumper-panels body .dialog-backdrop .dialog {
+  background: radial-gradient(ellipse at 50% 26%, #3854a2, #192a61 56%, #101b43) !important;
+  border-width: clamp(8px, 1.25vw, 15px) !important;
+  padding: clamp(11px, 1.4vw, 17px);
+  box-shadow: 0 20px 70px #02061ecc !important;
+}
+
+.bumper-panels body .dialog-backdrop .dialog__header {
+  padding: 0 0 8px;
+  background: none;
+  border: 0;
+}
+
+.bumper-panels body .dialog-backdrop .dialog__header h2 {
+  color: #f4f6ff;
+}
+
+.bumper-panels body .dialog-backdrop :is(.arcade-mode-dialog, .arcade-invite-dialog, .arcade-matchmaking-dialog) {
+  inline-size: min(94vw, 74vw + 24px, 890px);
+  width: min(94vw, 74vw + 24px, 890px);
+  max-inline-size: 890px;
+  max-width: 890px;
+}
+
+.bumper-panels .arcade-mode-dialog .dialog__header h2,
+.bumper-panels .arcade-invite-dialog .dialog__header h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(1.05rem, 2.3vw, 1.75rem);
+}
+
+.bumper-panels :is(.arcade-mode-dialog, .arcade-invite-dialog) .dialog__header h2::before {
+  content: '';
+  inline-size: 9px;
+  block-size: 1em;
+  background: var(--arcade-gold);
+  transform: skewX(-19deg);
+}
+
+.bumper-panels[dir='rtl'] :is(.arcade-mode-dialog, .arcade-invite-dialog) .dialog__header h2::before {
+  transform: skewX(19deg);
+}
+
+.bumper-panels .arcade-mode-dialog .dialog__body,
+.bumper-panels .arcade-invite-dialog .dialog__body {
+  margin-block: 4px 0;
+}
+
+.arcade-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 12px);
+}
+
+.arcade-mode-grid[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.arcade-mode-tile {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  justify-items: center;
+  gap: clamp(3px, 1vh, 8px);
+  padding: clamp(8px, 2.7vh, 24px) clamp(6px, 1.25vw, 15px);
+  min-block-size: clamp(140px, 41vh, 281px);
+  border: 1px solid #536fb2;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 32%, #526fca55, transparent 56%),
+    linear-gradient(#334b9b8c, #182758a0),
+    var(--arcade-frame) center / 100% 100%;
+  color: #f4f6ff;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.arcade-mode-tile:is(:hover, :focus-visible),
+.arcade-mode-tile--featured {
+  border-color: var(--arcade-gold);
+}
+
+.arcade-mode-tile .arcade-icon {
+  inline-size: min(100%, 133px);
+  block-size: clamp(52px, 18vh, 122px);
+}
+
+.arcade-mode-tile strong {
+  font-size: clamp(0.9rem, 2.1vw, 1.5rem);
+}
+
+.arcade-mode-tile small {
+  color: #e1e9ff;
+  line-height: 1.35;
+  font-size: clamp(0.71rem, 1.35vw, 1rem);
+}
+
+.arcade-arena-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(140px, 1fr);
+  gap: 9px;
+  overflow: auto;
+  padding-block-end: 8px;
+  scroll-snap-type: inline proximity;
+}
+
+.arcade-arena-strip .arcade-mode-tile {
+  min-block-size: 0;
+  align-content: start;
+  scroll-snap-align: start;
+  padding: 8px;
+}
+
+.arcade-arenas .difficulty-grid {
+  display: grid;
+  grid-template-columns: none;
+}
+
+.arcade-arenas .bot-portrait {
+  inline-size: min(100%, 112px);
+  block-size: clamp(52px, 16vh, 105px);
+  object-fit: contain;
+}
+
+.arcade-arena-cover {
+  width: 100%;
+  height: clamp(58px, 19vh, 132px);
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.arcade-arena-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0;
+}
+
+.bumper-panels body .toy-menu .toy-menu__stage::before {
+  background: linear-gradient(180deg, #14265088, transparent 20%, transparent 65%, #101a39e6);
+  z-index: 0;
+}
+
+.bumper-panels .toy-menu .toy-menu__header {
+  height: clamp(44px, 7vh, 56px);
+}
+
+.bumper-panels body .toy-menu :is(.toy-control, .toy-profile)::after {
+  content: none;
+}
+
+.bumper-panels .toy-menu .toy-profile {
+  width: clamp(126px, 17vw, 216px);
+  padding: 3px 8px;
+}
+
+.bumper-panels .toy-menu .toy-profile > .shield-avatar {
+  position: static;
+  block-size: 34px;
+  inline-size: 28px;
+}
+
+.bumper-panels .toy-menu .toy-profile__name {
+  font-size: clamp(0.85rem, 1.55vw, 1.1rem);
+}
+
+.bumper-panels .toy-menu .toy-profile__level {
+  inset: auto 4px 3px auto;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 0;
+  font-size: 0.65rem;
+}
+
+.bumper-panels .toy-menu .toy-profile__level small {
+  display: none;
+}
+
+.bumper-panels .toy-menu .toy-menu__left {
+  top: auto;
+  bottom: calc(var(--toy-safe-bottom) + 58px);
+  flex-direction: row;
+  gap: 6px;
+}
+
+.bumper-panels .toy-menu .toy-shortcut,
+.bumper-panels .toy-menu .toy-shortcut__face {
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+.bumper-panels .toy-menu :is(.toy-control, .toy-shortcut__face) .arcade-icon {
+  inline-size: 29px;
+  block-size: 29px;
+}
+
+.bumper-panels .toy-menu .toy-menu__bottom {
+  display: flex;
+  justify-content: flex-start;
+  block-size: clamp(44px, 8vh, 58px);
+  gap: 7px;
+}
+
+.bumper-panels body .toy-menu .toy-bottom-button {
+  min-inline-size: 44px;
+  padding: 5px 12px;
+  font-size: 0.9rem;
+}
+
+.bumper-panels body .toy-menu .toy-shop {
+  display: flex;
+  aspect-ratio: auto;
+  gap: 5px;
+}
+
+.bumper-panels body .toy-menu .toy-shop > span {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.bumper-panels body .toy-menu .toy-play {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  min-inline-size: clamp(116px, 17vw, 192px);
+  block-size: 100%;
+  padding: 0 12px;
+  font-size: clamp(0.9rem, 2vw, 1.35rem);
+  white-space: nowrap;
+}
+
+.bumper-panels .toy-menu .toy-menu__hero {
+  top: auto;
+  bottom: 14%;
+  left: 26%;
+  width: 52%;
+  height: 45%;
+}
+
+.bumper-panels .toy-menu .toy-menu__car {
+  width: 72%;
+}
+
+.bumper-panels .toy-menu__stage[data-loading='false'] .toy-menu__car {
+  animation: arcade-lobby-drive 16s ease-in-out infinite alternate;
+}
+
+@keyframes arcade-lobby-drive {
+  0%,
+  12% {
+    translate: 0 0;
+  }
+  75%,
+  100% {
+    translate: 21% -8%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bumper-panels .toy-menu__stage[data-loading='false'] .toy-menu__car {
+    animation: none;
+  }
+}
+
+.bumper-panels.reduced-motion .toy-menu__stage[data-loading='false'] .toy-menu__car {
+  animation: none;
+}
+
+.arcade-daily-shortcut {
+  padding: 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bumper-panels body .dialog-backdrop .arcade-daily-dialog {
+  inline-size: min(94vw, 820px);
+  max-inline-size: 820px;
+}
+
+.arcade-daily-content,
+.daily-content {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.arcade-daily-content .daily-track,
+.daily-content .daily-track {
+  inline-size: 100%;
+}
+
+.arcade-reward-crate {
+  inline-size: 92px;
+  block-size: clamp(44px, 12vh, 85px);
+}
+
+.bumper-panels .toy-menu .toy-menu__ball {
+  visibility: hidden;
+}
+
+.bumper-panels body .toy-menu .arcade-lobby-wallet {
+  position: absolute;
+  top: 0;
+  right: calc(clamp(44px, 7vh, 56px) + 8px);
+  height: 100%;
+  padding: 3px 10px;
+  gap: 5px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.bumper-panels[dir='rtl'] .toy-menu .toy-profile {
+  left: auto;
+  right: 0;
+  direction: rtl;
+}
+
+.bumper-panels[dir='rtl'] .toy-menu .toy-settings {
+  right: auto;
+  left: 0;
+}
+
+.bumper-panels[dir='rtl'] body .toy-menu .arcade-lobby-wallet {
+  right: auto;
+  left: calc(clamp(44px, 7vh, 56px) + 8px);
+  direction: rtl;
+}
+
+.bumper-panels .arcade-invite-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+}
+
+.bumper-panels .arcade-invite-scene {
+  display: grid;
+  place-items: center;
+  min-block-size: 170px;
+  background: var(--arcade-stadium) center / cover;
+}
+
+.bumper-panels .arcade-invite-scene img {
+  inline-size: min(92%, 380px);
+  max-block-size: min(45vh, 300px);
+  object-fit: contain;
+}
+
+.bumper-panels .arcade-invite-ticket {
+  margin: 0;
+  text-align: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.bumper-panels .arcade-invite-ticket > .arcade-icon {
+  inline-size: 52px;
+  block-size: 44px;
+  margin-inline: auto;
+}
+
+.bumper-panels .arcade-invite-ticket :is(h2, p) {
+  margin: 0;
+}
+
+.bumper-panels .arcade-invite-ticket .friend-code {
+  max-inline-size: 100%;
+  font:
+    800 clamp(0.9rem, 2.3vw, 2.1rem) / 1.2 system-ui,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #b7dfff;
+  overflow-wrap: anywhere;
+}
+
+.arcade-matchmaking-scene {
+  position: fixed;
+  inset: 0;
+  background: var(--arcade-stadium) center / cover;
+}
+
+.bumper-panels .arcade-matchmaking-dialog .mm-card {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.arcade-search-clock {
+  display: block;
+  inline-size: clamp(34px, 9vh, 75px);
+  block-size: clamp(34px, 9vh, 75px);
+  margin-inline: auto;
+}
+
+.bumper-panels #root:has(.arcade-result) {
+  width: 100%;
+  max-inline-size: none;
+}
+
+.arcade-result {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background:
+    linear-gradient(#10194355, #090d2c61),
+    var(--arcade-showroom) center / cover;
+  color: #f4f6ff;
+}
+
+.arcade-result__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.arcade-result__brand {
+  font-size: clamp(1.4rem, 4vw, 2.85rem);
+  color: #ffe294;
+  font-weight: 900;
+}
+
+.arcade-result__ceremony {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(3px, 1vh, 9px);
+  inline-size: min(100%, 650px);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.arcade-result__ceremony > .arcade-icon {
+  inline-size: auto;
+  block-size: clamp(45px, 16vh, 110px);
+  filter: drop-shadow(0 0 17px #b3ceffa8);
+}
+
+.arcade-result__ceremony h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 5vw, 3.2rem);
+  line-height: 1.08;
+  color: #ffe098;
+  text-shadow:
+    0 2px 0 #63431b,
+    0 0 20px #dca3538a !important;
+  overflow-wrap: anywhere;
+}
+
+.arcade-result__score {
+  font-size: clamp(1.2rem, 4.2vw, 2.55rem);
+  font-weight: 900;
+}
+
+.arcade-result__names {
+  display: flex;
+  justify-content: center;
+  gap: 1.3rem;
+  color: #d6e5ff;
+}
+
+.arcade-result__ceremony > .card,
+.arcade-result__ceremony > .result__local-rewards {
+  inline-size: 100%;
+  margin: 0;
+}
+
+.arcade-result .rewards-card {
+  padding: clamp(4px, 0.8vh, 9px);
+}
+
+.arcade-result .rewards-card h2 {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.arcade-result .rewards-card .stat-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.arcade-result .button-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 740px) {
+  .bumper-panels body .dialog-backdrop :is(.arcade-mode-dialog, .arcade-invite-dialog, .arcade-matchmaking-dialog) {
+    inline-size: min(94vw, 890px);
+    width: min(94vw, 890px);
+  }
+}

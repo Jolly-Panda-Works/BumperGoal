@@ -22,7 +22,7 @@ export function LeagueScreen() {
   return (
     <div className="screen league-screen">
       <div className="section-heading">
-        <ScreenHeader title={t('league.title')} />
+        <ScreenHeader title={t('league.title')} arcadeIcon="league" />
         <Link className="btn btn--ghost" to="/leaderboard">
           {t('league.rankings')}
         </Link>

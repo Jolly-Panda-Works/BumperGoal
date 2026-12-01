@@ -394,7 +394,7 @@ export function LockerScreen() {
     <div className="screen shop-screen locker-screen catalog-art">
       <div className="shop-heading">
         <div className="section-heading">
-          <ScreenHeader title={t('nav.inventory')} />
+          <ScreenHeader title={t('nav.inventory')} arcadeIcon="garage" />
           <Link className="btn btn--ghost" to="/shop">
             {t('nav.shop')}
           </Link>

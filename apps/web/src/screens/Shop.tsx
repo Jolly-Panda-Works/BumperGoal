@@ -113,7 +113,7 @@ export function ShopScreen() {
     >
       <div className="shop-heading">
         <div className="section-heading">
-          <ScreenHeader title={t('shop.title')} />
+          <ScreenHeader title={t('shop.title')} arcadeIcon="shop" />
           <Link className="btn btn--ghost" to="/locker">
             {t('nav.inventory')}
           </Link>

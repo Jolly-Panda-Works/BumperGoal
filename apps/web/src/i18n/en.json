@@ -89,7 +89,13 @@
     "ready": "Pick your match. Make it count.",
     "shortcuts": "Quick access",
     "startMatch": "PLAY",
-    "chooseMode": "Choose your match"
+    "chooseMode": "Choose a mode",
+    "leagueModeDesc": "Earn points, XP and coins.",
+    "friendlyMode": "Friendly",
+    "friendlyModeDesc": "Share a device or play by invite code.",
+    "practiceMode": "Practice",
+    "practiceModeDesc": "Train against AI and rehearse shots.",
+    "inviteDesc": "Play together on two devices."
   },
   "online": {
     "title": "Choose an arena",

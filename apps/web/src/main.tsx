@@ -8,6 +8,9 @@ import { createRoot } from 'react-dom/client';
 import { ToastHost } from './ui/toast';
 import { App } from './app/App';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { rakhtkan } from './services/gameVariant';
+
+document.documentElement.classList.toggle('bumper-panels', !rakhtkan);
 
 if (import.meta.env.DEV && import.meta.env.MODE === 'screens') {
   const { seedScreens } = await import('./dev/fixtures');
@@ -40,3 +43,4 @@ import './styles/catalog-art.css';
 
 import './styles/flat-ui.css';
 import './styles/toy-menu.css';
+import './styles/arcade-panels.css';

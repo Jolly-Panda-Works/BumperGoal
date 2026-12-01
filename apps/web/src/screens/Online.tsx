@@ -9,8 +9,10 @@ import { localOnlineEnabled } from '../services/localRanked';
 import { useLocalInventory } from '../services/localInventory';
 import { useOnline } from '../services/online';
 import { arenaCoverUrl } from '../game/art';
-import { ArtImage, Button, Card, PriceTag, RANKS, RankBadge, ScreenHeader } from '../ui/components';
+import { ArtImage, Button, Card, Dialog, PriceTag, RANKS, RankBadge, ScreenHeader } from '../ui/components';
 import { IconInfo, IconLock } from '../ui/icons';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { rakhtkan } from '../services/gameVariant';
 export function OnlineScreen() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -80,6 +82,60 @@ export function OnlineScreen() {
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
   };
+  if (!rakhtkan) {
+    const arena = arenasConfig.arenas[selected]!;
+    const locked = level < arena.minLevel;
+    return (
+      <>
+        <div className="arcade-matchmaking-scene" aria-hidden="true" />
+        <Dialog
+          open
+          title={t('online.title')}
+          className="arcade-mode-dialog arcade-arenas"
+          closeLabel={t('common.back')}
+          onClose={() => navigate('/league')}
+          actions={
+            <Button
+              disabled={locked || !online || coins < arena.entryFee}
+              onClick={() => navigate(`/play/online/search?arena=${arena.id}`)}
+            >
+              {locked
+                ? t('online.locked', { level: formatNumber(arena.minLevel) })
+                : online && coins < arena.entryFee
+                  ? t('online.notEnoughCoins')
+                  : t('online.play')}
+            </Button>
+          }
+        >
+          <div className="arcade-arena-strip">
+            {arenasConfig.arenas.map((option, index) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={selected === index}
+                className={`arcade-mode-tile ${selected === index ? 'arcade-mode-tile--featured' : ''}`}
+                onClick={() => setSelected(index)}
+              >
+                <ArtImage className="arcade-arena-cover" src={arenaCoverUrl(option)} />
+                <strong>{arenaName(option.id, t, i18n.language)}</strong>
+                <small>
+                  {level < option.minLevel ? (
+                    t('online.locked', { level: formatNumber(option.minLevel) })
+                  ) : (
+                    <PriceTag price={{ coins: option.entryFee }} />
+                  )}
+                </small>
+              </button>
+            ))}
+          </div>
+          <p className="arcade-arena-note">
+            <ArcadeIcon name="stadium" />
+            {online ? t('online.goalsToWin', { n: formatNumber(rulesConfig.goalsToWin) }) : t('common.requiresServer')}
+          </p>
+        </Dialog>
+      </>
+    );
+  }
   return (
     <div className="screen arena-screen">
       <div className="arena-heading">

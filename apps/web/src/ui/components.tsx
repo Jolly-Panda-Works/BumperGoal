@@ -19,6 +19,8 @@ import { connect, useOnline } from '../services/online';
 import { useSettings } from '../services/settings';
 import { IconClose, IconCoin, IconGem, IconInfo, IconOffline, IconTrophy } from './icons';
 import { RetryImage } from './RetryImage';
+import { ArcadeIcon, type ArcadeIconName } from './ArcadeIcon';
+import { rakhtkan } from '../services/gameVariant';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -200,7 +202,15 @@ export function RankBadge({ rank, size = 40, label = true }: { rank: Rank; size?
 export function CurrencyIcon({ currency, size = 20 }: { currency: 'coins' | 'gems'; size?: number }) {
   return (
     <span className="currency-icon" style={{ '--currency-size': `${size}px` } as React.CSSProperties}>
-      {currency === 'coins' ? <IconCoin size={size} /> : <IconGem size={size} />}
+      {currency === 'coins' ? (
+        rakhtkan ? (
+          <IconCoin size={size} />
+        ) : (
+          <ArcadeIcon name="coins" />
+        )
+      ) : (
+        <IconGem size={size} />
+      )}
     </span>
   );
 }
@@ -323,6 +333,8 @@ export function Dialog({
   actions,
   dismissible = true,
   messageTone,
+  className = '',
+  closeLabel,
 }: {
   open: boolean;
   title: string;
@@ -331,6 +343,8 @@ export function Dialog({
   actions?: ReactNode;
   dismissible?: boolean;
   messageTone?: MessageTone;
+  className?: string;
+  closeLabel?: string;
 }) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -399,14 +413,19 @@ export function Dialog({
       className={`dialog-backdrop ${open ? 'is-opening' : 'is-closing'} ${messageTone ? `message-popup message-popup--${messageTone}` : ''}`}
       onMouseDown={(e) => e.target === e.currentTarget && dismissible && closeRef.current()}
     >
-      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref}>
+      <div className={`dialog ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref}>
         <div className="dialog__header">
           <h2 id={titleId}>{shown.title}</h2>
-          {dismissible && (
-            <IconButton label={t('common.close')} onClick={() => closeRef.current()}>
-              <IconClose />
-            </IconButton>
-          )}
+          {dismissible &&
+            (closeLabel ? (
+              <Button variant="secondary" onClick={() => closeRef.current()}>
+                {closeLabel}
+              </Button>
+            ) : (
+              <IconButton label={t('common.close')} onClick={() => closeRef.current()}>
+                <IconClose />
+              </IconButton>
+            ))}
         </div>
         {shown.children && <div className="dialog__body">{shown.children}</div>}
         {shown.actions && <div className="dialog__actions">{shown.actions}</div>}
@@ -702,7 +721,17 @@ export function Tabs<T extends string>({
   );
 }
 
-export function ScreenHeader({ title, onBack, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
+export function ScreenHeader({
+  title,
+  onBack,
+  right,
+  arcadeIcon,
+}: {
+  title: string;
+  onBack?: () => void;
+  right?: ReactNode;
+  arcadeIcon?: ArcadeIconName;
+}) {
   const { t } = useTranslation();
   return (
     <header className="screen-header">
@@ -721,7 +750,10 @@ export function ScreenHeader({ title, onBack, right }: { title: string; onBack?:
           </svg>
         </IconButton>
       )}
-      <h1>{title}</h1>
+      <h1>
+        {!rakhtkan && arcadeIcon && <ArcadeIcon name={arcadeIcon} />}
+        {title}
+      </h1>
       <div className="screen-header__right">{right}</div>
     </header>
   );

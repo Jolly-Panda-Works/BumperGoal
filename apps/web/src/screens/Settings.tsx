@@ -26,7 +26,7 @@ export function SettingsScreen() {
 
   return (
     <PanelScreen className="settings">
-      <ScreenHeader title={t('settings.title')} onBack={() => navigate('/profile')} />
+      <ScreenHeader title={t('settings.title')} arcadeIcon="settings" onBack={() => navigate('/profile')} />
 
       <Card>
         <h2>{t('settings.audio')}</h2>

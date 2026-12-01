@@ -31,6 +31,23 @@ for (const path of [
   'assets/home/toy-stadium-white.webp',
   'assets/home/toy-icons.webp',
   'assets/home/loading-stadium.webp',
+  'assets/arcade/panel-skin.webp',
+  'assets/arcade/lobby-art.webp',
+  'assets/arcade/garage-art.webp',
+  ...[
+    'clock',
+    'coins',
+    'friendly',
+    'garage',
+    'invite',
+    'league',
+    'match',
+    'practice',
+    'reward',
+    'settings',
+    'shop',
+    'stadium',
+  ].map((icon) => `assets/arcade/icons/${icon}.webp`),
   ...carAssets,
 ]) {
   if (!(await stat(resolve(root, path))).isFile()) throw new Error(`Missing deployment asset: ${path}`);

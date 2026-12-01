@@ -85,7 +85,15 @@
     "rewards": "المكافآت",
     "wallet": "المحفظة",
     "ready": "اختر المباراة وسجّل!",
-    "shortcuts": "وصول سريع"
+    "shortcuts": "وصول سريع",
+    "startMatch": "ابدأ اللعب",
+    "chooseMode": "اختر نمط اللعب",
+    "leagueModeDesc": "اكسب نقاطاً وخبرة وعملات.",
+    "friendlyMode": "ودية",
+    "friendlyModeDesc": "العب على جهاز واحد أو برمز دعوة.",
+    "practiceMode": "تدريب",
+    "practiceModeDesc": "تدرّب على التسديد ضد الذكاء الاصطناعي.",
+    "inviteDesc": "العبا معاً على جهازين."
   },
   "online": {
     "title": "اختر الملعب",

@@ -17,7 +17,7 @@ export function ResourceMeters({ illustrated = false }: { illustrated?: boolean 
     <div className="stadium-wallet stadium-wallet--shared">
       <Link to="/shop?tab=currency&group=coins" aria-label={t('common.coins')}>
         {illustrated ? (
-          <img className="currency-icon" src={assetUrl('ui/coin.webp')} alt="" />
+          <img className="currency-icon" src={assetUrl('arcade/icons/coins.webp')} alt="" />
         ) : (
           <CurrencyIcon currency="coins" size={80} />
         )}

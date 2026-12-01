@@ -7,16 +7,28 @@ import { economyConfig, progressionConfig } from '@flickkick/config';
 import { levelUpRewards } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
 import { uiUrl } from '../game/art';
-import { ArtImage, Button, Card, Badge, PriceTag, ScreenHeader } from '../ui/components';
+import { ArtImage, Button, Card, Badge, Dialog, PriceTag, ScreenHeader } from '../ui/components';
 import { IconCheck } from '../ui/icons';
 import { claimLocalDaily, dailyClaimedCount, useLocalInventory } from '../services/localInventory';
 import { claimDaily, getOnline } from '../services/online';
 import { toast } from '../ui/toast';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { rakhtkan } from '../services/gameVariant';
 
 /** F-15: rewards. Online the server credits the daily grant; offline it is a local practice grant. */
 export function RewardsScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  return (
+    <PanelScreen>
+      <ScreenHeader title={t('rewards.daily')} onBack={() => navigate('/home')} />
+      <DailyRewardContent />
+    </PanelScreen>
+  );
+}
+
+export function DailyRewardContent({ illustrated = false }: { illustrated?: boolean }) {
+  const { t } = useTranslation();
   const inventory = useLocalInventory();
   const [claiming, setClaiming] = useState(false);
   const claimed = dailyClaimedCount();
@@ -37,8 +49,8 @@ export function RewardsScreen() {
   };
 
   return (
-    <PanelScreen className="">
-      <ScreenHeader title={t('rewards.daily')} onBack={() => navigate('/home')} />
+    <div className={illustrated ? 'arcade-daily-content' : 'daily-content'}>
+      {illustrated && <ArcadeIcon name="reward" className="arcade-reward-crate" />}
       <div className="daily-track">
         {economyConfig.dailyRewards.map((reward, i) => (
           <Card
@@ -59,7 +71,7 @@ export function RewardsScreen() {
       <Button disabled={claimedToday || claiming} onClick={() => void claim()}>
         {t(claimedToday ? 'rewards.received' : 'rewards.claim')}
       </Button>
-    </PanelScreen>
+    </div>
   );
 }
 
@@ -118,6 +130,31 @@ export function LevelUpScreen() {
   }, [level, navigate]);
   if (!level) return null;
   const reward = levelUpRewards(level - 1, level, progressionConfig);
+  const acknowledge = () => {
+    acknowledgeLevelUp(level);
+    if (profile.pendingLevelUps.length === 1) navigate('/rewards/levels', { replace: true });
+  };
+  if (!rakhtkan) {
+    return (
+      <>
+        <div className="arcade-matchmaking-scene" aria-hidden="true" />
+        <Dialog
+          open
+          title={t('rewards.levelUp')}
+          className="arcade-daily-dialog"
+          dismissible={false}
+          onClose={acknowledge}
+          actions={<Button onClick={acknowledge}>{t('rewards.claim')}</Button>}
+        >
+          <div className="arcade-daily-content">
+            <ArcadeIcon name="reward" className="arcade-reward-crate" />
+            <h2>{t('rewards.levelReward', { level: formatNumber(level) })}</h2>
+            <PriceTag price={reward} />
+          </div>
+        </Dialog>
+      </>
+    );
+  }
   return (
     <PanelScreen className="level-up-screen" key={level}>
       <h1>{t('rewards.levelUp')}</h1>
@@ -127,14 +164,7 @@ export function LevelUpScreen() {
       </div>
       <h2>{t('rewards.levelReward', { level: formatNumber(level) })}</h2>
       <PriceTag price={reward} />
-      <Button
-        onClick={() => {
-          acknowledgeLevelUp(level);
-          if (profile.pendingLevelUps.length === 1) navigate('/rewards/levels', { replace: true });
-        }}
-      >
-        {t('rewards.claim')}
-      </Button>
+      <Button onClick={acknowledge}>{t('rewards.claim')}</Button>
     </PanelScreen>
   );
 }

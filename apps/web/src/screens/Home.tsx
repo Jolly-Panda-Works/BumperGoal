@@ -8,15 +8,20 @@ import { useLocalProfile } from '../services/localProfile';
 import { formatNumber } from '../i18n';
 import { Dialog } from '../ui/components';
 import { useLocalInventory } from '../services/localInventory';
-import { ResourceMeters } from '../ui/ResourceMeters';
+import { useOnline } from '../services/online';
 import { BootScreen } from '../ui/BootScreen';
+import { ArcadeIcon, type ArcadeIconName } from '../ui/ArcadeIcon';
+import { DailyRewardContent } from './Rewards';
 import HomeCar from '../ui/HomeCar';
 /** Live controls over independent art layers; no text is baked into the scenery. */
 export function HomeScreen() {
   const { t } = useTranslation();
   const profile = useLocalProfile();
-  const [play, setPlay] = useState(false);
+  const [play, setPlay] = useState<'mode' | 'friendly' | null>(null);
+  const [daily, setDaily] = useState(false);
   const inventory = useLocalInventory();
+  const server = useOnline();
+  const coins = server.status === 'online' ? (server.profile?.wallet.coins ?? 0) : inventory.coins;
   const dailyReady = inventory.lastDaily !== new Date().toDateString();
   const model = carModelForTeam(profile.teamId);
   const ball = `ball:${profile.ballId}`;
@@ -31,18 +36,24 @@ export function HomeScreen() {
     const timer = window.setTimeout(() => setShown({ model, ball }), 180);
     return () => window.clearTimeout(timer);
   }, [ball, model, progress]);
-  const modes = [
-    { to: '/play/ai', title: t('home.playAI'), desc: t('home.playAIDesc') },
-    { to: '/play/local', title: t('home.local2p'), desc: t('home.local2pDesc') },
-    { to: '/play/online', title: t('home.playOnline'), desc: t('home.playOnlineDesc') },
-  ];
+  const modes: { to: string; icon: ArcadeIconName; title: string; desc: string }[] =
+    play === 'friendly'
+      ? [
+          { to: '/play/local', icon: 'friendly', title: t('friends.sameDevice'), desc: t('home.local2pDesc') },
+          { to: '/play/local?tab=invite', icon: 'invite', title: t('friends.invite'), desc: t('home.inviteDesc') },
+        ]
+      : [
+          { to: '/league', icon: 'league', title: t('nav.league'), desc: t('home.leagueModeDesc') },
+          { to: '/play/local', icon: 'friendly', title: t('home.friendlyMode'), desc: t('home.friendlyModeDesc') },
+          { to: '/play/ai', icon: 'practice', title: t('home.practiceMode'), desc: t('home.practiceModeDesc') },
+        ];
   return (
     <div className="screen home stadium-home toy-menu">
       {loading && <BootScreen stage="lobby" progress={progress} />}
       <div className="toy-menu__stage" inert={loading} data-loading={loading}>
         <img
           className="toy-menu__backdrop"
-          src={assetUrl('home/toy-stadium-white.webp')}
+          src={assetUrl('arcade/lobby-art.webp')}
           alt=""
           onLoad={() => setStadiumReady(true)}
           onError={() => setStadiumReady(true)}
@@ -62,19 +73,32 @@ export function HomeScreen() {
             </span>
           </Link>
           <Link className="toy-control toy-settings" to="/settings" aria-label={t('nav.settings')}>
-            <img src={assetUrl('icons/settings.webp')} alt="" />
+            <ArcadeIcon name="settings" />
+          </Link>
+          <Link
+            className="toy-control arcade-lobby-wallet"
+            to="/shop?tab=currency&group=coins"
+            aria-label={t('common.coins')}
+          >
+            <ArcadeIcon name="coins" />
+            <bdi>{formatNumber(coins)}</bdi>
+            <span>{t('common.coins')}</span>
           </Link>
         </header>
-        <ResourceMeters illustrated />
         <aside className="toy-menu__left">
           <Link className="toy-shortcut" to="/league" aria-label={t('nav.league')}>
             <span className="toy-control toy-shortcut__face">
-              <span className="toy-art toy-art--trophy" />
+              <ArcadeIcon name="league" />
             </span>
           </Link>
-          <Link className="toy-shortcut" to="/rewards" aria-label={t('rewards.daily')}>
+          <button
+            className="toy-shortcut arcade-daily-shortcut"
+            type="button"
+            onClick={() => setDaily(true)}
+            aria-label={t('rewards.daily')}
+          >
             <span className="toy-control toy-shortcut__face">
-              <img src={assetUrl('icons/level-reward.webp')} alt="" />
+              <ArcadeIcon name="reward" />
             </span>
             {dailyReady && (
               <span className="toy-badge" aria-label={t('rewards.claim')}>
@@ -84,7 +108,7 @@ export function HomeScreen() {
                 </svg>
               </span>
             )}
-          </Link>
+          </button>
         </aside>
         <div className="toy-menu__hero" aria-hidden="true">
           <div className="toy-menu__car">
@@ -97,31 +121,60 @@ export function HomeScreen() {
         </div>
         <nav className="toy-menu__bottom" aria-label={t('nav.main')}>
           <Link className="toy-control toy-bottom-button toy-shop" to="/shop" aria-label={t('nav.shop')}>
-            <img src={assetUrl('icons/shop.webp')} alt="" />
+            <ArcadeIcon name="shop" />
             <span>{t('nav.shop')}</span>
           </Link>
           <Link className="toy-control toy-bottom-button toy-garage" to="/locker" aria-label={t('nav.inventory')}>
-            <span className="toy-art toy-art--car" />
+            <ArcadeIcon name="garage" />
           </Link>
           <button
             className="toy-control toy-play"
             aria-label={t('home.startMatch')}
             type="button"
-            onClick={() => setPlay(true)}
+            onClick={() => setPlay('mode')}
           >
-            <span aria-hidden="true">▶</span>
+            <ArcadeIcon name="match" />
+            <span>{t('home.startMatch')}</span>
           </button>
         </nav>
       </div>
-      <Dialog open={play} title={t('home.chooseMode')} onClose={() => setPlay(false)}>
-        <div className="stadium-modes">
-          {modes.map((mode) => (
-            <Link key={mode.to} className="cartoon-button cartoon-button--blue" to={mode.to}>
-              <strong>{mode.title}</strong>
-              <small>{mode.desc}</small>
-            </Link>
-          ))}
+      <Dialog
+        open={play !== null}
+        title={t(play === 'friendly' ? 'friends.title' : 'home.chooseMode')}
+        closeLabel={t('common.back')}
+        className="arcade-mode-dialog"
+        onClose={() => setPlay(play === 'friendly' ? 'mode' : null)}
+      >
+        <div className="arcade-mode-grid" data-count={modes.length}>
+          {modes.map((mode, index) => {
+            const className = `arcade-mode-tile ${index === 0 ? 'arcade-mode-tile--featured' : ''}`;
+            const content = (
+              <>
+                <ArcadeIcon name={mode.icon} />
+                <strong>{mode.title}</strong>
+                <small>{mode.desc}</small>
+              </>
+            );
+            return play === 'mode' && mode.icon === 'friendly' ? (
+              <button key={mode.to} className={className} type="button" onClick={() => setPlay('friendly')}>
+                {content}
+              </button>
+            ) : (
+              <Link key={mode.to} className={className} to={mode.to} onClick={() => setPlay(null)}>
+                {content}
+              </Link>
+            );
+          })}
         </div>
+      </Dialog>
+      <Dialog
+        open={daily}
+        title={t('rewards.daily')}
+        closeLabel={t('common.back')}
+        className="arcade-daily-dialog"
+        onClose={() => setDaily(false)}
+      >
+        <DailyRewardContent illustrated />
       </Dialog>
     </div>
   );
