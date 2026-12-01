@@ -206,7 +206,7 @@ func TestNewArenaAndArt(t *testing.T) {
 			t.Errorf("%s accepted", name)
 		}
 	}
-	for _, p := range []string{"ai-profiles/profiles/@pro/image", "cosmetics/balls/@ball_classic/image", "cosmetics/avatars/@avatar_fox/image", "cosmetics/trails/@trail_comet/image", "cosmetics/currencyPacks/@pack_coins_1/image"} {
+	for _, p := range []string{"ai-profiles/profiles/@pro/image", "cosmetics/balls/@ball_classic/image", "cosmetics/avatars/@avatar_fox/image", "cosmetics/currencyPacks/@pack_coins_1/image"} {
 		if _, _, err := LoadWith(Overrides{p: json.RawMessage(`"data:image/png;base64,iVBORw0KGgo="`)}, true); err != nil {
 			t.Errorf("%s rejected: %v", p, err)
 		}

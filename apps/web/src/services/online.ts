@@ -23,7 +23,6 @@ export type OnlineStatus = 'disabled' | 'connecting' | 'online' | 'offline' | 'e
 
 export interface ServerProfile {
   ownedFormations?: string[];
-  ownedTrails?: string[];
   ownedTeams?: string[];
   ownedBalls?: string[];
   ownedAvatars?: string[];
@@ -44,7 +43,7 @@ export interface ServerProfile {
     bestStreak: number;
   };
   daily?: { index: number; claimedToday: boolean };
-  loadout: { teamId: string; ballId: string; avatarId: string; formationId?: string; trailId?: string };
+  loadout: { teamId: string; ballId: string; avatarId: string; formationId?: string };
   emailLinked: boolean;
   simVersion: number;
   /** Admin balance revision; the client refetches config_get when it changes. */
@@ -151,7 +150,6 @@ function applyProfile(p: ServerProfile): void {
       teamId: pending.teamId ?? p.loadout.teamId,
       ballId: pending.ballId ?? p.loadout.ballId,
       formationId: pending.formationId ?? (p.loadout.formationId || local.formationId),
-      trailId: pending.trailId ?? p.loadout.trailId ?? '',
       avatarId: pending.avatarId ?? p.loadout.avatarId,
       displayName: pending.displayName ?? (p.displayName || local.displayName),
     };

@@ -14,7 +14,6 @@ const names = [
   'rank',
   'locker',
   'packs',
-  'trails',
   'formations',
   'avatars',
   'balls',

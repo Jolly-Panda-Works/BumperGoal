@@ -44,7 +44,6 @@ func InitModule(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runti
 		"mm_cancel":             rpcMatchmakingCancel,
 		"mm_preview":            rpcMatchmakingPreview,
 		"mm_status":             rpcMatchmakingStatus,
-		"trail_purchase":        rpcTrailPurchase,
 		"formation_purchase":    rpcFormationPurchase,
 		"item_purchase":         rpcItemPurchase,
 		"pack_claim":            rpcPackClaim,

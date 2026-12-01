@@ -23,7 +23,6 @@ export const SCENE_KEY = 'match';
 export interface SceneInit {
   controller: MatchDriver;
   ballId: string;
-  trailIds?: Partial<Record<Side, string>>;
   /** Board art theme (arena theme online, the default theme offline). */
   theme: string;
   /** Presentation only: this side is shown at the bottom of the portrait pitch. */

@@ -6,7 +6,6 @@ const catalogIcons = {
   balls: 'ball',
   avatars: 'helmet',
   formations: 'target',
-  trails: 'trail',
   currency: 'coins',
 } as const satisfies Record<string, ArcadeIconName>;
 

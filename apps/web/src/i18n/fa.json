@@ -271,8 +271,7 @@
       "balls": "توپ‌ها",
       "avatars": "آواتارها",
       "currency": "بسته‌ها",
-      "formations": "چیدمان‌ها",
-      "trails": "رد حرکت"
+      "formations": "چیدمان‌ها"
     },
     "owned": "دارید",
     "buy": "خرید",
@@ -304,9 +303,6 @@
     "equip": "انتخاب",
     "equipped": "انتخاب‌شده",
     "locked": "ندارید",
-    "trailNone": "بدون رد حرکت",
-    "trailDisable": "غیرفعال کردن",
-    "trailEmpty": "برای انتخاب رد حرکت، ابتدا آن را از فروشگاه بخرید.",
     "manageOnly": "آیتم‌های خریداری‌شده و رایگان شما؛ انتخاب کن یا برای خرید به شاپ برو."
   },
   "rewards": {
@@ -623,18 +619,6 @@
     "formation_viper": "افعی",
     "formation_orbit": "مدار",
     "formation_crown": "تاج"
-  },
-  "trails": {
-    "trail_gold_rush": "شتاب طلایی",
-    "trail_neon_surge": "موج نئون",
-    "trail_arctic": "قطبی",
-    "trail_inferno": "آتشین",
-    "trail_cobalt": "کبالت",
-    "trail_plasma": "پلاسما",
-    "trail_emerald": "زمردی",
-    "trail_comet": "دنباله‌دار",
-    "trail_rainbow": "رنگین‌کمان",
-    "trail_crimson": "سرخ"
   },
   "teamAttributes": {
     "force": "قدرت",

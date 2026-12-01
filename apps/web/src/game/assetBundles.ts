@@ -1,6 +1,5 @@
 // Which art each stage of a session needs. Paths are relative to public/assets;
 // test/assetBundles.test.ts checks that every one of them exists.
-import { cosmetics } from '@flickkick/config';
 import { rakhtkan } from '../services/gameVariant';
 import { avatarArt, ballArt, ballRollArt, ballShadeArt, discArt, goalArt, streamableArt, themeArt } from './art';
 
@@ -17,12 +16,10 @@ const ICONS = [
   'settings',
   'shop',
   'teams',
-  'trails',
   'tutorial',
 ];
 
 const ui = (...names: string[]) => names.map((name) => `ui/${name}.webp`);
-const trails = () => cosmetics.trails.map((trail) => `trails/${trail.id}.webp`);
 const thumbs = () => streamableArt().filter((file) => file.startsWith('thumbs/'));
 
 const present = (files: (string | undefined | null)[]) => files.filter((file): file is string => !!file);
@@ -83,12 +80,9 @@ export function screenBundle(pathname: string): string[] {
   if (pathname === '/tutorial') return ui('coach_1', 'coach_2', 'coach_3');
   if (pathname === '/shop' || pathname === '/locker') {
     const catalogArt = !rakhtkan
-      ? [
-          'arcade/garage-art.webp',
-          ...['car', 'ball', 'helmet', 'target', 'trail'].map((icon) => `arcade/icons/${icon}.webp`),
-        ]
+      ? ['arcade/garage-art.webp', ...['car', 'ball', 'helmet', 'target'].map((icon) => `arcade/icons/${icon}.webp`)]
       : [];
-    return [...(pathname === '/shop' ? ['lobby/shop_shelf.webp', ...thumbs()] : []), ...trails(), ...catalogArt];
+    return [...(pathname === '/shop' ? ['lobby/shop_shelf.webp', ...thumbs()] : []), ...catalogArt];
   }
   if (pathname.startsWith('/rewards')) return [...ui('levelup'), ...thumbs()];
   if (pathname === '/result') return [...ui('result_victory', 'result_defeat', 'levelup'), 'arcade/garage-art.webp'];
@@ -97,5 +91,5 @@ export function screenBundle(pathname: string): string[] {
 
 /** Fills the cache after the first screen is up, except music and avatars. */
 export function idleBundle(): string[] {
-  return ['lobby/shop_shelf.webp', 'crowd/fans-atlas.png', ...streamableArt(), ...trails()];
+  return ['lobby/shop_shelf.webp', 'crowd/fans-atlas.png', ...streamableArt()];
 }

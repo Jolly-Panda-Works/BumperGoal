@@ -102,7 +102,6 @@ type CurrencyPack struct {
 }
 
 type Cosmetics struct {
-	Trails        []Cosmetic     `json:"trails"`
 	Formations    []Cosmetic     `json:"formations"`
 	Teams         []Cosmetic     `json:"teams"`
 	Balls         []Cosmetic     `json:"balls"`
@@ -244,8 +243,6 @@ func (c Cosmetics) List(kind string) []Cosmetic { return c.list(kind) }
 
 func (c Cosmetics) list(kind string) []Cosmetic {
 	switch kind {
-	case "trails":
-		return c.Trails
 	case "formations":
 		return c.Formations
 	case "teams":

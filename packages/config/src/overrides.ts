@@ -10,8 +10,7 @@ export type LeafKind = 'number' | 'bool' | 'price' | 'numbers' | 'prices' | 'ima
 
 /** Team disc art can be replaced by an uploaded image (a data URL). */
 /** Any shop item and AI level can get an uploaded picture. */
-export const IMAGE_PATH =
-  /^(cosmetics\/(teams|balls|avatars|trails|currencyPacks)|ai-profiles\/profiles)\/@[^/]+\/image$/;
+export const IMAGE_PATH = /^(cosmetics\/(teams|balls|avatars|currencyPacks)|ai-profiles\/profiles)\/@[^/]+\/image$/;
 /** Uploaded board art of an arena (see ArenaArt). */
 export const ART_PATH = /^arenas\/arenas\/@[^/]+\/art$/;
 /** An arena added in the admin panel: the whole arena object. */

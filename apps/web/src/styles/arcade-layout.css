@@ -611,6 +611,7 @@
 }
 
 .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-heading .tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(3px, 0.75vw, 8px);
   padding: 2px 0;
 }

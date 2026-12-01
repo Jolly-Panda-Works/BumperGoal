@@ -57,7 +57,6 @@ type Progress struct {
 }
 
 type Loadout struct {
-	TrailID     string `json:"trailId"`
 	FormationID string `json:"formationId"`
 	TeamID      string `json:"teamId"`
 	BallID      string `json:"ballId"`
@@ -65,7 +64,6 @@ type Loadout struct {
 }
 
 type ProfileResponse struct {
-	OwnedTrails     []string         `json:"ownedTrails"`
 	OwnedFormations []string         `json:"ownedFormations"`
 	OwnedTeams      []string         `json:"ownedTeams"`
 	OwnedBalls      []string         `json:"ownedBalls"`
@@ -187,7 +185,6 @@ func loadProfile(ctx context.Context, nk runtime.NakamaModule, userID string) (*
 	}
 	return &ProfileResponse{
 		OwnedFormations:   ownedFormations(ctx, nk, userID),
-		OwnedTrails:       ownedTrails(ctx, nk, userID),
 		OwnedTeams:        ownedItems(ctx, nk, userID, "teams"),
 		OwnedBalls:        ownedItems(ctx, nk, userID, "balls"),
 		OwnedAvatars:      ownedItems(ctx, nk, userID, "avatars"),
@@ -227,7 +224,6 @@ type profileUpdateRequest struct {
 	TeamID      *string `json:"teamId"`
 	BallID      *string `json:"ballId"`
 	FormationID *string `json:"formationId"`
-	TrailID     *string `json:"trailId"`
 	AvatarID    *string `json:"avatarId"`
 }
 
@@ -259,7 +255,7 @@ func rpcProfileUpdate(ctx context.Context, logger runtime.Logger, _ *sql.DB, nk 
 			return "", runtime.NewError("username unavailable", 6)
 		}
 	}
-	if req.TeamID != nil || req.BallID != nil || req.AvatarID != nil || req.FormationID != nil || req.TrailID != nil {
+	if req.TeamID != nil || req.BallID != nil || req.AvatarID != nil || req.FormationID != nil {
 		objs, err := nk.StorageRead(ctx, []*runtime.StorageRead{{Collection: collectionPlayer, Key: keyLoadout, UserID: userID}})
 		if err != nil || len(objs) == 0 {
 			return "", runtime.NewError("profile not initialised", codeNotFound)
@@ -270,12 +266,8 @@ func rpcProfileUpdate(ctx context.Context, logger runtime.Logger, _ *sql.DB, nk 
 			kind string
 			val  *string
 			dst  *string
-		}{{"trails", req.TrailID, &loadout.TrailID}, {"formations", req.FormationID, &loadout.FormationID}, {"teams", req.TeamID, &loadout.TeamID}, {"balls", req.BallID, &loadout.BallID}, {"avatars", req.AvatarID, &loadout.AvatarID}} {
+		}{{"formations", req.FormationID, &loadout.FormationID}, {"teams", req.TeamID, &loadout.TeamID}, {"balls", req.BallID, &loadout.BallID}, {"avatars", req.AvatarID, &loadout.AvatarID}} {
 			if f.val == nil {
-				continue
-			}
-			if f.kind == "trails" && *f.val == "" {
-				*f.dst = ""
 				continue
 			}
 			if !gd().Cosmetics.Exists(f.kind, *f.val) || !ownsItem(ctx, nk, userID, f.kind, *f.val) {

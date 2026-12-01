@@ -8,7 +8,6 @@ export const equipmentKey = {
   balls: 'ballId',
   avatars: 'avatarId',
   formations: 'formationId',
-  trails: 'trailId',
 } as const;
 
 export function equipmentState(kind: CosmeticKind, id: string): 'locked' | 'owned' | 'active' {

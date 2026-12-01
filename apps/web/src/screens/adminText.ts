@@ -714,7 +714,6 @@ const FIELDS: Record<string, { fa: string; ar: string }> = {
   time: { fa: 'زمان', ar: 'الوقت' },
   aim: { fa: 'دقت', ar: 'الدقة' },
   teams: { fa: 'تیم‌ها', ar: 'الفرق' },
-  trails: { fa: 'ردها', ar: 'المسارات' },
   balls: { fa: 'توپ‌ها', ar: 'الكرات' },
   avatars: { fa: 'آواتارها', ar: 'الصور الرمزية' },
   currencyPacks: { fa: 'بسته‌های ارز', ar: 'حزم العملات' },

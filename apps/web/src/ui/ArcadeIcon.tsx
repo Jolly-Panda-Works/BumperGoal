@@ -27,7 +27,6 @@ export type ArcadeIconName =
   | 'standings'
   | 'target'
   | 'tools'
-  | 'trail'
   | 'xp';
 
 export function ArcadeIcon({ name, className = '' }: { name: ArcadeIconName; className?: string }) {

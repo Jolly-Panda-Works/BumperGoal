@@ -101,7 +101,7 @@ const FORMATION_PATH = /^(rules\/formation|cosmetics\/formations\/@[^/]+\/positi
 const TEAM_PATH = /^cosmetics\/teams\/@([^/]+)$/;
 const AI_PATH = /^ai-profiles\/profiles\/@([^/]+)$/;
 /** Shop entries that can get an uploaded picture. */
-const SHOP_ITEM = /^cosmetics\/(teams|balls|avatars|trails|currencyPacks)\/@([^/]+)$/;
+const SHOP_ITEM = /^cosmetics\/(teams|balls|avatars|currencyPacks)\/@([^/]+)$/;
 const FORMATION_ITEM = /^cosmetics\/formations\/@[^/]+$/;
 
 /** Leaf kinds the panel adds on top of leafKind (string choices such as an arena's theme). */
@@ -745,8 +745,6 @@ function bundledItemImage(kind: string, id: string): string | undefined {
       return bundledBallUrl(id);
     case 'avatars':
       return bundledAvatarUrl(id);
-    case 'trails':
-      return assetUrl(`trails/${id}.webp`);
     case 'currencyPacks':
       return uiUrl(id.startsWith('pack_gems') ? 'pack_gems_s' : 'pack_coins_m');
   }

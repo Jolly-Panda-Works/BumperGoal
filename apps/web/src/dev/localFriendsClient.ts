@@ -18,11 +18,11 @@ export async function localFriendRequest<T = Record<string, unknown>>(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const { displayName, teamId, avatarId, formationId, trailId } = profileStore.get();
+    const { displayName, teamId, avatarId, formationId } = profileStore.get();
     const response = await fetch('/__local-friends', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Local-Session': sessionToken() },
-      body: JSON.stringify({ ...body, action, profile: { displayName, teamId, avatarId, formationId, trailId } }),
+      body: JSON.stringify({ ...body, action, profile: { displayName, teamId, avatarId, formationId } }),
       signal: controller.signal,
     });
     const result = await response.json();

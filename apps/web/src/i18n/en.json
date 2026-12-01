@@ -271,8 +271,7 @@
       "balls": "Balls",
       "avatars": "Avatars",
       "currency": "Packs",
-      "formations": "Formations",
-      "trails": "Trails"
+      "formations": "Formations"
     },
     "owned": "Owned",
     "buy": "Buy",
@@ -304,9 +303,6 @@
     "equip": "Equip",
     "equipped": "Equipped",
     "locked": "Not owned",
-    "trailNone": "No trail equipped",
-    "trailDisable": "Disable trail",
-    "trailEmpty": "Buy a trail in the shop to equip it.",
     "manageOnly": "Your owned items. Choose what to equip, or visit the Shop for new items."
   },
   "rewards": {
@@ -623,18 +619,6 @@
     "formation_viper": "Viper",
     "formation_orbit": "Orbit",
     "formation_crown": "Crown"
-  },
-  "trails": {
-    "trail_gold_rush": "Gold Rush",
-    "trail_neon_surge": "Neon Surge",
-    "trail_arctic": "Arctic",
-    "trail_inferno": "Inferno",
-    "trail_cobalt": "Cobalt",
-    "trail_plasma": "Plasma",
-    "trail_emerald": "Emerald",
-    "trail_comet": "Comet",
-    "trail_rainbow": "Rainbow",
-    "trail_crimson": "Crimson"
   },
   "teamAttributes": {
     "force": "Force",

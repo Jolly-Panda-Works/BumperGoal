@@ -446,11 +446,6 @@ function MatchView({
           init={{
             controller,
             ballId,
-            trailIds: controller.online
-              ? controller.trailIds
-              : setup.mode === 'tutorial'
-                ? {}
-                : { L: ownsLocal('trails', profileStore.get().trailId) ? profileStore.get().trailId : '' },
             bottomSide: controller instanceof OnlineMatchController ? controller.side : 'L',
             theme: themeOf(setup.arena),
             onScreenShake: screenShake,

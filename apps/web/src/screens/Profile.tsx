@@ -4,7 +4,6 @@ import { ShieldAvatar } from '../ui/ShieldAvatar';
 import { useCollectibleReaction } from '../ui/collectibleReaction';
 import { TeamAttributes } from '../ui/TeamAttributes';
 import { TeamCarPreview } from '../ui/TeamCarPreview';
-import { TrailPreview } from '../ui/TrailPreview';
 import { LevelStar } from '../ui/LevelStar';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +27,7 @@ import {
   ScreenHeader,
   Tabs,
 } from '../ui/components';
-import { IconCheck, IconEdit, IconUsers, IconHistory, IconTrail } from '../ui/icons';
+import { IconCheck, IconEdit, IconUsers, IconHistory } from '../ui/icons';
 import { localOnlineEnabled } from '../services/localRanked';
 import { ownsLocal, useLocalInventory } from '../services/localInventory';
 import { toast } from '../ui/toast';
@@ -165,26 +164,11 @@ export function ProfileScreen() {
               {t('profile.activeLoadout')}
             </h2>
             <div className="profile-art__equipment">
-              {(['teams', 'balls', 'formations', 'trails'] as const).map((kind) => {
-                const id =
-                  kind === 'teams'
-                    ? profile.teamId
-                    : kind === 'balls'
-                      ? profile.ballId
-                      : kind === 'formations'
-                        ? profile.formationId
-                        : profile.trailId;
+              {(['teams', 'balls', 'formations'] as const).map((kind) => {
+                const id = kind === 'teams' ? profile.teamId : kind === 'balls' ? profile.ballId : profile.formationId;
                 return (
-                  <Link
-                    key={kind}
-                    to={`/locker?tab=${kind}`}
-                    title={kind === 'trails' && !id ? t('locker.trailNone') : t(`${kind}.${id}`)}
-                  >
-                    {kind === 'trails' && !id ? (
-                      <span className="profile-art__no-trail">
-                        <IconTrail size={64} />
-                      </span>
-                    ) : kind === 'balls' ? (
+                  <Link key={kind} to={`/locker?tab=${kind}`} title={t(`${kind}.${id}`)}>
+                    {kind === 'balls' ? (
                       <span className="profile-art__ball">
                         <BallPreview ballId={id} size={90} />
                         <Suspense fallback={null}>
@@ -194,7 +178,7 @@ export function ProfileScreen() {
                     ) : (
                       <ItemPreview kind={kind} id={id} />
                     )}
-                    <span>{kind === 'trails' && !id ? t('locker.trailNone') : t(`shop.tabs.${kind}`)}</span>
+                    <span>{t(`shop.tabs.${kind}`)}</span>
                   </Link>
                 );
               })}
@@ -356,8 +340,8 @@ export function LockerScreen() {
   const profile = useLocalProfile();
   const [params, setParams] = useSearchParams();
   const requestedTab = params.get('tab');
-  const tab: 'teams' | 'balls' | 'avatars' | 'formations' | 'trails' =
-    (['teams', 'balls', 'avatars', 'formations', 'trails'] as const).find((value) => value === requestedTab) ?? 'teams';
+  const tab: 'teams' | 'balls' | 'avatars' | 'formations' =
+    (['teams', 'balls', 'avatars', 'formations'] as const).find((value) => value === requestedTab) ?? 'teams';
   const motion = useCatalogMotion();
   const setTab = (value: string) => {
     if (value === tab) return;
@@ -379,11 +363,9 @@ export function LockerScreen() {
       ? profile.teamId
       : tab === 'balls'
         ? profile.ballId
-        : tab === 'trails'
-          ? profile.trailId
-          : tab === 'avatars'
-            ? profile.avatarId
-            : profile.formationId;
+        : tab === 'avatars'
+          ? profile.avatarId
+          : profile.formationId;
   const [previewId, setPreviewId] = useState('');
   const visibleItems = ownedItems.slice(page, page + motion.visibleCount);
   const featured =
@@ -404,30 +386,12 @@ export function LockerScreen() {
           animate={false}
           value={tab}
           onChange={setTab}
-          tabs={(['teams', 'balls', 'avatars', 'formations', 'trails'] as const).map((id) => ({
+          tabs={(['teams', 'balls', 'avatars', 'formations'] as const).map((id) => ({
             id,
             label: t(`shop.tabs.${id}`),
             icon: <ArcadeCatalogIcon category={id} />,
           }))}
         />
-        {tab === 'trails' && (
-          <div className="locker-trail-status">
-            <span>{profile.trailId ? t(`trails.${profile.trailId}`) : t('locker.trailNone')}</span>
-            {profile.trailId && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  profileStore.set((p) => ({ ...p, trailId: '', pending: { ...p.pending, trailId: '' } }));
-                  if (getOnline().status === 'online')
-                    void updateProfile({ trailId: '' }).catch((err: Error) => toast(err.message, 'error'));
-                }}
-              >
-                {t('locker.trailDisable')}
-              </Button>
-            )}
-          </div>
-        )}
       </div>
       <div className={`catalog-viewport ${featured ? 'arcade-catalog-layout' : ''}`}>
         {featured && (
@@ -444,9 +408,6 @@ export function LockerScreen() {
           </ArcadeCatalogFeature>
         )}
         <div className="shop-products" ref={motion.listRef}>
-          {tab === 'trails' && !cosmetics.trails.some((item) => ownsLocal('trails', item.id)) && (
-            <p className="catalog-empty">{t('locker.trailEmpty')}</p>
-          )}
           {visibleItems.map((item) => (
             <Card
               key={item.id}
@@ -473,15 +434,7 @@ export function LockerScreen() {
                   size="sm"
                   onClick={() => {
                     reaction.play(item.id);
-                    if (tab === 'trails') {
-                      profileStore.set((p) => ({
-                        ...p,
-                        trailId: item.id,
-                        pending: getOnline().status === 'online' ? { ...p.pending, trailId: item.id } : p.pending,
-                      }));
-                      if (getOnline().status === 'online')
-                        void updateProfile({ trailId: item.id }).catch((err: Error) => toast(err.message, 'error'));
-                    } else if (tab === 'formations') {
+                    if (tab === 'formations') {
                       profileStore.set((p) => ({
                         ...p,
                         formationId: item.id,
@@ -514,14 +467,7 @@ export function LockerScreen() {
   );
 }
 
-export function ItemPreview({
-  kind,
-  id,
-}: {
-  kind: 'teams' | 'balls' | 'avatars' | 'formations' | 'trails';
-  id: string;
-}) {
-  if (kind === 'trails') return <TrailPreview id={id} />;
+export function ItemPreview({ kind, id }: { kind: 'teams' | 'balls' | 'avatars' | 'formations'; id: string }) {
   if (kind === 'formations') return <FormationPreview id={id} />;
   if (kind === 'avatars') return <Avatar id={id} size={56} />;
   if (kind === 'teams') return <TeamCarPreview teamId={id} />;

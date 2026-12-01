@@ -33,7 +33,6 @@ export type PendingProfileChanges = Partial<{
   ballId: string;
   avatarId: string;
   formationId: string;
-  trailId: string;
 }>;
 
 export interface LocalProfile {
@@ -42,7 +41,6 @@ export interface LocalProfile {
   teamId: string;
   ballId: string;
   formationId: string;
-  trailId: string;
   tutorialDone: boolean;
   welcomed: boolean;
   /** Last level known from the server; drives AI difficulty offline. Starts at 1. */
@@ -68,7 +66,6 @@ export const defaultProfile = (): LocalProfile => ({
   teamId: defaultOf(cosmetics.teams),
   ballId: defaultOf(cosmetics.balls),
   formationId: defaultOf(cosmetics.formations),
-  trailId: '',
   tutorialDone: false,
   welcomed: false,
   knownLevel: 1,
@@ -92,9 +89,14 @@ export function isFreeCosmetic(kind: 'teams' | 'balls' | 'avatars', id: string):
 
 export const profileStore = new Store<LocalProfile>('flickkick.profile.v1', defaultProfile(), (raw) => {
   const d = defaultProfile();
+  const profile = { ...raw };
+  const pending = { ...raw.pending };
+  // Retire the equipped trail and any offline change queued by an older client.
+  Reflect.deleteProperty(profile, 'trailId');
+  Reflect.deleteProperty(pending, 'trailId');
   return {
     ...d,
-    ...raw,
+    ...profile,
     teamId: resolveTeamId(raw.teamId ?? d.teamId),
     pendingLevelUps: Array.isArray(raw.pendingLevelUps)
       ? raw.pendingLevelUps.filter((n) => Number.isInteger(n) && n > 1 && n <= 50)
@@ -103,7 +105,7 @@ export const profileStore = new Store<LocalProfile>('flickkick.profile.v1', defa
     history: Array.isArray(raw.history) ? raw.history.slice(0, HISTORY_LIMIT) : [],
     pending:
       raw.pending && typeof raw.pending === 'object'
-        ? { ...raw.pending, ...(raw.pending.teamId ? { teamId: resolveTeamId(raw.pending.teamId) } : {}) }
+        ? { ...pending, ...(raw.pending.teamId ? { teamId: resolveTeamId(raw.pending.teamId) } : {}) }
         : {},
   };
 });

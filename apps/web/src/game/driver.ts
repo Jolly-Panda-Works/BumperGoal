@@ -13,7 +13,6 @@ export interface MatchDriver {
   readonly bus: Emitter<ControllerEvents>;
   readonly current: MatchState;
   readonly statistics?: MatchStatistics;
-  readonly trailIds?: Partial<Record<Side, string>>;
   readonly sim: FlickSim;
   canAim(): boolean;
   isHuman(side: Side): boolean;

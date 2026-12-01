@@ -432,7 +432,7 @@
 }
 .profile-art__equipment {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   direction: ltr;
 }
@@ -466,19 +466,12 @@
   filter: drop-shadow(0 4px 3px #00183a77);
 }
 .profile-art__equipment .ball-art,
-.profile-art__equipment .trail-preview,
 .profile-art__equipment .formation-preview {
   width: 90px !important;
   height: 100px !important;
   max-width: 100%;
   object-fit: contain;
   aspect-ratio: auto;
-}
-.profile-art__no-trail {
-  opacity: 0.35;
-  height: 100px;
-  display: grid;
-  place-items: center;
 }
 .profile-art__actions {
   display: grid;
@@ -689,13 +682,9 @@
     height: 75px;
   }
   .profile-art__equipment .ball-art,
-  .profile-art__equipment .trail-preview,
   .profile-art__equipment .formation-preview {
     width: 65px !important;
     height: 75px !important;
-  }
-  .profile-art__no-trail {
-    height: 75px;
   }
   .profile-art__equipment > a > span:last-child {
     font-size: 10px;
@@ -791,13 +780,9 @@
     height: 75px;
   }
   .profile-art__equipment .ball-art,
-  .profile-art__equipment .trail-preview,
   .profile-art__equipment .formation-preview {
     height: 75px !important;
     width: 75px !important;
-  }
-  .profile-art__no-trail {
-    height: 75px;
   }
   .profile-art__actions .cartoon-button {
     min-height: 62px;

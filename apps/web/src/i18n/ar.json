@@ -267,8 +267,7 @@
       "balls": "الكرات",
       "avatars": "الصور",
       "currency": "الحزم",
-      "formations": "التشكيلات",
-      "trails": "آثار الحركة"
+      "formations": "التشكيلات"
     },
     "owned": "مملوك",
     "buy": "شراء",
@@ -300,9 +299,6 @@
     "equip": "اختيار",
     "equipped": "مُختار",
     "locked": "غير مملوك",
-    "trailNone": "بدون أثر حركة",
-    "trailDisable": "تعطيل الأثر",
-    "trailEmpty": "اشترِ أثر حركة من المتجر لتفعيله.",
     "manageOnly": "عناصرك المملوكة. اختر تجهيزاتك أو زر المتجر لشراء المزيد."
   },
   "rewards": {
@@ -619,18 +615,6 @@
     "formation_viper": "أفعى",
     "formation_orbit": "مدار",
     "formation_crown": "تاج"
-  },
-  "trails": {
-    "trail_gold_rush": "اندفاع ذهبي",
-    "trail_neon_surge": "موجة النيون",
-    "trail_arctic": "قطبي",
-    "trail_inferno": "لهيب",
-    "trail_cobalt": "كوبالت",
-    "trail_plasma": "بلازما",
-    "trail_emerald": "زمرد",
-    "trail_comet": "مذنب",
-    "trail_rainbow": "قوس قزح",
-    "trail_crimson": "قرمزي"
   },
   "teamAttributes": {
     "force": "القوة",

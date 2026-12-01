@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { cosmetics } from '@flickkick/config';
-import { IconCar, IconPacks, IconBall, IconFormation, IconTrail } from '../ui/icons';
+import { IconCar, IconPacks, IconBall, IconFormation } from '../ui/icons';
 import { CurrencyPackArt } from '../ui/CurrencyPackArt';
 import { claimLocalPack, ownsLocal, purchaseLocal, useLocalInventory } from '../services/localInventory';
 import { Avatar, Badge, Button, Card, Dialog, PriceTag, ScreenHeader, Tabs } from '../ui/components';
@@ -16,7 +16,7 @@ import { ItemPreview } from './Profile';
 import { claimPack, getOnline, purchaseItem, useOnline } from '../services/online';
 import { toast } from '../ui/toast';
 import { ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
-type Tab = 'teams' | 'balls' | 'avatars' | 'formations' | 'trails' | 'currency';
+type Tab = 'teams' | 'balls' | 'avatars' | 'formations' | 'currency';
 export function ShopScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -136,7 +136,7 @@ export function ShopScreen() {
             if (rakhtkan) void changeCategory(selectTab);
             else selectTab();
           }}
-          tabs={(['teams', 'balls', 'avatars', 'formations', 'trails', 'currency'] as const)
+          tabs={(['teams', 'balls', 'avatars', 'formations', 'currency'] as const)
             .filter((id) => !rakhtkan || id !== 'currency')
             .map((id) => ({
               id,
@@ -149,7 +149,6 @@ export function ShopScreen() {
                   balls: <IconBall />,
                   avatars: <Avatar id="avatar_fox" size={48} />,
                   formations: <IconFormation />,
-                  trails: <IconTrail />,
                   currency: <IconPacks />,
                 }[id]
               ),

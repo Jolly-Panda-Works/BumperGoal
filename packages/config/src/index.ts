@@ -136,15 +136,6 @@ export interface TeamDef {
   image?: string;
 }
 
-export interface TrailDef {
-  id: string;
-  colors: string[];
-  pattern: 'ribbon' | 'twin' | 'dash' | 'spark';
-  price: Price;
-  /** Shop picture uploaded in the admin panel (data URL). */
-  image?: string;
-}
-
 export interface FormationDef {
   id: string;
   positions: [number, number][];
@@ -203,7 +194,6 @@ export const progressionConfig = progressionJson as ProgressionConfig;
 export const arenasConfig = arenasJson as { houseCut: number; arenas: ArenaDef[] };
 export const economyConfig = economyJson as EconomyConfig;
 const allCosmetics = cosmeticsJson as {
-  trails: TrailDef[];
   formations: FormationDef[];
   teams: TeamDef[];
   balls: BallDef[];

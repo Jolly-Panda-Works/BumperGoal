@@ -10,7 +10,6 @@ import (
 
 // Paid cosmetics live in the ledger as "<kind>:<id>", written once with the charge.
 var ledgerPrefix = map[string]string{
-	"trails":     "trail:",
 	"formations": "formation:",
 	"teams":      "team:",
 	"balls":      "ball:",

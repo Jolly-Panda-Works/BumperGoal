@@ -4,7 +4,7 @@ import { Store } from './storage';
 import { getOnline, type ServerProfile } from './online';
 import type { LocalMatchRecord } from './localProfile';
 import type { OnlineRewards } from '../game/OnlineMatchController';
-export type CosmeticKind = 'teams' | 'balls' | 'avatars' | 'formations' | 'trails';
+export type CosmeticKind = 'teams' | 'balls' | 'avatars' | 'formations';
 export interface LocalRankedReceipt {
   record: LocalMatchRecord;
   arena: string;
@@ -52,12 +52,11 @@ const serverOwned = (p: ServerProfile, kind: CosmeticKind) =>
     balls: p.ownedBalls,
     avatars: p.ownedAvatars,
     formations: p.ownedFormations,
-    trails: p.ownedTrails,
   })[kind] ?? [];
 
 /** Online, the server wallet, ownership and daily cycle win; offline play keeps the last synced copy. */
 export function mirrorServerInventory(p: ServerProfile): void {
-  const kinds: CosmeticKind[] = ['teams', 'balls', 'avatars', 'formations', 'trails'];
+  const kinds: CosmeticKind[] = ['teams', 'balls', 'avatars', 'formations'];
   const today = new Date().toDateString();
   localInventory.set((state) => ({
     ...state,

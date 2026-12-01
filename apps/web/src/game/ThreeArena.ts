@@ -1,6 +1,5 @@
 import { CarSignals, nightForMatch } from './CarSignals';
 import { ImpactEffects } from './ImpactEffects';
-import { CarTrails } from './CarTrails';
 import { CarDriveEffects, fullPowerNitro, wheelPivots, type CarDriveRig } from './CarDriveEffects';
 import { AimArrow } from './AimArrow';
 import { collisionContact } from './collisionContact';
@@ -68,7 +67,6 @@ export class ThreeArena {
   private lastHeavyImpact = -1000;
   private impactCount = 0;
   private impactEffects: ImpactEffects;
-  private carTrails: CarTrails;
   private driveEffects: CarDriveEffects;
   private signals: CarSignals;
   private night: boolean;
@@ -121,7 +119,6 @@ export class ThreeArena {
       this.scene.add(stadiumFill);
     }
     this.impactEffects = new ImpactEffects(this.scene);
-    this.carTrails = new CarTrails(this.scene);
     this.driveEffects = new CarDriveEffects(this.scene);
     this.renderer.domElement.dataset.impactCount = '0';
     this.tracksCanvas.width = 512;
@@ -149,7 +146,6 @@ export class ThreeArena {
       init.controller.bus.on('playShot', (playback) => {
         if (this.pendingKickoffAt !== null) this.resetForKickoff();
         this.cancelAim();
-        this.carTrails.resetMotion();
         const physics =
           init.controller.current.mode === 'tutorial'
             ? physicsConfig
@@ -644,7 +640,6 @@ export class ThreeArena {
     resetKickoffViews(this.bodies, this.init.controller.current, this.orientation);
     this.tireMarks.clear();
     this.impactEffects.clear();
-    this.carTrails.clear();
     this.driveEffects.clear();
     this.signals.clear();
     this.nitroIndex = -1;
@@ -719,7 +714,6 @@ export class ThreeArena {
     }
     if (!playing) {
       this.tireMarks.resetMotion();
-      this.carTrails.resetMotion();
     }
     if (this.drag && (!this.init.controller.canAim() || playing)) this.cancelAim();
     for (const body of this.bodies) {
@@ -734,15 +728,6 @@ export class ThreeArena {
             movement.length() / physicsConfig.ball.radius,
           );
       } else {
-        if (playing && !settingsStore.get().reducedMotion)
-          this.carTrails.sample(
-            body.entity.get(BodyRef)!.index,
-            next,
-            movement,
-            delta,
-            this.clock,
-            this.init.trailIds?.[body.entity.get(Team)!.side],
-          );
         const aim = body.entity.get(Aiming);
         if (body.headingRoot)
           body.headingRoot.rotation.y = carHeading(
@@ -791,8 +776,6 @@ export class ThreeArena {
     this.renderer.domElement.dataset.smokeCount = String(this.driveEffects.smokeCount);
     this.renderer.domElement.dataset.nitroCount = String(this.driveEffects.nitroCount);
     this.renderer.domElement.dataset.wheelTurns = String(this.driveEffects.wheelTurns);
-    this.carTrails.update(this.clock, settings.reducedMotion);
-    this.renderer.domElement.dataset.trailCount = String(this.carTrails.emittedCount);
     this.impactEffects.update(this.clock, this.camera, settings.reducedMotion);
     for (const body of this.bodies)
       if (body.chassis) {
@@ -874,7 +857,6 @@ export class ThreeArena {
       if (object instanceof THREE.Light && 'shadow' in object) (object as THREE.DirectionalLight).shadow?.dispose();
     });
     this.impactEffects.dispose();
-    this.carTrails.dispose();
     this.driveEffects.dispose();
     this.disposeTree(this.scene);
     this.renderer.dispose();

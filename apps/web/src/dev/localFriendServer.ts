@@ -22,7 +22,6 @@ interface Player {
   teamId: string;
   avatarId: string;
   formationId: string;
-  trailId: string;
 }
 interface Invitation {
   code: string;
@@ -62,7 +61,7 @@ export async function createLocalFriendServer() {
   const attempts = new Map<string, number[]>();
   const player = (token: string, body: Payload): Player => {
     const profile = (body.profile ?? {}) as Payload;
-    const item = (kind: 'teams' | 'avatars' | 'formations' | 'trails', key: string) =>
+    const item = (kind: 'teams' | 'avatars' | 'formations', key: string) =>
       cosmetics[kind].find((item) => item.id === profile[key])?.id ?? cosmetics[kind][0]?.id ?? '';
     return {
       token,
@@ -70,7 +69,6 @@ export async function createLocalFriendServer() {
       teamId: item('teams', 'teamId'),
       avatarId: item('avatars', 'avatarId'),
       formationId: item('formations', 'formationId'),
-      trailId: String(profile.trailId ?? '') ? item('trails', 'trailId') : '',
     };
   };
   const publicInvite = (invite: Invitation) => ({
@@ -96,7 +94,6 @@ export async function createLocalFriendServer() {
         state: room.state,
         you: room.players[0].token === token ? 'L' : 'R',
         turnMs: Math.max(0, room.deadline - Date.now()),
-        trailIds: { L: room.players[0].trailId, R: room.players[1].trailId },
       },
       token,
     );

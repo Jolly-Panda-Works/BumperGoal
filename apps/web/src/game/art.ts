@@ -152,10 +152,6 @@ export function ballTextureKey(ballId: string): string {
   return image ? `ball-art-${ballId}-${hashText(image)}` : `ball-art-${ballId}`;
 }
 
-/** Shop preview of a trail: an upload from the admin panel, else the bundled file. */
-export const trailUrl = (trailId: string): string =>
-  cosmetics.trails.find((t) => t.id === trailId)?.image ?? assetUrl(`trails/${trailId}.webp`);
-
 /** Every board, piece and UI file. Avatars stay out: they are by far the heaviest group. */
 export const streamableArt = (): string[] => [
   ...Object.values(art.themes).flatMap((theme) => [theme.bg.file, theme.turf.file, theme.frame.file]),

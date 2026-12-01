@@ -73,7 +73,7 @@ const MaxImageLength = 60000
 
 // Team disc art can be replaced by an uploaded image: cosmetics/teams/@<id>/image.
 // Any shop item and AI level can get an uploaded picture: <list>/@<id>/image.
-var imagePath = regexp.MustCompile(`^(cosmetics/(teams|balls|avatars|trails|currencyPacks)|ai-profiles/profiles)/@[^/]+/image$`)
+var imagePath = regexp.MustCompile(`^(cosmetics/(teams|balls|avatars|currencyPacks)|ai-profiles/profiles)/@[^/]+/image$`)
 var imagePrefix = regexp.MustCompile(`^data:image/(webp|png|jpeg);base64,`)
 
 // Overrides maps a path to its replacement value.

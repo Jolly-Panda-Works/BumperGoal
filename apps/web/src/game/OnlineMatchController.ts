@@ -84,7 +84,6 @@ const nakamaTransport: MatchTransport = {
 
 export class OnlineMatchController implements MatchDriver {
   readonly online = true;
-  trailIds: Partial<Record<Side, string>> = {};
   readonly bus = new Emitter<ControllerEvents>();
   /** Online-only signals (aborted before start, client/server divergence). */
   readonly signals = new Emitter<OnlineOnlyEvents>();
@@ -279,7 +278,6 @@ export class OnlineMatchController implements MatchDriver {
   private applySync(data: Record<string, unknown>): void {
     const state = data.state as MatchState;
     this.mySide = data.you as Side;
-    this.trailIds = (data.trailIds ?? {}) as Partial<Record<Side, string>>;
     this.state = state;
     if (!this.world) this.world = createMatchWorld(state);
     this.world.set(PlaybackTrait, { ...this.world.get(PlaybackTrait)!, active: false });

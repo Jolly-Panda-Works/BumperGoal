@@ -79,12 +79,6 @@ const flatPaths: Record<string, React.ReactNode> = {
       <path d="m11 8-4 7m6-7 4 7" />
     </>
   ),
-  trails: (
-    <>
-      <path d="M2 6h12M2 12h9M2 18h12" />
-      <circle cx="17" cy="12" r="5" />
-    </>
-  ),
   locker: (
     <>
       <path d="m2 8 10-6 10 6v14H2Z" />
@@ -293,8 +287,6 @@ export function IconGem({ size = 20 }: { size?: number }) {
 export const IconBall = gameArt('balls');
 
 export const IconFormation = gameArt('formations');
-
-export const IconTrail = gameArt('trails');
 
 export const IconLocker = gameArt('locker');
 export const IconPacks = gameArt('packs');

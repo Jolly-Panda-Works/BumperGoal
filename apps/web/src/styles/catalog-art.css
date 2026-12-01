@@ -77,7 +77,7 @@
     0 5px #002153;
 }
 .shell--catalog-art .catalog-art.locker-screen .shop-heading .tabs {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .shell--catalog-art .catalog-art .tabs button {
   display: grid;
@@ -193,7 +193,7 @@
 .shell--catalog-art
   .catalog-art
   .shop-product
-  > :is(.team-car-preview, .ball-art, .avatar, .formation-preview, .trail-preview, .currency-pack-art, .item__thumb) {
+  > :is(.team-car-preview, .ball-art, .avatar, .formation-preview, .currency-pack-art, .item__thumb) {
   grid-column: 1/-1;
   grid-row: 1;
   justify-self: center;
@@ -423,9 +423,6 @@
   padding: 30px;
   font-size: 20px;
 }
-.catalog-art .locker-trail-status {
-  margin-top: 15px;
-}
 @media (max-width: 1099px) {
   .shell--catalog-art .catalog-art .shop-products,
   .shell--catalog-art .catalog-art .shop-products:has(.shop-product--team) {
@@ -582,7 +579,7 @@
 }
 .locker-screen.catalog-art
   .shop-product:has(.collectible-reaction)
-  > :is(.team-car-preview, .catalog-ball-preview, .avatar, .formation-preview, .trail-preview) {
+  > :is(.team-car-preview, .catalog-ball-preview, .avatar, .formation-preview) {
   animation: garage-selection-pop 650ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 @keyframes garage-selection-spark {

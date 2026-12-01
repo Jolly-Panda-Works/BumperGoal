@@ -302,8 +302,7 @@ body {
 }
 .shop-product .avatar,
 .shop-product .team-disc,
-.shop-product .ball-art,
-.shop-product .trail-preview {
+.shop-product .ball-art {
   inline-size: 68px !important;
   block-size: 68px !important;
 }
@@ -2019,20 +2018,6 @@ html[dir='ltr'] .topbar__right {
 .locker-screen .shop-heading .tabs {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.trail-preview {
-  inline-size: min(100%, 180px);
-  block-size: auto;
-  aspect-ratio: 1.8;
-  flex-shrink: 0;
-}
-.locker-trail-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: #b9c9e5;
-}
 .catalog-empty {
   grid-column: 1 / -1;
   text-align: center;
@@ -2798,18 +2783,6 @@ textarea,
 .match.match--center {
   grid-template-rows: none !important;
   align-content: center;
-}
-/* Illustrated trail collectibles use the same proportions as other shop art. */
-.trail-preview {
-  inline-size: 100px;
-  block-size: 84px;
-  aspect-ratio: auto;
-  object-fit: contain;
-  flex: none;
-}
-.purchase-preview > .trail-preview {
-  inline-size: 128px;
-  block-size: 128px;
 }
 
 /* Keep compact match identities readable beside their avatars. */

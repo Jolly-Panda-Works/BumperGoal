@@ -34,14 +34,10 @@ it('moves a paid ball from locked to purchased to active, without equipping an u
   expect(profileStore.get().pending.ballId).not.toBe(ball.id);
 });
 
-it('activates a purchased formation and trail independently', async () => {
+it('activates a purchased formation', async () => {
   localInventory.set({ coins: 1000000, gems: 1000000, owned: [] });
   const formation = cosmetics.formations.at(-1)!;
-  const trail = cosmetics.trails[0]!;
   expect(purchaseLocal('formations', formation.id)).toBe(true);
-  expect(purchaseLocal('trails', trail.id)).toBe(true);
   await activateEquipment('formations', formation.id);
-  await activateEquipment('trails', trail.id);
   expect(profileStore.get().formationId).toBe(formation.id);
-  expect(profileStore.get().trailId).toBe(trail.id);
 });

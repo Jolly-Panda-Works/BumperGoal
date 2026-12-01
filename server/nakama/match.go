@@ -43,7 +43,6 @@ type botTurn struct {
 }
 
 type matchState struct {
-	trailIDs    map[rules.Side]string
 	matchRules  gamedata.Rules
 	cfg         *gamedata.Data // config version the match was created with
 	engine      *sim.Engine
@@ -107,7 +106,6 @@ func (m *Match) MatchInit(ctx context.Context, logger runtime.Logger, _ *sql.DB,
 
 	matchRules := d.Rules
 	matchRules.OpponentFormation = d.Rules.Formation
-	trailIDs := map[rules.Side]string{}
 	avatars := map[rules.Side]string{}
 	var players [2]rules.Player
 	sides := map[string]rules.Side{}
@@ -115,9 +113,6 @@ func (m *Match) MatchInit(ctx context.Context, logger runtime.Logger, _ *sql.DB,
 		players[i] = playerInfo(ctx, nk, uid)
 		loadout, _ := readObject[Loadout](ctx, nk, uid, keyLoadout)
 		avatars[[]rules.Side{rules.L, rules.R}[i]] = loadout.AvatarID
-		if ownsTrail(ctx, nk, uid, loadout.TrailID) {
-			trailIDs[[]rules.Side{rules.L, rules.R}[i]] = loadout.TrailID
-		}
 		for _, f := range d.Cosmetics.Formations {
 			if f.ID == loadout.FormationID && len(f.Positions) == d.Rules.DiscsPerTeam && ownsFormation(ctx, nk, uid, f.ID) {
 				if i == 0 {
@@ -167,7 +162,6 @@ func (m *Match) MatchInit(ctx context.Context, logger runtime.Logger, _ *sql.DB,
 		matchRules.CarMassScales[i] = .7 + .06*float64(a.Weight)
 	}
 	state := &matchState{
-		trailIDs:     trailIDs,
 		matchRules:   matchRules,
 		avatars:      avatars,
 		st:           rules.NewMatch(matchID, matchMode, players, randomSeed(), matchRules),
@@ -297,12 +291,11 @@ func (s *matchState) abort(d runtime.MatchDispatcher, reason string) {
 }
 
 type syncPayload struct {
-	TrailIDs map[rules.Side]string `json:"trailIds"`
-	State    *rules.State          `json:"state"`
-	You      rules.Side            `json:"you"`
-	TurnMs   int64                 `json:"turnMs"`
-	Arena    string                `json:"arena"`
-	Prize    int64                 `json:"prize"`
+	State  *rules.State `json:"state"`
+	You    rules.Side   `json:"you"`
+	TurnMs int64        `json:"turnMs"`
+	Arena  string       `json:"arena"`
+	Prize  int64        `json:"prize"`
 }
 
 func (s *matchState) remainingMs(tick int64) int64 {
@@ -322,7 +315,7 @@ func (s *matchState) sendSync(d runtime.MatchDispatcher, tick int64, to runtime.
 	}
 	for _, p := range targets {
 		payload, _ := json.Marshal(syncPayload{
-			TrailIDs: s.trailIDs, State: s.st, You: s.sides[p.GetUserId()], TurnMs: s.remainingMs(tick),
+			State: s.st, You: s.sides[p.GetUserId()], TurnMs: s.remainingMs(tick),
 			Arena: s.arena.ID, Prize: s.prize(),
 		})
 		_ = d.BroadcastMessage(OpStateSync, payload, []runtime.Presence{p}, nil, true)
