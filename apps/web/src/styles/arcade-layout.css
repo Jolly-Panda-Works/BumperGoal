@@ -1,38 +1,156 @@
 /* Landscape composition shared by the cobalt enamel interface. */
 .bumper-panels .arcade-lobby .toy-menu__stage {
   direction: inherit;
-  --arcade-header-height: clamp(46px, 8.5vh, 68px);
+  --arcade-header-height: clamp(42px, 12.5dvh, 68px);
+  --lobby-status-blue: linear-gradient(180deg, #324f9c, #14295e 53%, #101e43);
 }
 
 .bumper-panels .arcade-lobby .toy-menu__header {
+  inset: max(10px, 4dvh, env(safe-area-inset-top)) max(12px, 3vw, env(safe-area-inset-right)) auto
+    max(12px, 3vw, env(safe-area-inset-left));
   height: var(--arcade-header-height);
 }
 
-.bumper-panels .arcade-lobby .toy-menu__header :is(.toy-profile, .arcade-lobby-wallet) {
-  font-size: clamp(0.82rem, 1.8vw, 1.12rem);
+.bumper-panels body .arcade-lobby .toy-menu__header :is(.toy-profile, .arcade-lobby-wallet__meter) {
+  display: flex;
+  align-items: center;
+  border: 1px solid #8da7e0 !important;
+  border-radius: clamp(12px, 4dvh, 24px);
+  background: var(--lobby-status-blue) !important;
+  box-shadow:
+    inset 0 1px #b1c8fe70,
+    0 3px 6px #101f45a0 !important;
+  clip-path: none;
+  color: #fff !important;
+  text-shadow: 0 2px 3px #0a1539 !important;
+  text-decoration: none;
 }
 
-.bumper-panels body .arcade-lobby .arcade-lobby-wallet {
-  right: 0;
-  padding-inline: 8px;
+.bumper-panels body .arcade-lobby .toy-menu__header .toy-profile {
+  inset: 0 auto auto 0;
+  inset-inline: 0 auto;
+  inline-size: clamp(120px, 22vw, 276px);
+  max-inline-size: 46%;
+  gap: clamp(5px, 1vw, 12px);
+  padding: 3px clamp(7px, 1.2vw, 14px) 3px 4px;
+  padding-inline: 4px clamp(7px, 1.2vw, 14px);
 }
 
-.bumper-panels[dir='rtl'] body .arcade-lobby .arcade-lobby-wallet {
-  right: auto;
-  left: 0;
+.bumper-panels .arcade-lobby .toy-profile__portrait {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  inline-size: calc(var(--arcade-header-height) - 8px);
 }
 
-.bumper-panels .arcade-lobby .toy-profile {
-  width: clamp(126px, 24vw, 285px);
+.bumper-panels .arcade-lobby .toy-profile__portrait > img,
+.bumper-panels .arcade-lobby .arcade-lobby-wallet__icon {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #d5e0fa;
+  box-shadow:
+    0 0 0 1px #172f67,
+    inset 0 0 0 1px #749ce6,
+    0 2px 3px #061232;
+  background: radial-gradient(circle at 42% 25%, #2f65bc, #102755 72%);
 }
 
-.bumper-panels .arcade-lobby .toy-profile > .shield-avatar {
-  inline-size: clamp(28px, 6vh, 47px);
-  block-size: clamp(35px, 8vh, 58px);
+.bumper-panels .arcade-lobby .toy-profile__portrait > img {
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+  border-color: #e8bc5c;
+}
+
+.bumper-panels body .arcade-lobby .toy-profile .toy-profile__level {
+  inset: auto;
+  inset-block-end: -4px;
+  inset-inline-start: -4px;
+  inline-size: clamp(16px, 4.3dvh, 23px);
+  block-size: clamp(16px, 4.3dvh, 23px);
+  font-size: clamp(0.65rem, 2.8dvh, 0.9rem);
+  border: 1px solid #fff1b3;
+  color: #4a2d15;
+}
+
+.bumper-panels .arcade-lobby .toy-profile__details {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: clamp(2px, 1dvh, 7px);
 }
 
 .bumper-panels .arcade-lobby .toy-profile__name {
-  font-size: clamp(0.88rem, 2.4vw, 1.42rem);
+  position: static;
+  display: block;
+  text-align: start;
+  line-height: 1.25;
+  font-size: clamp(0.8rem, 2.15vw, 1.45rem);
+}
+
+.bumper-panels[dir='rtl'] .arcade-lobby .toy-profile__name {
+  text-align: right;
+}
+
+.bumper-panels .arcade-lobby .toy-profile__xp {
+  display: block;
+  appearance: none;
+  border: 1px solid #6983bc;
+  border-radius: 10px;
+  inline-size: 100%;
+  block-size: clamp(4px, 0.95dvh, 7px);
+  overflow: hidden;
+  color: #ffe28c;
+  background: #070f29;
+}
+
+.bumper-panels .arcade-lobby .toy-profile__xp::-webkit-progress-bar {
+  background: #070f29;
+}
+
+.bumper-panels .arcade-lobby .toy-profile__xp::-webkit-progress-value {
+  background: #ffe28c;
+}
+
+.bumper-panels body .arcade-lobby .toy-menu__header .arcade-lobby-wallet {
+  position: absolute;
+  inset: 0 0 auto auto;
+  inset-inline: auto 0;
+  display: flex;
+  gap: clamp(4px, 0.8vw, 10px);
+  block-size: clamp(38px, 10dvh, 55px);
+  padding: 0;
+}
+
+.bumper-panels body .arcade-lobby .toy-menu__header .arcade-lobby-wallet__meter {
+  position: static;
+  justify-content: flex-start;
+  min-inline-size: clamp(76px, 10.5vw, 144px);
+  gap: clamp(3px, 0.6vw, 9px);
+  padding: 2px;
+  padding-inline-end: clamp(6px, 1vw, 14px);
+  font-size: clamp(0.66rem, 2vw, 1.3rem);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bumper-panels body .arcade-lobby .arcade-lobby-wallet__meter:focus-visible {
+  outline: 2px solid #fff4bd;
+  outline-offset: -3px;
+}
+
+.bumper-panels .arcade-lobby .arcade-lobby-wallet__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: clamp(24px, 8dvh, 46px);
+}
+
+.bumper-panels .arcade-lobby .arcade-lobby-wallet__icon img {
+  display: block;
+  inline-size: 84%;
+  block-size: 84%;
+  object-fit: contain;
 }
 
 .bumper-panels .arcade-lobby .toy-menu__hero {
@@ -40,12 +158,12 @@
   height: clamp(155px, 63vh, 600px);
   left: auto;
   right: auto;
-  inset-inline-start: 22%;
+  inset-inline-start: 24%;
   bottom: max(68px, 17vh, env(safe-area-inset-bottom));
 }
 
 .bumper-panels .arcade-lobby .toy-menu__car {
-  width: 86%;
+  width: 90%;
 }
 
 .bumper-panels .arcade-lobby .toy-menu__stage[data-loading='false'] .toy-menu__car {

@@ -1,9 +1,9 @@
-import { ShieldAvatar } from '../ui/ShieldAvatar';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { assetUrl } from '../game/art';
-import { carModelForTeam } from '@flickkick/config';
+import { assetUrl, avatarUrl } from '../game/art';
+import { carModelForTeam, progressionConfig } from '@flickkick/config';
+import { levelProgress } from '@flickkick/rules';
 import { useLocalProfile } from '../services/localProfile';
 import { formatNumber } from '../i18n';
 import { Dialog } from '../ui/components';
@@ -21,21 +21,20 @@ export function HomeScreen() {
   const [daily, setDaily] = useState(false);
   const inventory = useLocalInventory();
   const server = useOnline();
-  const coins = server.status === 'online' ? (server.profile?.wallet.coins ?? 0) : inventory.coins;
+  const wallet = server.status === 'online' ? server.profile?.wallet : inventory;
+  const xp = levelProgress(server.profile?.xp ?? profile.knownXP, progressionConfig);
   const dailyReady = inventory.lastDaily !== new Date().toDateString();
   const model = carModelForTeam(profile.teamId);
-  const ball = `ball:${profile.ballId}`;
   const [carReady, setCarReady] = useState('');
-  const [ballReady, setBallReady] = useState('');
   const [stadiumReady, setStadiumReady] = useState(false);
-  const [shown, setShown] = useState<{ model: string; ball: string }>();
-  const progress = (Number(carReady === model) + Number(ballReady === ball) + Number(stadiumReady)) / 3;
-  const loading = progress < 1 || shown?.model !== model || shown?.ball !== ball;
+  const [shown, setShown] = useState('');
+  const progress = (Number(carReady === model) + Number(stadiumReady)) / 2;
+  const loading = progress < 1 || shown !== model;
   useEffect(() => {
     if (progress < 1) return;
-    const timer = window.setTimeout(() => setShown({ model, ball }), 180);
+    const timer = window.setTimeout(() => setShown(model), 180);
     return () => window.clearTimeout(timer);
-  }, [ball, model, progress]);
+  }, [model, progress]);
   const modes: { to: string; icon: ArcadeIconName; title: string; desc: string }[] =
     play === 'friendly'
       ? [
@@ -60,35 +59,48 @@ export function HomeScreen() {
         />
         <header className="toy-menu__header">
           <Link to="/profile" className="toy-profile" aria-label={t('nav.profile')}>
-            <ShieldAvatar id={profile.avatarId} />
-            <span className="toy-profile__name">
-              <bdi>{profile.displayName}</bdi>
+            <span className="toy-profile__portrait">
+              <img src={avatarUrl(profile.avatarId)} alt="" />
+              <span
+                className="toy-profile__level"
+                title={t('common.levelLong', { level: formatNumber(profile.knownLevel) })}
+              >
+                {formatNumber(profile.knownLevel)}
+              </span>
             </span>
-            <span
-              className="toy-profile__level"
-              aria-label={t('common.levelLong', { level: formatNumber(profile.knownLevel) })}
-            >
-              <small>{t('home.levelLabel')}</small>
-              <b>{formatNumber(profile.knownLevel)}</b>
+            <span className="toy-profile__details">
+              <bdi className="toy-profile__name">{profile.displayName}</bdi>
+              <progress
+                className="toy-profile__xp"
+                aria-label={t('match.xp')}
+                max={xp.needed || 1}
+                value={xp.needed ? xp.current : 1}
+              />
             </span>
           </Link>
-          <Link
-            className="toy-control arcade-lobby-wallet"
-            to="/shop?tab=currency&group=coins"
-            aria-label={t('common.coins')}
-          >
-            <ArcadeIcon name="coins" />
-            <bdi>{formatNumber(coins)}</bdi>
-            <span>{t('common.coins')}</span>
-          </Link>
+          <div className="arcade-lobby-wallet">
+            {(['coins', 'gems'] as const).map((currency) => {
+              const amount = formatNumber(wallet?.[currency] ?? 0);
+              return (
+                <Link
+                  key={currency}
+                  className="arcade-lobby-wallet__meter"
+                  to={`/shop?tab=currency&group=${currency}`}
+                  aria-label={`${t(`common.${currency}`)} ${amount}`}
+                >
+                  <span className="arcade-lobby-wallet__icon">
+                    <img src={assetUrl(currency === 'coins' ? 'arcade/icons/coins.webp' : 'ui/gem.webp')} alt="" />
+                  </span>
+                  <bdi>{amount}</bdi>
+                </Link>
+              );
+            })}
+          </div>
         </header>
         <div className="toy-menu__hero" aria-hidden="true">
           <div className="toy-menu__car">
             <img className="stadium-hero__fallback" src={assetUrl(`cars/${model}-preview.png`)} alt="" />
             <HomeCar model={model} onReady={setCarReady} />
-          </div>
-          <div className="toy-menu__ball">
-            <HomeCar model={ball} onReady={setBallReady} />
           </div>
         </div>
         <nav className="toy-menu__bottom" aria-label={t('nav.main')}>
