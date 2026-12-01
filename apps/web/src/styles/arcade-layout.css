@@ -163,39 +163,8 @@
 }
 
 .bumper-panels .arcade-lobby .toy-menu__car {
+  inset-inline: 0 auto;
   width: 90%;
-}
-
-.bumper-panels .arcade-lobby .toy-menu__stage[data-loading='false'] .toy-menu__car {
-  animation-name: arcade-lobby-showcase;
-}
-
-.bumper-panels[dir='rtl'] .arcade-lobby .toy-menu__stage[data-loading='false'] .toy-menu__car {
-  left: auto;
-  right: 0;
-  animation-name: arcade-lobby-showcase-rtl;
-}
-
-@keyframes arcade-lobby-showcase {
-  0%,
-  12% {
-    translate: 0 0;
-  }
-  78%,
-  100% {
-    translate: 10% -5%;
-  }
-}
-
-@keyframes arcade-lobby-showcase-rtl {
-  0%,
-  12% {
-    translate: 0 0;
-  }
-  78%,
-  100% {
-    translate: -10% -5%;
-  }
 }
 
 .bumper-panels .arcade-lobby .toy-menu__bottom {
