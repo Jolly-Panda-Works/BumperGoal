@@ -9,7 +9,11 @@ import (
 	"github.com/heroiclabs/nakama-common/runtime"
 )
 
-const keyDaily = "daily" // server-owned: last claimed day and position in the reward cycle
+const (
+	keyDaily         = "daily" // server-owned: last claimed day and position in the reward cycle
+	dailyRewardDays  = 14
+	dailyRewardCarID = "team_daily_gold"
+)
 
 // The reward day turns over at midnight Iran time (no daylight saving since 2022).
 var dailyZone = time.FixedZone("IRST", 3*3600+30*60)
@@ -55,29 +59,43 @@ func rpcDailyClaim(ctx context.Context, _ runtime.Logger, _ *sql.DB, nk runtime.
 	if err != nil {
 		return "", err
 	}
+	if err := claimDailyReward(ctx, nk, uid, time.Now()); err != nil {
+		return "", err
+	}
+	return rpcProfileGet(ctx, nil, nil, nk, "")
+}
+
+func claimDailyReward(ctx context.Context, nk runtime.NakamaModule, uid string, now time.Time) error {
 	rewards := gd().Economy.DailyRewards
 	if len(rewards) == 0 {
-		return "", runtime.NewError("no daily rewards", codeInvalidArgument)
+		return runtime.NewError("no daily rewards", codeInvalidArgument)
 	}
 	state, version, err := readDaily(ctx, nk, uid)
 	if err != nil {
-		return "", runtime.NewError("daily reward unavailable", codeInternal)
+		return runtime.NewError("daily reward unavailable", codeInternal)
 	}
-	today := dailyDay(time.Now())
+	today := dailyDay(now)
 	if state.Day == today {
-		return "", runtime.NewError("daily reward already claimed", codeInvalidArgument)
+		return runtime.NewError("daily reward already claimed", codeInvalidArgument)
 	}
-	index := state.Index % len(rewards)
+	index := state.Index % dailyRewardDays
 	value, _ := json.Marshal(DailyState{Day: today, Index: index + 1})
 	writes := []*runtime.StorageWrite{{
 		Collection: collectionPlayer, Key: keyDaily, UserID: uid, Value: string(value),
 		Version: version, PermissionRead: permOwnerRead, PermissionWrite: permNoWrite,
 	}}
 	changes := map[string]int64{}
-	for currency, amount := range rewards[index] {
+	for currency, amount := range rewards[index%len(rewards)] {
 		if amount > 0 {
 			changes[currency] = amount
 		}
+	}
+	if index+1 == dailyRewardDays && !ownsItem(ctx, nk, uid, "teams", dailyRewardCarID) {
+		item, _ := json.Marshal(map[string]string{"id": dailyRewardCarID})
+		writes = append(writes, &runtime.StorageWrite{
+			Collection: collectionLedger, Key: ledgerPrefix["teams"] + dailyRewardCarID, UserID: uid, Value: string(item),
+			Version: "*", PermissionRead: permOwnerRead, PermissionWrite: permNoWrite,
+		})
 	}
 	var wallets []*runtime.WalletUpdate
 	if len(changes) > 0 {
@@ -85,9 +103,9 @@ func rpcDailyClaim(ctx context.Context, _ runtime.Logger, _ *sql.DB, nk runtime.
 	}
 	if _, _, err := nk.MultiUpdate(ctx, nil, writes, nil, wallets, true); err != nil {
 		if isVersionConflict(err) {
-			return "", runtime.NewError("daily reward already claimed", codeInvalidArgument)
+			return runtime.NewError("daily reward already claimed", codeInvalidArgument)
 		}
-		return "", runtime.NewError("daily reward unavailable", codeInternal)
+		return runtime.NewError("daily reward unavailable", codeInternal)
 	}
-	return rpcProfileGet(ctx, nil, nil, nk, "")
+	return nil
 }

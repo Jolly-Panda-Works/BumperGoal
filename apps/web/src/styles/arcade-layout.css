@@ -869,3 +869,212 @@
   padding: 2px 6px;
   font-size: clamp(0.75rem, 1.65vw, 1rem);
 }
+
+/* The daily calendar lays out two weeks in a landscape popup. */
+.daily-calendar {
+  display: grid;
+  gap: clamp(5px, 1.3dvh, 12px);
+  inline-size: min(100%, 740px);
+  margin-inline: auto;
+  padding: clamp(5px, 1.3dvh, 12px);
+}
+
+.daily-calendar__progress,
+.daily-calendar__footer p {
+  margin: 0;
+  color: #dce8ff;
+  font-size: clamp(0.7rem, 3.2dvh, 0.94rem);
+}
+
+.currency-pack-art.currency-pack-art--illustrated {
+  display: grid;
+  place-items: center;
+}
+
+.currency-pack-art.currency-pack-art--illustrated img {
+  position: static;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  transform: scale(var(--pack-scale, 1));
+}
+
+.daily-calendar__progress {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.daily-calendar__progress progress {
+  appearance: none;
+  inline-size: min(60%, 230px);
+  block-size: 4px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  color: #ffd675;
+  background: #10193a;
+}
+
+.daily-calendar__progress progress::-webkit-progress-bar {
+  background: #10193a;
+}
+
+.daily-calendar__progress progress::-webkit-progress-value {
+  background: #ffd675;
+}
+
+.daily-calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: clamp(68px, 22dvh, 118px);
+  gap: clamp(4px, 1.4dvh, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-calendar__day {
+  display: grid;
+  grid-template-rows: 16px minmax(0, 1fr) 24px;
+  justify-items: center;
+  align-items: center;
+  min-inline-size: 0;
+  padding: 3px clamp(2px, 0.6vw, 8px);
+  border: 1px solid #536eac;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #263c77, #17274e);
+  color: #f3f6ff;
+  text-align: center;
+  font-size: clamp(0.61rem, 2.8dvh, 0.85rem);
+  line-height: 1.15;
+}
+
+.daily-calendar__day.is-claimed {
+  background: #202f51;
+  border-color: #506782;
+}
+
+.daily-calendar__day.is-prize {
+  background: linear-gradient(160deg, #4c413a, #25274c);
+  border-color: #d3a855;
+}
+
+.daily-calendar__day.is-current {
+  border-color: #91eaff;
+  box-shadow: inset 0 0 0 1px #91eaff;
+}
+
+.daily-calendar__day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  inline-size: 100%;
+  color: #d9e6ff;
+  font-weight: 800;
+}
+
+.daily-calendar__check {
+  color: #8af2b0;
+}
+
+.daily-calendar__day .daily-calendar__art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+}
+
+.daily-calendar__amount {
+  display: grid;
+  align-items: center;
+  min-inline-size: 0;
+  color: #fff;
+  font-weight: 800;
+}
+
+.daily-calendar__day.is-prize .daily-calendar__amount {
+  color: #ffe294;
+}
+
+.daily-calendar__day .price {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.daily-calendar__day .price .currency-icon {
+  display: none;
+}
+
+.daily-calendar__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.daily-calendar__footer .btn {
+  flex: none;
+  min-block-size: 36px;
+  padding-block: 4px;
+}
+
+.bumper-panels body .dialog-backdrop .daily-calendar-dialog {
+  inline-size: min(94vw, 810px);
+  border-width: clamp(5px, 0.9vw, 12px) !important;
+  padding: clamp(5px, 1.1dvh, 12px);
+}
+
+.bumper-panels body .dialog-backdrop .daily-calendar-dialog .dialog__header {
+  padding-block-end: 4px;
+}
+
+.bumper-panels body .dialog-backdrop .daily-calendar-dialog .dialog__header .btn {
+  min-block-size: 36px;
+  padding-block: 4px;
+}
+
+.daily-calendar-dialog .dialog__body {
+  margin-block: 0;
+}
+
+.daily-reveal {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-block-size: min(65dvh, 300px);
+  text-align: center;
+}
+
+.daily-reveal h2,
+.daily-reveal p {
+  margin: 0;
+}
+
+.daily-reveal__crate {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  color: #ffe294;
+  font: inherit;
+  cursor: pointer;
+}
+
+.daily-reveal__crate .arcade-icon {
+  inline-size: clamp(82px, 30dvh, 175px);
+  block-size: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 20px #ffc84499);
+}
+
+.daily-reveal .daily-reveal__car {
+  inline-size: min(50vw, 39dvh, 260px);
+  block-size: min(39dvh, 260px);
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px #ffc84480);
+}

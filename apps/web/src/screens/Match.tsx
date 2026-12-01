@@ -38,7 +38,7 @@ const END_DELAY_MS = 1600;
 function buildController(setup: MatchSetup, sim: Awaited<ReturnType<typeof createSim>>): MatchController {
   if (setup.mode === 'online' && !setup.localBot) throw new Error('online matches use OnlineMatchController');
   const profile = profileStore.get();
-  const freeTeams = cosmetics.teams.filter((t) => t.price === null).map((t) => t.id);
+  const freeTeams = cosmetics.teams.filter((t) => t.price === null && !t.dailyReward).map((t) => t.id);
   const opponentTeam = freeTeams.find((id) => id !== profile.teamId) ?? freeTeams[0]!;
   const [, right] = resolveTeams(setup.teams?.[0] ?? profile.teamId, setup.teams?.[1] ?? opponentTeam);
   const me: Omit<PlayerInfo, 'side'> = {

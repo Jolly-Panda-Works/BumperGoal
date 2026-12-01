@@ -1,7 +1,17 @@
 // Which art each stage of a session needs. Paths are relative to public/assets;
 // test/assetBundles.test.ts checks that every one of them exists.
 import { rakhtkan } from '../services/gameVariant';
-import { avatarArt, ballArt, ballRollArt, ballShadeArt, discArt, goalArt, streamableArt, themeArt } from './art';
+import {
+  avatarArt,
+  ballArt,
+  ballRollArt,
+  ballShadeArt,
+  currencyPackFile,
+  discArt,
+  goalArt,
+  streamableArt,
+  themeArt,
+} from './art';
 
 const ICONS = [
   'avatars',
@@ -21,6 +31,8 @@ const ICONS = [
 
 const ui = (...names: string[]) => names.map((name) => `ui/${name}.webp`);
 const thumbs = () => streamableArt().filter((file) => file.startsWith('thumbs/'));
+
+const packArt = (['coins', 'gems'] as const).map(currencyPackFile);
 
 const present = (files: (string | undefined | null)[]) => files.filter((file): file is string => !!file);
 
@@ -82,9 +94,9 @@ export function screenBundle(pathname: string): string[] {
     const catalogArt = !rakhtkan
       ? ['arcade/garage-art.webp', ...['car', 'ball', 'helmet', 'target'].map((icon) => `arcade/icons/${icon}.webp`)]
       : [];
-    return [...(pathname === '/shop' ? ['lobby/shop_shelf.webp', ...thumbs()] : []), ...catalogArt];
+    return [...(pathname === '/shop' ? ['lobby/shop_shelf.webp', ...packArt, ...thumbs()] : []), ...catalogArt];
   }
-  if (pathname.startsWith('/rewards')) return [...ui('levelup'), ...thumbs()];
+  if (pathname.startsWith('/rewards')) return [...ui('levelup'), ...packArt, ...thumbs()];
   if (pathname === '/result') return [...ui('result_victory', 'result_defeat', 'levelup'), 'arcade/garage-art.webp'];
   return [];
 }

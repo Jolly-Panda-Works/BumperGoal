@@ -1,21 +1,19 @@
-import { ArtImage, CurrencyIcon } from './components';
+import type { CSSProperties } from 'react';
+import { ArtImage } from './components';
 import { cosmetics } from '@flickkick/config';
+import { assetUrl, currencyPackFile } from '../game/art';
 
-/** Flat currency symbols indicate pack size without baked 3D artwork. */
 export function CurrencyPackArt({ id }: { id: string }) {
   const uploaded = cosmetics.currencyPacks.find((pack) => pack.id === id)?.image;
-  if (uploaded)
-    return (
-      <div className="currency-pack-art currency-pack-art--flat" aria-hidden="true">
-        <ArtImage src={uploaded} size={160} />
-      </div>
-    );
+  const currency = id.startsWith('pack_gems_') ? 'gems' : 'coins';
   const tier = Math.max(1, Math.min(6, Number(id.split('_').at(-1)) || 1));
   return (
-    <div className="currency-pack-art currency-pack-art--flat" aria-hidden="true">
-      {Array.from({ length: tier }, (_, i) => (
-        <CurrencyIcon key={i} currency={id.startsWith('pack_gems_') ? 'gems' : 'coins'} size={70} />
-      ))}
+    <div
+      className="currency-pack-art currency-pack-art--illustrated"
+      aria-hidden="true"
+      style={{ '--pack-scale': uploaded ? 1 : 0.7 + tier * 0.05 } as CSSProperties}
+    >
+      <ArtImage src={uploaded ?? assetUrl(currencyPackFile(currency))} size={160} />
     </div>
   );
 }

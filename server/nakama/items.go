@@ -39,7 +39,7 @@ func ownedItems(ctx context.Context, nk runtime.NakamaModule, uid, kind string) 
 	owned := []string{}
 	reads := []*runtime.StorageRead{}
 	for _, item := range gd().Cosmetics.List(kind) {
-		if len(item.Price) == 0 {
+		if gd().Cosmetics.IsFree(kind, item.ID) {
 			owned = append(owned, item.ID)
 		} else {
 			reads = append(reads, &runtime.StorageRead{Collection: collectionLedger, Key: ledgerPrefix[kind] + item.ID, UserID: uid})
@@ -94,6 +94,9 @@ func purchaseItem(ctx context.Context, nk runtime.NakamaModule, kind, id string)
 	for _, item := range gd().Cosmetics.List(kind) {
 		if item.ID != id {
 			continue
+		}
+		if item.DailyReward {
+			return "", runtime.NewError("item is a daily reward", codeInvalidArgument)
 		}
 		if len(item.Price) > 0 && !ownsItem(ctx, nk, uid, kind, id) {
 			changes := map[string]int64{}

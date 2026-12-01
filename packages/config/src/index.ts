@@ -123,7 +123,8 @@ export interface TeamAttributes {
   aim: number;
 }
 export interface TeamDef {
-  carModel: `super-car-${`0${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | 10 | 11 | 12 | 13 | 14 | 15}`;
+  carModel: `super-car-${`0${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | 10 | 11 | 12 | 13 | 14 | 15}` | 'super-car-gold';
+  dailyReward?: boolean;
   attributes: TeamAttributes;
   id: string;
   group: TeamGroup;
@@ -193,6 +194,10 @@ export const aiProfiles = (aiProfilesJson as { profiles: AIProfile[] }).profiles
 export const progressionConfig = progressionJson as ProgressionConfig;
 export const arenasConfig = arenasJson as { houseCut: number; arenas: ArenaDef[] };
 export const economyConfig = economyJson as EconomyConfig;
+export const DAILY_REWARD_DAYS = 14;
+export const DAILY_REWARD_CAR_ID = 'team_daily_gold';
+export const isFreeItem = (item: { price: Price | null; dailyReward?: boolean }) =>
+  item.price === null && !item.dailyReward;
 const allCosmetics = cosmeticsJson as {
   formations: FormationDef[];
   teams: TeamDef[];

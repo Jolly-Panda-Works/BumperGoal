@@ -192,6 +192,7 @@ export function MatchmakingScreen() {
     const id = window.setTimeout(() => {
       if (search.current.cancelled) return;
       search.current.entering = true;
+      const opponents = cosmetics.teams.filter((team) => !team.dailyReward && team.id !== profile.teamId);
       matchSession.setSetup({
         mode: 'online',
         matchId: phase.matchId,
@@ -200,12 +201,7 @@ export function MatchmakingScreen() {
         aiProfileId: profileForLevel(profile.knownLevel).id,
         names: [profile.displayName, phase.preview.opponent.name],
         opponentAvatarId: phase.preview.opponent.isBot ? phase.preview.opponent.avatarId : undefined,
-        teams: [
-          profile.teamId,
-          cosmetics.teams.filter((team) => team.id !== profile.teamId)[
-            Math.floor(Math.random() * (cosmetics.teams.length - 1))
-          ]!.id,
-        ],
+        teams: [profile.teamId, opponents[Math.floor(Math.random() * opponents.length)]!.id],
       });
       navigate('/match', { replace: true });
     }, COUNTDOWN_MS[phase.opponent]);

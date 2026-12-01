@@ -62,7 +62,6 @@ for (const path of [
     'standings',
     'target',
     'tools',
-    'trail',
     'wheel',
     'xp',
   ].map((icon) => `assets/arcade/icons/${icon}.webp`),

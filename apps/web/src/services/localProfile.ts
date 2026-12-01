@@ -1,7 +1,7 @@
 // Offline profile for local play (ARCHITECTURE §7). It never grants online
 // rewards: local results only feed practice statistics and local history.
 import { useSyncExternalStore } from 'react';
-import { cosmetics, resolveTeamId } from '@flickkick/config';
+import { cosmetics, isFreeItem, resolveTeamId } from '@flickkick/config';
 import type { EndReason, MatchMode } from '@flickkick/rules';
 import type { MatchStatistics } from '../game/matchStatistics';
 import type { Side } from '@flickkick/rules';
@@ -84,7 +84,7 @@ export function isValidDisplayName(name: string): boolean {
 
 /** Only free (default) cosmetics are usable offline; owned items come from the server. */
 export function isFreeCosmetic(kind: 'teams' | 'balls' | 'avatars', id: string): boolean {
-  return cosmetics[kind].some((i) => i.id === id && i.price === null);
+  return cosmetics[kind].some((i) => i.id === id && isFreeItem(i));
 }
 
 export const profileStore = new Store<LocalProfile>('flickkick.profile.v1', defaultProfile(), (raw) => {

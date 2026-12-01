@@ -85,14 +85,15 @@ type TeamAttributes struct {
 }
 
 type Cosmetic struct {
-	CarModel   string          `json:"carModel,omitempty"`
-	Attributes *TeamAttributes `json:"attributes,omitempty"`
-	Positions  [][2]float64    `json:"positions,omitempty"`
-	Image      string          `json:"image,omitempty"` // admin-uploaded disc art (data URL)
-	ID         string          `json:"id"`
-	Group      string          `json:"group"`
-	Price      Price           `json:"price"`
-	Default    bool            `json:"default"`
+	DailyReward bool            `json:"dailyReward,omitempty"`
+	CarModel    string          `json:"carModel,omitempty"`
+	Attributes  *TeamAttributes `json:"attributes,omitempty"`
+	Positions   [][2]float64    `json:"positions,omitempty"`
+	Image       string          `json:"image,omitempty"` // admin-uploaded disc art (data URL)
+	ID          string          `json:"id"`
+	Group       string          `json:"group"`
+	Price       Price           `json:"price"`
+	Default     bool            `json:"default"`
 }
 
 type CurrencyPack struct {
@@ -208,7 +209,7 @@ func (p Progression) LevelFromXP(xp int64) int {
 func (c Cosmetics) IsFree(kind, id string) bool {
 	for _, item := range c.list(kind) {
 		if item.ID == id {
-			return len(item.Price) == 0
+			return len(item.Price) == 0 && !item.DailyReward
 		}
 	}
 	return false

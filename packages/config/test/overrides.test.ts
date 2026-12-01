@@ -48,7 +48,7 @@ describe('balance overrides', () => {
     expect(cosmetics.teams.some((t) => t.group === 'club')).toBe(false);
     applyConfigOverrides(2, {});
     expect(cosmetics.teams.some((t) => t.group === 'club')).toBe(false);
-    expect(cosmetics.teams).toHaveLength(15);
+    expect(cosmetics.teams).toHaveLength(16);
   });
 
   it('rejects locked, structural and mistyped edits', () => {

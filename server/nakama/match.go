@@ -128,14 +128,20 @@ func (m *Match) MatchInit(ctx context.Context, logger runtime.Logger, _ *sql.DB,
 	if mode == "bot" {
 		botProfile = ai.ProfileForLevel(players[0].Level, d.AIProfiles)
 		team := d.Cosmetics.Default("teams")
-		if len(d.Cosmetics.Teams) > 0 {
-			team = d.Cosmetics.Teams[int(randomSeed())%len(d.Cosmetics.Teams)].ID
+		var available []string
+		for _, candidate := range d.Cosmetics.Teams {
+			if !candidate.DailyReward {
+				available = append(available, candidate.ID)
+			}
+		}
+		if len(available) > 0 {
+			team = available[int(randomSeed())%len(available)]
 		}
 		players[1] = rules.Player{ID: "bot:" + botProfile.ID, DisplayName: []string{"Nova", "Atlas", "Blaze", "Orion", "Rio", "Sky"}[int(randomSeed())%6], Level: players[0].Level, TeamID: team, IsBot: true}
 	}
 	if players[0].TeamID == players[1].TeamID {
 		for _, t := range d.Cosmetics.Teams {
-			if len(t.Price) == 0 && t.ID != players[0].TeamID {
+			if len(t.Price) == 0 && !t.DailyReward && t.ID != players[0].TeamID {
 				players[1].TeamID = t.ID
 				break
 			}

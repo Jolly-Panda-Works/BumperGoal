@@ -8,7 +8,7 @@ import { LevelStar } from '../ui/LevelStar';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { cosmetics, progressionConfig, physicsConfig } from '@flickkick/config';
+import { cosmetics, progressionConfig, physicsConfig, isFreeItem, DAILY_REWARD_CAR_ID } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
 import { isValidDisplayName, profileStore, useLocalProfile } from '../services/localProfile';
@@ -356,6 +356,9 @@ export function LockerScreen() {
   useOnline();
   const [catalogPage, setCatalogPage] = useState({ key: '', index: 0 });
   const ownedItems = cosmetics[tab].filter((item) => ownsLocal(tab, item.id));
+  if (tab === 'teams') {
+    ownedItems.sort((a, b) => Number(b.id === DAILY_REWARD_CAR_ID) - Number(a.id === DAILY_REWARD_CAR_ID));
+  }
   const pages = Math.max(1, ownedItems.length - motion.visibleCount + 1);
   const page = Math.min(catalogPage.key === tab ? catalogPage.index : 0, pages - 1);
   const current =
@@ -496,7 +499,7 @@ async function equip(key: 'teamId' | 'ballId' | 'avatarId', id: string): Promise
     ...p,
     [key]: id,
     pending: cosmetics[key === 'teamId' ? 'teams' : key === 'ballId' ? 'balls' : 'avatars'].some(
-      (item) => item.id === id && item.price === null,
+      (item) => item.id === id && isFreeItem(item),
     )
       ? { ...p.pending, [key]: id }
       : p.pending,

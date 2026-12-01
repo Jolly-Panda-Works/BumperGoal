@@ -1,5 +1,12 @@
 import { useSyncExternalStore } from 'react';
-import { cosmetics, economyConfig, legacyTeamId } from '@flickkick/config';
+import {
+  cosmetics,
+  DAILY_REWARD_CAR_ID,
+  DAILY_REWARD_DAYS,
+  economyConfig,
+  isFreeItem,
+  legacyTeamId,
+} from '@flickkick/config';
 import { Store } from './storage';
 import { getOnline, type ServerProfile } from './online';
 import type { LocalMatchRecord } from './localProfile';
@@ -75,7 +82,7 @@ export const ownsLocal = (kind: CosmeticKind, id: string) => {
   return cosmetics[kind].some(
     (i) =>
       i.id === id &&
-      (i.price === null ||
+      (isFreeItem(i) ||
         (online.status === 'online' && online.profile
           ? serverOwned(online.profile, kind).includes(id)
           : localInventory.get().owned.includes(id))),
@@ -83,7 +90,7 @@ export const ownsLocal = (kind: CosmeticKind, id: string) => {
 };
 export function purchaseLocal(kind: CosmeticKind, id: string): boolean {
   const item = cosmetics[kind].find((i) => i.id === id);
-  if (!item) return false;
+  if (!item || ('dailyReward' in item && item.dailyReward)) return false;
   const state = localInventory.get();
   if (ownsLocal(kind, id)) return true;
   const price = item.price;
@@ -115,22 +122,31 @@ export function claimLocalDaily(now = new Date()): boolean {
   const state = localInventory.get();
   const today = now.toDateString();
   if (state.lastDaily === today) return false;
-  const index = (state.dailyIndex ?? 0) % economyConfig.dailyRewards.length;
-  const reward = economyConfig.dailyRewards[index]!;
+  const index = (state.dailyIndex ?? 0) % DAILY_REWARD_DAYS;
+  const reward = dailyRewardAt(index);
   localInventory.set({
     ...state,
     coins: state.coins + (reward.coins ?? 0),
     gems: state.gems + (reward.gems ?? 0),
     lastDaily: today,
     dailyIndex: index + 1,
+    owned:
+      index + 1 === DAILY_REWARD_DAYS && !state.owned.includes(DAILY_REWARD_CAR_ID)
+        ? [...state.owned, DAILY_REWARD_CAR_ID]
+        : state.owned,
   });
   return true;
 }
 
-/** Completed tiles in the visible reward cycle; keep day seven visible until tomorrow. */
+export function dailyRewardAt(index: number) {
+  const rewards = economyConfig.dailyRewards;
+  return rewards[index % rewards.length]!;
+}
+
+/** Keep the completed calendar visible through the final claim day. */
 export function dailyClaimedCount(now = new Date()): number {
   const { dailyIndex = 0, lastDaily } = localInventory.get();
-  const length = economyConfig.dailyRewards.length;
+  const length = DAILY_REWARD_DAYS;
   const remainder = dailyIndex % length;
   return dailyIndex > 0 && remainder === 0 && lastDaily === now.toDateString() ? length : remainder;
 }

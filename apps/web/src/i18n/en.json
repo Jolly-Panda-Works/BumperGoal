@@ -306,6 +306,11 @@
     "manageOnly": "Your owned items. Choose what to equip, or visit the Shop for new items."
   },
   "rewards": {
+    "finalDay": "Day {{n}} reward",
+    "openPrize": "Open reward",
+    "carUnlocked": "Golden Volt is in your garage.",
+    "calendarProgress": "{{done}} of {{total}} daily rewards claimed",
+    "exclusiveCar": "Claim on {{n}} different days to unlock Golden Volt. It is exclusive to this calendar.",
     "title": "Rewards",
     "daily": "Daily reward",
     "day": "Day {{n}}",
@@ -357,6 +362,7 @@
     "voiceChatNote": "Talk with your opponent. Your microphone stays off until you tap it."
   },
   "teams": {
+    "team_daily_gold": "Golden Volt",
     "team_volt": "Sir Honks-a-Lot",
     "team_coral": "Donut Patrol",
     "team_ocean": "Snack Wagon",

@@ -19,7 +19,7 @@ export function LocalSetupScreen({ controls }: { controls?: ReactNode } = {}) {
   const [names, setNames] = useState<[string, string]>([profile.displayName, t('local.player2')]);
   useLocalInventory();
   const available = cosmetics.teams.filter((item) =>
-    rakhtkan ? ownsLocal('teams', item.id) : item.group === 'original',
+    rakhtkan || item.dailyReward ? ownsLocal('teams', item.id) : item.group === 'original',
   );
   const firstTeam = available.some((item) => item.id === profile.teamId) ? profile.teamId : available[0]!.id;
   const topScroll = useDragScroll();

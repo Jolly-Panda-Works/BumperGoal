@@ -104,7 +104,9 @@ export function ShopScreen() {
           ])
             .flat()
             .filter((item): item is (typeof cosmetics.avatars)[number] => !!item)
-        : cosmetics[tab];
+        : tab === 'teams'
+          ? cosmetics.teams.filter((team) => !team.dailyReward)
+          : cosmetics[tab];
   return (
     <div
       className={`screen shop-screen ${!rakhtkan ? 'catalog-art arcade-shop-rail' : ''} ${rakhtkan ? 'rakhtkan-shop' : ''} ${tab === 'currency' ? 'shop-screen--packs' : ''}`}

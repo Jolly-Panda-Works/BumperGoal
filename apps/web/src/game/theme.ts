@@ -34,7 +34,9 @@ export function resolveTeams(left: string, right: string): [TeamDef, TeamDef] {
   const l = teamDef(left);
   let r = teamDef(right);
   if (r.id === l.id || r.primary.toLowerCase() === l.primary.toLowerCase()) {
-    r = cosmetics.teams.find((t) => t.id !== l.id && t.primary.toLowerCase() !== l.primary.toLowerCase())!;
+    r = cosmetics.teams.find(
+      (t) => !t.dailyReward && t.id !== l.id && t.primary.toLowerCase() !== l.primary.toLowerCase(),
+    )!;
   }
   return [l, r];
 }

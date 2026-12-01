@@ -1,4 +1,4 @@
-import { cosmetics } from '@flickkick/config';
+import { cosmetics, isFreeItem } from '@flickkick/config';
 import { ownsLocal, type CosmeticKind } from './localInventory';
 import { profileStore } from './localProfile';
 import { getOnline, updateProfile } from './online';
@@ -23,7 +23,7 @@ export async function activateEquipment(kind: CosmeticKind, id: string): Promise
     await updateProfile({ [key]: id });
     return;
   }
-  const free = cosmetics[kind].some((item) => item.id === id && item.price === null);
+  const free = cosmetics[kind].some((item) => item.id === id && isFreeItem(item));
   profileStore.set((profile) => ({
     ...profile,
     [key]: id,

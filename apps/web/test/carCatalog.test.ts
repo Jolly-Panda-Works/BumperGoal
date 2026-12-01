@@ -2,14 +2,14 @@ import { expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { cosmetics, carModelForTeam, legacyTeamId, resolveTeamId } from '@flickkick/config';
 
-it('uses all fifteen Super Cars models with matching game and shop assets', () => {
-  expect(cosmetics.teams).toHaveLength(15);
+it('uses the fifteen Super Cars models and the exclusive variant with matching game and shop assets', () => {
+  expect(cosmetics.teams).toHaveLength(16);
   expect(cosmetics.teams.slice(0, 3).map((team) => team.carModel)).toEqual([
     'super-car-07',
     'super-car-12',
     'super-car-09',
   ]);
-  expect(new Set(cosmetics.teams.map((team) => team.carModel)).size).toBe(15);
+  expect(new Set(cosmetics.teams.map((team) => team.carModel)).size).toBe(16);
   for (const team of cosmetics.teams) {
     expect(carModelForTeam(team.id)).toBe(team.carModel);
     for (const ext of ['.glb', '.png', '-preview.png'])

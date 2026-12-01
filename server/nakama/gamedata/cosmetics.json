@@ -252,6 +252,22 @@
         "aim": 5,
         "weight": 8
       }
+    },
+    {
+      "id": "team_daily_gold",
+      "primary": "#D79A27",
+      "secondary": "#172744",
+      "emblem": "car",
+      "price": null,
+      "dailyReward": true,
+      "group": "original",
+      "attributes": {
+        "force": 8,
+        "time": 5,
+        "aim": 5,
+        "weight": 5
+      },
+      "carModel": "super-car-gold"
     }
   ],
   "balls": [

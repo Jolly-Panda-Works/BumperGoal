@@ -177,10 +177,10 @@ export function HomeScreen() {
         open={daily}
         title={t('rewards.daily')}
         closeLabel={t('common.back')}
-        className="arcade-daily-dialog"
+        className="arcade-daily-dialog daily-calendar-dialog"
         onClose={() => setDaily(false)}
       >
-        <DailyRewardContent illustrated />
+        <DailyRewardContent />
       </Dialog>
     </div>
   );
