@@ -639,10 +639,123 @@ input[type='range'] {
   text-align: center;
 }
 
+.boot--stadium {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  isolation: isolate;
+  overflow: hidden;
+  grid-template-rows: auto 1fr auto;
+  align-content: stretch;
+  gap: 0;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: #10193d;
+  color: #fff;
+}
+
+.boot__art,
+.boot--stadium::before {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.boot__art {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 45% center;
+}
+
+.boot--stadium::before {
+  z-index: -1;
+  content: '';
+  background: linear-gradient(180deg, #0b1439a6, transparent 26%, transparent 58%, #09162be8);
+}
+
+.boot__brand {
+  grid-row: 1;
+  filter: drop-shadow(0 3px 6px #060e2bdb);
+}
+
+.boot__panel {
+  grid-row: 3;
+  display: grid;
+  gap: 0.6rem;
+  inline-size: min(100%, 34rem);
+  padding: clamp(0.65rem, 2vmin, 1rem) clamp(0.85rem, 3vmin, 1.4rem);
+  border: 1px solid #9ed9ff52;
+  border-radius: 1rem;
+  background: #0c1935ef;
+  box-shadow: 0 0.55rem 1.8rem #04122a85;
+}
+
+.boot__status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: clamp(0.8rem, 2.4vmin, 1rem);
+  font-weight: 700;
+}
+
+.boot__status bdi {
+  color: #b6f8ff;
+  font-variant-numeric: tabular-nums;
+}
+
 .boot__progress {
-  inline-size: min(240px, 70vw);
-  block-size: 6px;
-  accent-color: var(--c-lime);
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #a2dcff5c;
+  border-radius: 999px;
+  background: #071229;
+}
+
+.boot__progress::-webkit-progress-bar {
+  background: #071229;
+}
+
+.boot__progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2bc8ff, #acff73);
+  transition:
+    inline-size 180ms ease-out,
+    width 180ms ease-out;
+}
+
+.boot__progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2bc8ff, #acff73);
+}
+
+.boot__hint {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-block-size: 2lh;
+  margin: 0;
+  color: #edf5ff;
+  font-size: clamp(0.8rem, 2.3vmin, 1rem);
+  text-align: start;
+}
+
+.boot__hint strong {
+  color: #caff84;
+}
+
+.reduced-motion .boot__progress::-webkit-progress-value {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot__progress::-webkit-progress-value {
+    transition: none;
+  }
 }
 
 .welcome__card {

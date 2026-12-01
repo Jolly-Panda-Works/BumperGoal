@@ -40,7 +40,13 @@
   },
   "boot": {
     "loading": "Warming up the pitch…",
-    "failed": "The game physics could not be loaded."
+    "failed": "The game physics could not be loaded.",
+    "hint": "Tip",
+    "hints": {
+      "shot": "Pull the car back and release to shoot. Pull farther for a stronger shot.",
+      "defense": "If you have no clear shot, move a car between the ball and your goal.",
+      "goal": "Score twice to win the match."
+    }
   },
   "welcome": {
     "title": "Welcome to Bumper Goal",

@@ -1,5 +1,5 @@
 import { ShieldAvatar } from '../ui/ShieldAvatar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { assetUrl } from '../game/art';
@@ -23,7 +23,14 @@ export function HomeScreen() {
   const [carReady, setCarReady] = useState('');
   const [ballReady, setBallReady] = useState('');
   const [stadiumReady, setStadiumReady] = useState(false);
-  const loading = carReady !== model || ballReady !== ball || !stadiumReady;
+  const [shown, setShown] = useState<{ model: string; ball: string }>();
+  const progress = (Number(carReady === model) + Number(ballReady === ball) + Number(stadiumReady)) / 3;
+  const loading = progress < 1 || shown?.model !== model || shown?.ball !== ball;
+  useEffect(() => {
+    if (progress < 1) return;
+    const timer = window.setTimeout(() => setShown({ model, ball }), 180);
+    return () => window.clearTimeout(timer);
+  }, [ball, model, progress]);
   const modes = [
     { to: '/play/ai', title: t('home.playAI'), desc: t('home.playAIDesc') },
     { to: '/play/local', title: t('home.local2p'), desc: t('home.local2pDesc') },
@@ -31,7 +38,7 @@ export function HomeScreen() {
   ];
   return (
     <div className="screen home stadium-home toy-menu">
-      {loading && <BootScreen />}
+      {loading && <BootScreen stage="lobby" progress={progress} />}
       <div className="toy-menu__stage" inert={loading} data-loading={loading}>
         <img
           className="toy-menu__backdrop"

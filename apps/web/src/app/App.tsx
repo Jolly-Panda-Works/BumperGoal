@@ -52,17 +52,24 @@ type BootState = 'loading' | 'ready' | 'error';
 /** F-01: preloads the physics module and the base art before any screen opens. */
 function useBoot(): [BootState, number, () => void] {
   const [state, setState] = useState<BootState>('loading');
-  const [progress, setProgress] = useState(0);
+  const [assetsProgress, setAssetsProgress] = useState(0);
+  const [physicsReady, setPhysicsReady] = useState(false);
   const load = useCallback(() => {
     setState('loading');
-    setProgress(0);
-    Promise.all([loadPhysics(), loadBaseAssets(profileStore.get().welcomed, setProgress)]).then(
+    setAssetsProgress(0);
+    setPhysicsReady(false);
+    Promise.all([
+      loadPhysics().then(() => setPhysicsReady(true)),
+      loadBaseAssets(profileStore.get().welcomed, (loaded) =>
+        setAssetsProgress((current) => Math.max(current, loaded)),
+      ).then(() => setAssetsProgress(1)),
+    ]).then(
       () => setState('ready'),
       () => setState('error'),
     );
   }, []);
   useEffect(load, [load]);
-  return [state, progress, load];
+  return [state, assetsProgress * 0.85 + Number(physicsReady) * 0.15, load];
 }
 
 function FirstRunGate({ children }: { children: React.ReactNode }) {

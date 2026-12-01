@@ -15,12 +15,6 @@ body .toy-menu {
   --toy-safe-top: max(12px, env(safe-area-inset-top));
   --toy-safe-bottom: max(18px, env(safe-area-inset-bottom));
 }
-.toy-menu > .boot {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background: var(--c-bg-deep);
-}
 .toy-menu__stage[data-loading='true'] {
   visibility: hidden;
 }

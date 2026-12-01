@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('lobby stays hidden until the car renders its first frame', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('flickkick.profile.v1', JSON.stringify({ welcomed: true, tutorialDone: true }));
+    localStorage.setItem('flickkick.settings.v1', JSON.stringify({ language: 'en' }));
   });
   let releaseCar!: () => void;
   const carMayLoad = new Promise<void>((resolve) => {
@@ -14,12 +15,18 @@ test('lobby stays hidden until the car renders its first frame', async ({ page }
   });
   try {
     await Promise.all([page.waitForRequest('**/assets/cars/tiny-racer-3.glb'), page.goto('/home')]);
-    await expect(page.locator('.toy-menu > .boot')).toBeVisible();
+    const loading = page.locator('.boot--stadium');
+    await expect(loading).toBeVisible();
+    expect(await loading.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+    await expect(loading.locator('img')).toHaveJSProperty('complete', true);
+    await expect(loading.getByRole('progressbar')).toHaveAttribute('value', '93');
+    await expect(loading.locator('.boot__hint')).toContainText('Pull the car back');
+    await expect(loading.locator('.boot__hint')).toContainText('no clear shot', { timeout: 6000 });
     await expect(page.locator('.toy-menu__stage')).toBeHidden();
   } finally {
     releaseCar();
   }
-  await expect(page.locator('.toy-menu > .boot')).toHaveCount(0);
+  await expect(page.locator('.boot--stadium')).toHaveCount(0);
   await expect(page.locator('.toy-menu__car [data-ready="true"] canvas')).toBeVisible();
   await expect(page.locator('.toy-menu__car .stadium-hero__fallback')).toBeHidden();
   await expect(page.locator('.toy-menu__car .stadium-hero__fallback')).toHaveAttribute(
