@@ -14,7 +14,7 @@
         "aim": 4,
         "weight": 5
       },
-      "carModel": "cicada"
+      "carModel": "tiny-racer-3"
     },
     {
       "id": "team_coral",
@@ -30,7 +30,7 @@
         "aim": 5,
         "weight": 7
       },
-      "carModel": "cruiser"
+      "carModel": "tiny-racer-8"
     },
     {
       "id": "team_ocean",
@@ -47,7 +47,7 @@
         "aim": 8,
         "weight": 9
       },
-      "carModel": "carrier"
+      "carModel": "tiny-racer-7"
     },
     {
       "id": "team_tiny_1",

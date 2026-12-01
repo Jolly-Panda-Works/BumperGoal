@@ -68,7 +68,7 @@ for (const viewport of [
         Number(await page.getByLabel('Bumper Goal 3D football arena').getAttribute('data-impact-count')),
       )
       .toBeGreaterThan(0);
-    expect([...models].sort()).toEqual(['cicada.glb', 'cruiser.glb']);
+    expect([...models].sort()).toEqual(['tiny-racer-3.glb', 'tiny-racer-8.glb']);
     const arena = page.getByLabel('Bumper Goal 3D football arena');
     expect(Number(await arena.getAttribute('data-smoke-count'))).toBeGreaterThan(0);
     expect(Number(await arena.getAttribute('data-wheel-turns'))).toBeGreaterThan(0);

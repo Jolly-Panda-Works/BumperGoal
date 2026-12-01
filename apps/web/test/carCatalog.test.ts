@@ -2,9 +2,14 @@ import { expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { cosmetics, carModelForTeam, legacyTeamId, resolveTeamId } from '@flickkick/config';
 
-it('offers the original and nine imported car models with matching game and shop assets', () => {
+it('uses the nine imported car models across all teams with matching game and shop assets', () => {
   expect(cosmetics.teams).toHaveLength(12);
-  expect(cosmetics.teams.slice(0, 3).map((team) => team.carModel)).toEqual(['cicada', 'cruiser', 'carrier']);
+  expect(cosmetics.teams.slice(0, 3).map((team) => team.carModel)).toEqual([
+    'tiny-racer-3',
+    'tiny-racer-8',
+    'tiny-racer-7',
+  ]);
+  expect(new Set(cosmetics.teams.map((team) => team.carModel)).size).toBe(9);
   for (const team of cosmetics.teams) {
     expect(carModelForTeam(team.id)).toBe(team.carModel);
     for (const ext of ['.glb', '-preview.png'])
@@ -12,9 +17,9 @@ it('offers the original and nine imported car models with matching game and shop
   }
 });
 
-it('maps retired choices and purchases to their former preview model', () => {
+it('keeps retired choices and purchases mapped to the updated team model', () => {
   expect(legacyTeamId('team_forest')).toBe('team_ocean');
-  expect(carModelForTeam('team_forest')).toBe('carrier');
+  expect(carModelForTeam('team_forest')).toBe('tiny-racer-7');
   expect(resolveTeamId('missing')).toBe('team_volt');
 });
 

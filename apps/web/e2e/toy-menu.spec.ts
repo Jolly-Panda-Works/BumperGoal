@@ -13,7 +13,7 @@ test('lobby stays hidden until the car renders its first frame', async ({ page }
     await route.continue();
   });
   try {
-    await Promise.all([page.waitForRequest(/\/assets\/cars\/[^/]+\.glb$/), page.goto('/home')]);
+    await Promise.all([page.waitForRequest('**/assets/cars/tiny-racer-3.glb'), page.goto('/home')]);
     await expect(page.locator('.toy-menu > .boot')).toBeVisible();
     await expect(page.locator('.toy-menu__stage')).toBeHidden();
   } finally {
@@ -22,6 +22,10 @@ test('lobby stays hidden until the car renders its first frame', async ({ page }
   await expect(page.locator('.toy-menu > .boot')).toHaveCount(0);
   await expect(page.locator('.toy-menu__car [data-ready="true"] canvas')).toBeVisible();
   await expect(page.locator('.toy-menu__car .stadium-hero__fallback')).toBeHidden();
+  await expect(page.locator('.toy-menu__car .stadium-hero__fallback')).toHaveAttribute(
+    'src',
+    /\/tiny-racer-3-preview\.png$/,
+  );
 });
 
 for (const [width, height, language] of [
