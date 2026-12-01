@@ -19,18 +19,19 @@ export default function HomeCar({ model, onReady }: { model: string; onReady?: (
     }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.65;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.1;
     renderer.setClearColor(0, 0);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(29, 1, 0.01, 50);
-    scene.add(new THREE.HemisphereLight(0xc5f5ff, 0x66802e, 3));
-    const key = new THREE.DirectionalLight(0xffffff, 4.5);
-    key.position.set(-3, 5, 4);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0x69dfff, 3);
-    rim.position.set(3, 2, -3);
-    scene.add(rim);
+    // Match the warm sunlight and softer sky fill of the lobby stadium.
+    scene.add(new THREE.HemisphereLight(0xe4eeff, 0x928254, 1.55));
+    const sun = new THREE.DirectionalLight(0xffdfb0, 2.4);
+    sun.position.set(-3, 5, 2);
+    scene.add(sun);
+    const skyBounce = new THREE.DirectionalLight(0xdbe7ff, 0.45);
+    skyBounce.position.set(3, 2, -3);
+    scene.add(skyBounce);
     let root: THREE.Object3D | undefined;
     let settled = false;
     const finish = (rendered: boolean) => {
