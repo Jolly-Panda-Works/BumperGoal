@@ -604,3 +604,180 @@
     border-width: 5px !important;
   }
 }
+
+/* Bumper Goal's store uses a single, native-scrolling row of product cards. */
+.bumper-panels .shell--catalog-art .screen.arcade-shop-rail {
+  gap: clamp(4px, 1.5dvh, 12px);
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-heading .tabs {
+  gap: clamp(3px, 0.75vw, 8px);
+  padding: 2px 0;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-heading .tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-block-size: clamp(40px, 11dvh, 56px);
+  padding: 1px 3px;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .tabs .tab-icon-label {
+  padding: 0;
+  line-height: 1.25;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .catalog-viewport {
+  padding: 0;
+  margin: 0;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .catalog-viewport .shop-products {
+  display: grid;
+  grid-template: minmax(0, 1fr) / none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(116px, 21%, 275px);
+  grid-auto-rows: auto;
+  align-items: stretch;
+  gap: clamp(6px, 1vw, 14px);
+  block-size: clamp(120px, calc(100dvh - 200px), 560px);
+  padding: 3px 2px 9px;
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  mask-image: none;
+  scrollbar-width: thin;
+  scrollbar-color: #73b5e5 #102659;
+  direction: inherit;
+  will-change: auto;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail.shop-screen--packs .shop-products {
+  block-size: clamp(108px, calc(100dvh - 240px), 470px);
+  overflow: auto hidden;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product.card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  gap: clamp(3px, 1dvh, 9px);
+  padding: clamp(5px, 1.8dvh, 15px);
+  border: 1px solid #799ed4;
+  border-radius: clamp(7px, 1.5vw, 17px);
+  background: radial-gradient(ellipse at 50% 46%, #2779c4, #142f70 68%, #10255d);
+  box-shadow:
+    inset 0 1px #b6d6f087,
+    0 3px 0 #081b43;
+  scroll-snap-align: start;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product:nth-child(3n + 2) {
+  background: radial-gradient(ellipse at 50% 46%, #207994, #133264 68%, #10255d);
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product:nth-child(3n) {
+  background: radial-gradient(ellipse at 50% 46%, #5551a9, #243068 68%, #10255d);
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product > strong {
+  font-size: clamp(0.7rem, 1.8vw, 1.2rem);
+  line-height: 1.35;
+  min-block-size: 2.7em;
+  display: grid;
+  place-items: center;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product-art {
+  display: grid;
+  min-block-size: 0;
+  flex: 1;
+  place-items: center;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product-art > * {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  max-block-size: 100%;
+  object-fit: contain;
+}
+
+.bumper-panels
+  .shell--catalog-art
+  .arcade-shop-rail
+  .shop-product-art
+  :is(.team-car-preview, .avatar, .currency-pack-art)
+  img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product > :is(.btn, .badge, .price) {
+  inline-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+  justify-self: auto;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product > .shop-buy-button {
+  gap: 4px;
+  min-block-size: 40px;
+  padding: 3px;
+  background: linear-gradient(#ffe69a, #ffc841 59%, #e8a321);
+  border-color: #ffe295;
+  color: #172448;
+  box-shadow:
+    inset 0 1px #fff3c8,
+    0 2px #8f4c11;
+  font-size: clamp(0.65rem, 1.6vw, 1rem);
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product > .shop-buy-button .price {
+  color: inherit;
+}
+
+.bumper-panels .arcade-shop-rail .shop-rail-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bumper-panels .arcade-shop-rail .shop-rail-footer .btn {
+  min-block-size: 36px;
+  padding-block: 4px;
+}
+
+@media (max-width: 720px) {
+  .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-heading .tabs button {
+    flex-direction: column;
+  }
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-tools:has(.tabs) {
+  block-size: 36px;
+  align-content: center;
+  margin: 0;
+  padding: 0;
+  min-block-size: 0;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-tools .tabs {
+  block-size: 36px;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-tools .tabs button {
+  block-size: 36px;
+  min-block-size: 36px;
+  padding: 2px 6px;
+  font-size: clamp(0.75rem, 1.65vw, 1rem);
+}

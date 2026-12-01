@@ -1,5 +1,4 @@
 import { useCatalogMotion } from '../ui/useCatalogMotion';
-import { CatalogPager } from '../ui/CatalogPager';
 import { rakhtkan } from '../services/gameVariant';
 import { activateEquipment, equipmentState } from '../services/equipment';
 import { useLocalProfile } from '../services/localProfile';
@@ -16,7 +15,7 @@ import { TeamAttributes } from '../ui/TeamAttributes';
 import { ItemPreview } from './Profile';
 import { claimPack, getOnline, purchaseItem, useOnline } from '../services/online';
 import { toast } from '../ui/toast';
-import { ArcadeCatalogFeature, ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
+import { ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
 type Tab = 'teams' | 'balls' | 'avatars' | 'formations' | 'trails' | 'currency';
 export function ShopScreen() {
   const { t } = useTranslation();
@@ -88,9 +87,9 @@ export function ShopScreen() {
   }, [params]);
   const groups = tab === 'currency' ? ['coins', 'gems'] : [];
   const label = (id: string) => t(id === 'coins' || id === 'gems' ? `common.${id}` : `shop.groups.${id}`);
-  const [catalogPage, setCatalogPage] = useState({ key: '', index: 0 });
-  const pageKey = `${tab}-${group}`;
-  const page = catalogPage.key === pageKey ? catalogPage.index : 0;
+  useEffect(() => {
+    if (!rakhtkan) listRef.current?.scrollTo({ left: 0 });
+  }, [tab, group, listRef]);
   const packItems = cosmetics.currencyPacks.filter((pack) =>
     group === 'gems' ? !!pack.grant.gems : !!pack.grant.coins,
   );
@@ -106,14 +105,9 @@ export function ShopScreen() {
             .flat()
             .filter((item): item is (typeof cosmetics.avatars)[number] => !!item)
         : cosmetics[tab];
-  const pages = Math.max(1, (tab === 'currency' ? packItems.length : items.length) - motion.visibleCount + 1);
-  const currentPage = Math.min(page, pages - 1);
-  const visibleItems = rakhtkan ? items : items.slice(currentPage, currentPage + motion.visibleCount);
-  const [previewId, setPreviewId] = useState('');
-  const featured = visibleItems.find((item) => item.id === previewId) ?? visibleItems[0];
   return (
     <div
-      className={`screen shop-screen ${!rakhtkan ? 'catalog-art' : ''} ${rakhtkan ? 'rakhtkan-shop' : ''} ${tab === 'currency' ? 'shop-screen--packs' : ''}`}
+      className={`screen shop-screen ${!rakhtkan ? 'catalog-art arcade-shop-rail' : ''} ${rakhtkan ? 'rakhtkan-shop' : ''} ${tab === 'currency' ? 'shop-screen--packs' : ''}`}
     >
       <div className="shop-heading">
         <div className="section-heading">
@@ -132,13 +126,15 @@ export function ShopScreen() {
           value={tab}
           onChange={(value) => {
             if (value === tab) {
-              listRef.current?.scrollTo({ top: 0 });
+              listRef.current?.scrollTo({ top: 0, left: 0 });
               return;
             }
-            void changeCategory(() => {
+            const selectTab = () => {
               setTab(value);
               setGroup(value === 'currency' ? 'coins' : 'original');
-            });
+            };
+            if (rakhtkan) void changeCategory(selectTab);
+            else selectTab();
           }}
           tabs={(['teams', 'balls', 'avatars', 'formations', 'trails', 'currency'] as const)
             .filter((id) => !rakhtkan || id !== 'currency')
@@ -167,7 +163,7 @@ export function ShopScreen() {
             value={group}
             onChange={(value) => {
               if (value === group) {
-                listRef.current?.scrollTo({ top: 0 });
+                listRef.current?.scrollTo({ top: 0, left: 0 });
                 return;
               }
               void changeCategory(() => {
@@ -178,37 +174,29 @@ export function ShopScreen() {
           />
         )}
       </div>
-      <div className={`catalog-viewport ${!rakhtkan && featured ? 'arcade-catalog-layout' : ''}`}>
-        {!rakhtkan && featured && tab !== 'currency' && (
-          <ArcadeCatalogFeature
-            name={t(`${tab}.${featured.id}`)}
-            details={
-              <>
-                <PriceTag price={featured.price} />
-                {tab === 'teams' && <TeamAttributes id={featured.id} />}
-              </>
-            }
-          >
-            <ItemPreview kind={tab} id={featured.id} />
-          </ArcadeCatalogFeature>
-        )}
+      <div className="catalog-viewport">
         <div
           ref={listRef}
           className="shop-products"
+          tabIndex={rakhtkan ? undefined : 0}
+          role={rakhtkan ? undefined : 'region'}
+          aria-label={rakhtkan ? undefined : t(`shop.tabs.${tab}`)}
           onScroll={(event) => {
             event.currentTarget.dataset.scrolled = String(event.currentTarget.scrollTop > 1);
           }}
         >
           {tab === 'currency'
-            ? packItems.slice(currentPage, currentPage + motion.visibleCount).map((pack) => (
+            ? packItems.map((pack) => (
                 <Card
                   className={`shop-product shop-product--pack ${inventory.packs.includes(pack.id) ? 'is-owned' : ''}`}
                   key={pack.id}
                   data-catalog-id={pack.id}
                 >
                   {reaction.render(pack.id)}
-                  <CurrencyPackArt id={pack.id} />
                   <strong>{t(`packs.${pack.id}`)}</strong>
+                  <div className="shop-product-art">
+                    <CurrencyPackArt id={pack.id} />
+                  </div>
                   <Button
                     className="shop-buy-button"
                     size="sm"
@@ -220,7 +208,7 @@ export function ShopScreen() {
                   </Button>
                 </Card>
               ))
-            : visibleItems.map((item) => (
+            : items.map((item) => (
                 <Card
                   className={`shop-product ${tab === 'teams' ? 'shop-product--team' : ''} ${ownsLocal(tab, item.id) ? 'is-owned' : ''} ${rakhtkan && equipmentState(tab, item.id) === 'active' ? 'is-equipped' : ''}`}
                   data-item-state={equipmentState(tab, item.id)}
@@ -228,20 +216,15 @@ export function ShopScreen() {
                   data-catalog-id={item.id}
                 >
                   {reaction.render(item.id)}
+                  {!rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
                   {rakhtkan ? (
                     <ItemPreview kind={tab} id={item.id} />
                   ) : (
-                    <button
-                      className="arcade-catalog-select"
-                      type="button"
-                      aria-pressed={featured?.id === item.id}
-                      aria-label={t(`${tab}.${item.id}`)}
-                      onClick={() => setPreviewId(item.id)}
-                    >
+                    <div className="shop-product-art">
                       <ItemPreview kind={tab} id={item.id} />
-                    </button>
+                    </div>
                   )}
-                  <strong>{t(`${tab}.${item.id}`)}</strong>
+                  {rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
                   {rakhtkan && tab === 'teams' && <TeamAttributes id={item.id} />}
                   {(rakhtkan || ownsLocal(tab, item.id)) && <PriceTag price={item.price} />}
                   <ShopActions>
@@ -277,14 +260,14 @@ export function ShopScreen() {
       </div>
       {tab !== 'currency' && items.length === 0 && <p role="status">{t('shop.noResults')}</p>}
       {!rakhtkan && (
-        <CatalogPager
-          offset={currentPage}
-          total={tab === 'currency' ? packItems.length : items.length}
-          visibleCount={motion.visibleCount}
-          onChange={(index) =>
-            void motion.moveWindow(() => setCatalogPage({ key: pageKey, index }), index - currentPage)
-          }
-        />
+        <footer className="shop-rail-footer">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/home')}>
+            {t('common.back')}
+          </Button>
+          <Link className="btn btn--ghost btn--sm" to="/locker">
+            {t('nav.inventory')}
+          </Link>
+        </footer>
       )}
       <Dialog
         open={!!purchase && !!selected}
