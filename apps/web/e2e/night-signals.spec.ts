@@ -3,7 +3,7 @@ import { nightForMatch } from '../src/game/CarSignals';
 import { boardToPage, waitForArenaInput } from './board3d';
 
 for (const night of [true, false])
-  test(`car collision horn, hazards and moving headlights (${night ? 'night' : 'day'})`, async ({ page }) => {
+  test(`car collision horn, turn halos and moving headlights (${night ? 'night' : 'day'})`, async ({ page }) => {
     let stamp = 1900000000000;
     while (nightForMatch(0, `local-${stamp.toString(36)}`) !== night) stamp++;
     await page.addInitScript((stamp) => {
@@ -25,6 +25,7 @@ for (const night of [true, false])
     const canvas = page.getByLabel('Bumper Goal 3D football arena');
     await expect(canvas).toHaveAttribute('data-time-of-day', night ? 'night' : 'day');
     await expect(canvas).toHaveAttribute('data-models-ready', '6');
+    await expect(canvas).toHaveAttribute('data-turn-halo-count', '3');
     const state = await page.evaluate(() => (window as any).__fkMatch.state());
     const startIndex = state.turn.side === 'L' ? 1 : 4;
     const car = state.bodies[startIndex],
@@ -50,13 +51,10 @@ for (const night of [true, false])
     await expect
       .poll(async () => Number(await canvas.getAttribute('data-horn-count')), { timeout: 12000 })
       .toBeGreaterThan(0);
-    await expect
-      .poll(async () => Number(await canvas.getAttribute('data-hazard-count')), { timeout: 3000 })
-      .toBeGreaterThan(0);
     if (!night) await expect(canvas).toHaveAttribute('data-headlight-count', '0');
     await expect
       .poll(async () => Number(await canvas.getAttribute('data-headlight-count')), { timeout: 15000 })
       .toBe(0);
-    await expect.poll(async () => Number(await canvas.getAttribute('data-hazard-count')), { timeout: 6000 }).toBe(0);
+    await expect(canvas).toHaveAttribute('data-turn-halo-count', '3', { timeout: 15000 });
     expect(errors).toEqual([]);
   });

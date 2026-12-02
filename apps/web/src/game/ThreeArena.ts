@@ -36,7 +36,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 interface Body3D {
   entity: Entity;
   object: THREE.Group;
-  ring?: THREE.Mesh;
+  turnHalo?: THREE.Group;
   chassis?: THREE.Group;
   headingRoot?: THREE.Group;
   driveRig?: CarDriveRig;
@@ -416,6 +416,28 @@ export class ThreeArena {
     this.box(4.4, 0.9, 0.15, 0xffcc49, 0, 1.7, -physicsConfig.arena.halfWidth - 1.22);
   }
 
+  private makeTurnHalo(): THREE.Group {
+    const halo = new THREE.Group();
+    halo.position.y = 0.027;
+    halo.rotation.x = -Math.PI / 2;
+    halo.visible = false;
+    const halfWidth = (physicsConfig.disc.halfWidth ?? 0.45) + 0.13;
+    const halfLength = (physicsConfig.disc.halfLength ?? 0.71) + 0.13;
+    const outerGlow = new THREE.Mesh(
+      new THREE.RingGeometry(0.94, 1.13, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffd24f, transparent: true, opacity: 0.32, depthWrite: false }),
+    );
+    const border = new THREE.Mesh(
+      new THREE.RingGeometry(0.99, 1.055, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffeb9c, toneMapped: false }),
+    );
+    outerGlow.scale.set(halfWidth, halfLength, 1);
+    border.scale.copy(outerGlow.scale);
+    border.position.z = 0.001;
+    halo.add(outerGlow, border);
+    return halo;
+  }
+
   private makeBodies() {
     const entities = bodyEntities(this.init.controller.world);
     for (const entity of entities) {
@@ -425,7 +447,7 @@ export class ThreeArena {
       const pos = entity.get(Position)!;
       object.position.copy(this.toWorld(pos.x, pos.y));
       const isBall = entity.has(IsBall);
-      let ring: THREE.Mesh | undefined;
+      let turnHalo: THREE.Group | undefined;
       let chassis: THREE.Group | undefined;
       let headingRoot: THREE.Group | undefined;
       let driveRig: CarDriveRig | undefined;
@@ -458,7 +480,7 @@ export class ThreeArena {
         patchLayout.dispose();
       } else {
         const team = entity.get(Team)!.side === 'L' ? 0 : 1;
-        ring = new THREE.Mesh(
+        const teamRing = new THREE.Mesh(
           new THREE.RingGeometry(0.49, 0.535, 48),
           new THREE.MeshBasicMaterial({
             color: TEAM_COLORS[team],
@@ -467,11 +489,13 @@ export class ThreeArena {
             side: THREE.DoubleSide,
           }),
         );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.y = 0.025;
-        object.add(ring);
+        teamRing.rotation.x = -Math.PI / 2;
+        teamRing.position.y = 0.025;
+        object.add(teamRing);
         headingRoot = new THREE.Group();
         object.add(headingRoot);
+        turnHalo = this.makeTurnHalo();
+        headingRoot.add(turnHalo);
         headingRoot.rotation.y = kickoffCarHeading(entity.get(Team)!.side, this.orientation);
         driveRig = this.driveEffects.rig(headingRoot);
         this.signals.attach(entity.get(BodyRef)!.index, headingRoot);
@@ -537,7 +561,7 @@ export class ThreeArena {
           (error) => console.warn('Car model unavailable; keeping the 3D fallback.', error),
         );
       }
-      this.bodies.push({ entity, object, ring, chassis, headingRoot, driveRig, last: object.position.clone() });
+      this.bodies.push({ entity, object, turnHalo, chassis, headingRoot, driveRig, last: object.position.clone() });
     }
   }
 
@@ -612,15 +636,13 @@ export class ThreeArena {
     const { angle, power } = shotFromGround(this.drag.start, at, this.orientation, settingsStore.get().aimSensitivity);
     this.drag.entity.set(Aiming, { angle, power, pointerId: event.pointerId });
     this.arrow.visible = power > 0;
-    this.arrow.position.copy(this.drag.start).y = 0.18;
+    this.arrow.position.x = this.drag.start.x;
+    this.arrow.position.z = this.drag.start.z;
     this.arrow.setDirection(
-      new THREE.Vector3(
-        Math.sin(angle) * this.orientation * FIELD_WIDTH_SCALE,
-        0,
-        -Math.cos(angle) * this.orientation,
-      ).normalize(),
+      Math.sin(angle) * this.orientation * FIELD_WIDTH_SCALE,
+      -Math.cos(angle) * this.orientation,
     );
-    this.arrow.setLength(0.65 + power * 2.9);
+    this.arrow.setLength(1.15 + power * 2.4);
     this.arrow.setColor(new THREE.Color().lerpColors(new THREE.Color(0xd3f06b), new THREE.Color(0xff854f), power));
   };
 
@@ -723,7 +745,9 @@ export class ThreeArena {
     if (!playing) {
       this.tireMarks.resetMotion();
     }
-    if (this.drag && (!this.init.controller.canAim() || playing)) this.cancelAim();
+    const canAim = this.init.controller.canAim();
+    if (this.drag && (!canAim || playing)) this.cancelAim();
+    let turnHaloCount = 0;
     for (const body of this.bodies) {
       const pos = body.entity.get(Position)!;
       const next = this.toWorld(pos.x, pos.y),
@@ -742,13 +766,9 @@ export class ThreeArena {
             aim && aim.power > 0 ? aim.angle : (body.entity.get(Heading)?.angle ?? 0),
             this.orientation,
           );
-        if (body.ring) {
-          const active = body.entity.has(Highlighted);
-          (body.ring.material as THREE.MeshBasicMaterial).color.set(
-            active ? 0xd2f45b : TEAM_COLORS[body.entity.get(Team)!.side === 'L' ? 0 : 1]!,
-          );
-          const pulse = settingsStore.get().reducedMotion ? 1 : 1 + (active ? Math.sin(this.clock / 180) * 0.06 : 0);
-          body.ring.scale.setScalar(pulse);
+        if (body.turnHalo) {
+          body.turnHalo.visible = canAim && body.entity.has(Highlighted);
+          if (body.turnHalo.visible) turnHaloCount++;
         }
         if (playing)
           this.tireMarks.sample(body.entity.get(BodyRef)!.index, next.x * 66, next.z * 66, this.clock, 0.27 * 66);
@@ -770,15 +790,13 @@ export class ThreeArena {
         this.signals.sample(
           body.entity.get(BodyRef)!.index,
           playing && delta > 0 && movement.length() / (delta / 1000) > 0.18,
-          this.clock,
-          settingsStore.get().reducedMotion,
         );
       body.last.copy(next);
     }
     const settings = settingsStore.get();
     this.signals.updateCounts();
     this.renderer.domElement.dataset.headlightCount = String(this.signals.headlightCount);
-    this.renderer.domElement.dataset.hazardCount = String(this.signals.flashingCount);
+    this.renderer.domElement.dataset.turnHaloCount = String(turnHaloCount);
     this.renderer.domElement.dataset.hornCount = String(this.signals.hornCount);
     this.driveEffects.update(this.clock, delta, settings.reducedMotion);
     this.renderer.domElement.dataset.smokeCount = String(this.driveEffects.smokeCount);
