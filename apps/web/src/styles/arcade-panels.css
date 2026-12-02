@@ -434,9 +434,7 @@
 
 .bumper-panels .arcade-invite-ticket .friend-code {
   max-inline-size: 100%;
-  font:
-    800 clamp(0.9rem, 2.3vw, 2.1rem) / 1.2 system-ui,
-    sans-serif;
+  font: 800 clamp(0.9rem, 2.3vw, 2.1rem) / 1.2 var(--font);
   letter-spacing: 0.12em;
   color: #b7dfff;
   overflow-wrap: anywhere;

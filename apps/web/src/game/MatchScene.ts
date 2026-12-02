@@ -783,7 +783,7 @@ export class MatchScene extends Phaser.Scene {
     this.fx.goalSlam(
       label,
       hex(team.primary),
-      'Mikhak, sans-serif',
+      getComputedStyle(document.documentElement).fontFamily,
       'banner-goal',
       this.setup.bottomSide === 'R' ? -90 : 90,
     );

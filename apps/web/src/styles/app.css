@@ -12,12 +12,15 @@ body,
   block-size: 100%;
 }
 
+html {
+  font-family: var(--font);
+}
+
 body {
   background:
     radial-gradient(1200px 600px at 50% -10%, #1d2b5c 0%, var(--c-bg) 60%) fixed,
     var(--c-bg);
   color: var(--c-text);
-  font-family: var(--font);
   font-size: var(--fs-md);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -26,9 +29,8 @@ body {
   overscroll-behavior: none;
 }
 
-:lang(fa) body,
-html[lang='fa'] body {
-  font-family: var(--font-fa);
+:where(button, input, select, option, optgroup, textarea, code, kbd, samp, pre) {
+  font-family: inherit;
 }
 
 h1,

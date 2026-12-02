@@ -393,12 +393,20 @@ export class ThreeArena {
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = '#087ac5';
     ctx.fillRect(0, 0, 1024, 180);
-    ctx.fillStyle = '#ffe744';
-    ctx.font = '900 90px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('BUMPER GOAL', 512, 119);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
+    const label = 'BUMPER GOAL';
+    const font = `900 90px ${getComputedStyle(document.documentElement).fontFamily}`;
+    const drawLabel = () => {
+      if (this.disposed) return;
+      ctx.fillStyle = '#ffe744';
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 512, 119);
+      texture.needsUpdate = true;
+    };
+    if (document.fonts.check(font, label)) drawLabel();
+    else void document.fonts.load(font, label).then(drawLabel, drawLabel);
     const sign = new THREE.Mesh(
       new THREE.PlaneGeometry(4.2, 0.75),
       new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }),
