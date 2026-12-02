@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { arenaName } from '../i18n/arenaName';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { arenaPrize, arenasConfig, rulesConfig } from '@flickkick/config';
 import { formatNumber } from '../i18n';
 import { useLocalProfile } from '../services/localProfile';
@@ -12,10 +12,13 @@ import { arenaCoverUrl } from '../game/art';
 import { ArtImage, Button, Card, Dialog, PriceTag, RANKS, RankBadge, ScreenHeader } from '../ui/components';
 import { IconInfo, IconLock } from '../ui/icons';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { popupState, usePopupReturn } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 export function OnlineScreen() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { overPage, close } = usePopupReturn('/league');
   const level = useLocalProfile().knownLevel;
   const { status, profile } = useOnline();
   const inventory = useLocalInventory();
@@ -87,17 +90,17 @@ export function OnlineScreen() {
     const locked = level < arena.minLevel;
     return (
       <>
-        <div className="arcade-matchmaking-scene" aria-hidden="true" />
+        {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
         <Dialog
           open
           title={t('online.title')}
           className="arcade-mode-dialog arcade-arenas"
           closeLabel={t('common.back')}
-          onClose={() => navigate('/league')}
+          onClose={close}
           actions={
             <Button
               disabled={locked || !online || coins < arena.entryFee}
-              onClick={() => navigate(`/play/online/search?arena=${arena.id}`)}
+              onClick={() => navigate(`/play/online/search?arena=${arena.id}`, { state: popupState(location) })}
             >
               {locked
                 ? t('online.locked', { level: formatNumber(arena.minLevel) })

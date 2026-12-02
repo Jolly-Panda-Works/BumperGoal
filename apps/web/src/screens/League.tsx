@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { arenasConfig, arenaPrize, progressionConfig } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
@@ -10,10 +10,12 @@ import { arenaName } from '../i18n/arenaName';
 import { Avatar, Card, RankBadge, rankForLevel, ScreenHeader, ProgressBar } from '../ui/components';
 import { IconTrophy, IconLock } from '../ui/icons';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { popupState } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 
 export function LeagueScreen() {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const profile = useLocalProfile();
   const server = useOnline();
@@ -65,7 +67,7 @@ export function LeagueScreen() {
           </div>
         </dl>
         {!rakhtkan && (
-          <Link className="btn btn--primary arcade-league-play" to="/play/online">
+          <Link className="btn btn--primary arcade-league-play" to="/play/online" state={popupState(location)}>
             <ArcadeIcon name="match" />
             {t('league.play')}
           </Link>
@@ -96,7 +98,11 @@ export function LeagueScreen() {
                 </div>
               </dl>
               {unlocked ? (
-                <Link className="btn btn--primary" to={`/play/online?arena=${arena.id}`}>
+                <Link
+                  className="btn btn--primary"
+                  to={`/play/online?arena=${arena.id}`}
+                  state={rakhtkan ? undefined : popupState(location)}
+                >
                   {t('league.play')}
                 </Link>
               ) : (
@@ -110,7 +116,7 @@ export function LeagueScreen() {
         })}
       </div>
       <div className="league-links">
-        <Link className="btn btn--secondary" to="/play/ai">
+        <Link className="btn btn--secondary" to="/play/ai" state={rakhtkan ? undefined : popupState(location)}>
           {t('home.playAI')}
         </Link>
         <Link className="btn btn--ghost" to="/profile/history">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { assetUrl, avatarUrl } from '../game/art';
 import { carModelForTeam, progressionConfig } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
@@ -12,10 +12,12 @@ import { useOnline } from '../services/online';
 import { BootScreen } from '../ui/BootScreen';
 import { ArcadeIcon, type ArcadeIconName } from '../ui/ArcadeIcon';
 import { DailyRewardContent } from './Rewards';
+import { popupState } from '../app/popupRoutes';
 import HomeCar from '../ui/HomeCar';
 /** Live controls over independent art layers; no text is baked into the scenery. */
 export function HomeScreen() {
   const { t } = useTranslation();
+  const location = useLocation();
   const profile = useLocalProfile();
   const [play, setPlay] = useState<'mode' | 'friendly' | null>(null);
   const [daily, setDaily] = useState(false);
@@ -166,7 +168,12 @@ export function HomeScreen() {
                 {content}
               </button>
             ) : (
-              <Link key={mode.to} className={className} to={mode.to} onClick={() => setPlay(null)}>
+              <Link
+                key={mode.to}
+                className={className}
+                to={mode.to}
+                state={mode.icon === 'practice' ? popupState(location) : undefined}
+              >
                 {content}
               </Link>
             );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 import { useLocalProfile } from '../services/localProfile';
 import { formatNumber } from '../i18n';
 import { useLocalInventory } from '../services/localInventory';
@@ -45,11 +45,7 @@ export function Shell() {
   const { t } = useTranslation();
   const profile = useLocalProfile();
   const location = useLocation();
-  const navigate = useNavigate();
   const settingsPage = location.pathname === '/settings';
-  useEffect(() => {
-    if (!rakhtkan && profile.pendingLevelUps.length && location.pathname !== '/level-up') navigate('/level-up');
-  }, [profile.pendingLevelUps.length, location.pathname, navigate]);
   const online = useNetwork();
   const server = useOnline();
   const inventory = useLocalInventory();

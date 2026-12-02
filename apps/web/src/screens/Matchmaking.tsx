@@ -16,6 +16,7 @@ import { Avatar, Button, Card, Dialog, PriceTag, ScreenHeader, ArtImage } from '
 import { ArcadeIcon } from '../ui/ArcadeIcon';
 import { rakhtkan } from '../services/gameVariant';
 import { useSettings } from '../services/settings';
+import { usePopupReturn } from '../app/popupRoutes';
 import { useLocalProfile } from '../services/localProfile';
 
 interface StartResponse {
@@ -49,6 +50,7 @@ const COUNTDOWN_MS = { human: 3000, bot: 3000, resume: 600 };
 export function MatchmakingScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { overPage, close } = usePopupReturn('/play/online');
   const [params] = useSearchParams();
   const arena = arenasConfig.arenas.find((a) => a.id === params.get('arena')) ?? arenasConfig.arenas[0]!;
   const profile = useLocalProfile();
@@ -211,7 +213,7 @@ export function MatchmakingScreen() {
   const cancel = () => {
     search.current.cancelled = true;
     search.current.done = true;
-    navigate('/play/online', { replace: true });
+    close();
   };
 
   const stage = (
@@ -268,7 +270,7 @@ export function MatchmakingScreen() {
   if (!rakhtkan) {
     return (
       <>
-        <div className="arcade-matchmaking-scene" aria-hidden="true" />
+        {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
         <Dialog
           open
           title={t('mm.title')}

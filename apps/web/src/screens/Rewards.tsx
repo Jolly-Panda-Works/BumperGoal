@@ -2,7 +2,7 @@ import { PanelScreen } from '../ui/components';
 import { useEffect, useState } from 'react';
 import { useLocalProfile, acknowledgeLevelUp } from '../services/localProfile';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { carModelForTeam, DAILY_REWARD_CAR_ID, DAILY_REWARD_DAYS, progressionConfig } from '@flickkick/config';
 import { levelUpRewards } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
@@ -19,6 +19,7 @@ import {
 import { claimDaily, getOnline } from '../services/online';
 import { toast } from '../ui/toast';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { popupState, usePopupReturn } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 
 /** F-15: rewards. Online the server credits the daily grant; offline it is a local practice grant. */
@@ -132,6 +133,7 @@ export function DailyRewardContent() {
 /** Server match settlement already credits level rewards atomically. Claim acknowledges
  * that receipt; it must never credit the same reward a second time in the client. */
 export function LevelRewardsScreen() {
+  const location = useLocation();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const profile = useLocalProfile();
@@ -149,7 +151,7 @@ export function LevelRewardsScreen() {
               <span>{t('rewards.levelReward', { level: formatNumber(level) })}</span>
               <PriceTag price={reward} />
               {profile.pendingLevelUps.includes(level) ? (
-                <Button size="sm" onClick={() => navigate('/level-up')}>
+                <Button size="sm" onClick={() => navigate('/level-up', { state: popupState(location) })}>
                   {t('rewards.claim')}
                 </Button>
               ) : (
@@ -169,28 +171,26 @@ export function LevelRewardsScreen() {
 
 export function LevelUpScreen() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { overPage, close } = usePopupReturn('/rewards/levels');
   const profile = useLocalProfile();
   const level = profile.pendingLevelUps[0];
   useEffect(() => {
-    if (!level) navigate('/rewards/levels', { replace: true });
-  }, [level, navigate]);
+    if (!level) close();
+  }, [level, close]);
   if (!level) return null;
   const reward = levelUpRewards(level - 1, level, progressionConfig);
   const acknowledge = () => {
     acknowledgeLevelUp(level);
-    if (profile.pendingLevelUps.length === 1) navigate('/rewards/levels', { replace: true });
   };
   if (!rakhtkan) {
     return (
       <>
-        <div className="arcade-matchmaking-scene" aria-hidden="true" />
+        {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
         <Dialog
           open
           title={t('rewards.levelUp')}
           className="arcade-daily-dialog"
-          dismissible={false}
-          onClose={acknowledge}
+          onClose={close}
           actions={<Button onClick={acknowledge}>{t('rewards.claim')}</Button>}
         >
           <div className="arcade-daily-content">

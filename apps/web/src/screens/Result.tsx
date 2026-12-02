@@ -1,9 +1,10 @@
 import { Notice } from '../ui/toast';
+import { popupState } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 import { ResultRibbon } from '../ui/ResultRibbon';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { formatNumber } from '../i18n';
 import { audio } from '../services/audio';
 import { matchSession, type MatchOutcome } from '../services/matchSession';
@@ -17,6 +18,7 @@ import type { OnlineRewards } from '../game/OnlineMatchController';
 export function ResultScreen({ outcome: suppliedOutcome }: { outcome?: MatchOutcome } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const outcome = suppliedOutcome ?? matchSession.getOutcome();
   const avatarId = useLocalProfile().avatarId;
   const won = outcome ? outcome.state.result?.winner === outcome.side : false;
@@ -37,7 +39,9 @@ export function ResultScreen({ outcome: suppliedOutcome }: { outcome?: MatchOutc
       return;
     }
     if (setup.mode === 'online') {
-      navigate(`/play/online/search?arena=${setup.arena ?? 'park'}`);
+      navigate(`/play/online/search?arena=${setup.arena ?? 'park'}`, {
+        state: rakhtkan ? undefined : popupState(location),
+      });
       return;
     }
     if (rakhtkan && setup.mode === 'local_ai') {

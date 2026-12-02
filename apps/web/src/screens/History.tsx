@@ -1,3 +1,4 @@
+import { popupState } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 import { matchSession } from '../services/matchSession';
 import { localOnlineEnabled, localRankedHistory } from '../services/localRanked';
@@ -198,6 +199,7 @@ function HistoryRow({ record }: { record: HistoryRecord }) {
   );
 }
 export function HistoryScreen() {
+  const location = useLocation();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { history } = useLocalProfile();
@@ -243,7 +245,9 @@ export function HistoryScreen() {
           art="empty-history"
           icon={<IconHistory size={40} />}
           title={t('history.empty')}
-          action={<Button onClick={() => navigate('/play/ai')}>{t('home.playAI')}</Button>}
+          action={
+            <Button onClick={() => navigate('/play/ai', { state: popupState(location) })}>{t('home.playAI')}</Button>
+          }
         />
       ) : (
         <ul className="match-history">

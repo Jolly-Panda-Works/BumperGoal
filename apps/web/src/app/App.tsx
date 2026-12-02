@@ -1,7 +1,7 @@
 import { LeagueScreen } from '../screens/League';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserRouter, Link, Navigate, Route, useLocation } from 'react-router';
+import { BrowserRouter, Link, Navigate, Route, useLocation, useNavigate, Outlet } from 'react-router';
 import { loadPhysics } from '../services/sim';
 import { useSettings } from '../services/settings';
 import { profileStore, useLocalProfile } from '../services/localProfile';
@@ -20,6 +20,7 @@ import { Logo, Spinner } from '../ui/components';
 import { BootScreen } from '../ui/BootScreen';
 import { enableImmersiveMode } from '../services/device';
 import { Shell } from './Shell';
+import { popupFrom, popupState } from './popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 import { RakhtkanHome } from '../screens/RakhtkanHome';
 import { FriendsScreen } from '../screens/Friends';
@@ -70,6 +71,26 @@ function useBoot(): [BootState, number, () => void] {
   }, []);
   useEffect(load, [load]);
   return [state, assetsProgress * 0.85 + Number(physicsReady) * 0.15, load];
+}
+
+function LevelUpDirector() {
+  const level = useLocalProfile().pendingLevelUps[0];
+  const shownLevel = useRef<number | undefined>(undefined);
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!level || location.pathname === '/level-up') {
+      shownLevel.current = level;
+      return;
+    }
+    const inShell = /^\/(?:home|play|profile|locker|league|leaderboard|shop|rewards|settings)(?:\/|$)/.test(
+      location.pathname,
+    );
+    if (rakhtkan || !inShell || shownLevel.current === level || popupFrom(location)) return;
+    shownLevel.current = level;
+    navigate('/level-up', { state: popupState(location) });
+  }, [level, location, navigate]);
+  return null;
 }
 
 function SettingsRoute() {
@@ -134,12 +155,28 @@ export function App() {
       <OrientationNotice />
       <MusicDirector />
       <AssetDirector />
+      <LevelUpDirector />
       {screenPreview && (
         <Link className="dev-return" to="/dev">
           صفحه‌ها
         </Link>
       )}
-      <AnimatedRoutes>
+      <AnimatedRoutes
+        overlays={
+          <Route
+            element={
+              <FirstRunGate>
+                <Outlet />
+              </FirstRunGate>
+            }
+          >
+            <Route path="/play/ai" element={<PlayAIScreen />} />
+            <Route path="/play/online" element={<OnlineScreen />} />
+            <Route path="/play/online/search" element={<MatchmakingScreen />} />
+            <Route path="/level-up" element={<LevelUpScreen />} />
+          </Route>
+        }
+      >
         {Screens && (
           <Route
             path="/dev/*"

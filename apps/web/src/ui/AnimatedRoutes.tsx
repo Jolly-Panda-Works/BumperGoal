@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { Routes, useLocation } from 'react-router';
+import { Routes, useLocation, type Location } from 'react-router';
+import { popupFrom } from '../app/popupRoutes';
 import { useSettings } from '../services/settings';
 
-/** Snapshot the outgoing screen without keeping two live game scenes mounted. */
-export function AnimatedRoutes({ children }: { children: ReactNode }) {
+function locationStack(location: Location): Location[] {
+  const opener = popupFrom(location);
+  return opener ? [...locationStack(opener), location] : [location];
+}
+
+/** Keep the opener mounted for popups and snapshot ordinary screen transitions. */
+export function AnimatedRoutes({ children, overlays }: { children: ReactNode; overlays?: ReactNode }) {
   const location = useLocation();
   const [displayed, setDisplayed] = useState(location);
   const displayedRef = useRef(location);
@@ -19,7 +25,7 @@ export function AnimatedRoutes({ children }: { children: ReactNode }) {
     };
     let cancelled = false;
     const reduce = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const changesScreen = previous.pathname !== location.pathname;
+    const changesScreen = locationStack(previous)[0]!.pathname !== locationStack(location)[0]!.pathname;
     if (reduce || !changesScreen) {
       commit();
       return;
@@ -44,5 +50,15 @@ export function AnimatedRoutes({ children }: { children: ReactNode }) {
     return () => cancelAnimationFrame(frame);
   }, [location, reducedMotion]);
 
-  return <Routes location={displayed}>{children}</Routes>;
+  const [page, ...popups] = locationStack(displayed);
+  return (
+    <>
+      <Routes location={page}>{children}</Routes>
+      {popups.map((popup) => (
+        <Routes key={popup.key} location={popup}>
+          {overlays}
+        </Routes>
+      ))}
+    </>
+  );
 }

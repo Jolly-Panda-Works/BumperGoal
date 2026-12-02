@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -367,6 +368,8 @@ export function Dialog({
   const shown = open ? { title, children, actions } : content.current;
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+  const dismissibleRef = useRef(dismissible);
+  dismissibleRef.current = dismissible;
   closeRef.current = () => {
     if (open) onClose();
   };
@@ -382,7 +385,7 @@ export function Dialog({
     return () => window.clearTimeout(timer);
   }, [open, present, reducedMotion]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!visible) return;
     const previous = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>('button, [href], input, select')?.focus();
@@ -391,7 +394,10 @@ export function Dialog({
         document.querySelector('.message-popup:not(.is-closing) .dialog') ??
         Array.from(document.querySelectorAll('.dialog-backdrop:not(.is-closing) .dialog')).at(-1);
       if (top !== ref.current) return;
-      if (e.key === 'Escape' && dismissible) closeRef.current();
+      if (e.key === 'Escape' && dismissibleRef.current) {
+        e.preventDefault();
+        closeRef.current();
+      }
       if (e.key === 'Tab') {
         const targets = Array.from(
           ref.current?.querySelectorAll<HTMLElement>(
@@ -414,7 +420,7 @@ export function Dialog({
       window.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
-  }, [visible, dismissible]);
+  }, [visible]);
 
   if (!visible) return null;
   return createPortal(

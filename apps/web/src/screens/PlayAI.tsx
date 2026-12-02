@@ -8,11 +8,13 @@ import { matchSession } from '../services/matchSession';
 import { useLocalProfile } from '../services/localProfile';
 import { botPortraitUrl } from '../game/art';
 import { ArtImage, Button, Dialog } from '../ui/components';
+import { usePopupReturn } from '../app/popupRoutes';
 
 /** F-08: local match vs AI. Difficulty follows the player's level by default. */
 export function PlayAIScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { overPage, close } = usePopupReturn('/home');
   const profile = useLocalProfile();
   const matched = profileForLevel(profile.knownLevel);
   const [choice, setChoice] = useState<AIProfile['id']>(matched.id);
@@ -24,13 +26,13 @@ export function PlayAIScreen() {
 
   return (
     <>
-      <div className="arcade-matchmaking-scene" aria-hidden="true" />
+      {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
       <Dialog
         open
         title={t('ai.title')}
         className="arcade-mode-dialog arcade-arenas"
         closeLabel={t('common.back')}
-        onClose={() => navigate('/home')}
+        onClose={close}
         actions={<Button onClick={start}>{t('ai.start')}</Button>}
       >
         <div className="arcade-arena-strip difficulty-grid" role="radiogroup" aria-label={t('ai.override')}>

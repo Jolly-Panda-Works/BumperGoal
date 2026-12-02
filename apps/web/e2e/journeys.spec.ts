@@ -93,6 +93,25 @@ test('settings: opens from the lobby, persists changes and returns to the lobby'
   await expect(page).toHaveURL(/\/home$/);
 });
 
+test('closing a practice popup restores its actual opener', async ({ page }) => {
+  await enterAsGuest(page);
+  await page.locator('.toy-play').click();
+  const chooser = page.locator('.arcade-mode-dialog').filter({ has: page.locator('a[href="/play/ai"]') });
+  await chooser.locator('a[href="/play/ai"]').click();
+  await expect(page.locator('.difficulty-grid')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(chooser).toBeVisible();
+  await chooser.locator('a[href="/league"]').click();
+
+  const practice = page.locator('.league-links a[href="/play/ai"]');
+  await practice.click();
+  await expect(page.locator('.difficulty-grid')).toBeVisible();
+  await page.locator('.arcade-arenas .dialog__header button').click();
+  await expect(page).toHaveURL(/\/league$/);
+  await expect(practice).toBeFocused();
+});
+
 test('local match vs AI: real drag shot, bot replies, leave, result and history', async ({ page }) => {
   await enterAsGuest(page);
   await page.getByRole('link', { name: /Play vs AI/ }).click();
