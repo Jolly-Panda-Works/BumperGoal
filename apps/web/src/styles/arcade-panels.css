@@ -458,6 +458,13 @@
   margin-inline: auto;
 }
 
+.arcade-search-clock img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
 .bumper-panels #root:has(.arcade-result) {
   width: 100%;
   max-inline-size: none;

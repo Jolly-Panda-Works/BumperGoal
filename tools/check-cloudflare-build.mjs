@@ -11,7 +11,7 @@ async function walk(directory) {
   }
 }
 await walk(root);
-const { teams } = JSON.parse(
+const { balls, teams } = JSON.parse(
   await readFile(new URL('../packages/config/data/cosmetics.json', import.meta.url), 'utf8'),
 );
 const carAssets = [...new Set(teams.map((team) => team.carModel))].flatMap((model) =>
@@ -68,6 +68,10 @@ for (const path of [
   ...['gameplay', 'audio', 'messages', 'account', 'other'].map((section) => `assets/arcade/settings/${section}.webp`),
   ...['coins', 'gems'].flatMap((currency) =>
     Array.from({ length: 6 }, (_, index) => `assets/arcade/packs/${currency}-${index + 1}.webp`),
+  ),
+  ...['search', 'reward', 'reveal'].map((motion) => `assets/arcade/motion/${motion}.webp`),
+  ...[...new Set(teams.map((team) => team.carModel)), ...balls.map((ball) => ball.id), 'stadium-art'].map(
+    (asset) => `assets/arcade/catalog/${asset}.webp`,
   ),
   ...carAssets,
 ]) {

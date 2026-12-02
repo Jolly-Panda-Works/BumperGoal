@@ -6,7 +6,7 @@ import { carModelForTeam, progressionConfig } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
 import { useLocalProfile } from '../services/localProfile';
 import { formatNumber } from '../i18n';
-import { Dialog } from '../ui/components';
+import { CurrencyIcon, Dialog } from '../ui/components';
 import { useLocalInventory } from '../services/localInventory';
 import { useOnline } from '../services/online';
 import { BootScreen } from '../ui/BootScreen';
@@ -91,7 +91,7 @@ export function HomeScreen() {
                   aria-label={`${t(`common.${currency}`)} ${amount}`}
                 >
                   <span className="arcade-lobby-wallet__icon">
-                    <img src={assetUrl(currency === 'coins' ? 'arcade/icons/coins.webp' : 'ui/gem.webp')} alt="" />
+                    <CurrencyIcon currency={currency} />
                   </span>
                   <bdi>{amount}</bdi>
                 </Link>

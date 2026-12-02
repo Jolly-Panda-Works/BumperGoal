@@ -1,3 +1,5 @@
+import { useDragScroll } from '../ui/useDragScroll';
+import { assetUrl } from '../game/art';
 import { useCatalogMotion } from '../ui/useCatalogMotion';
 import { rakhtkan } from '../services/gameVariant';
 import { activateEquipment, equipmentState } from '../services/equipment';
@@ -7,11 +9,23 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n';
-import { cosmetics } from '@flickkick/config';
+import { carModelForTeam, cosmetics } from '@flickkick/config';
 import { IconCar, IconPacks, IconBall, IconFormation } from '../ui/icons';
 import { CurrencyPackArt } from '../ui/CurrencyPackArt';
 import { claimLocalPack, ownsLocal, purchaseLocal, useLocalInventory } from '../services/localInventory';
-import { Avatar, Badge, Button, Card, Dialog, PriceTag, ScreenHeader, Tabs } from '../ui/components';
+import {
+  ArtImage,
+  Avatar,
+  Badge,
+  BallPreview,
+  Button,
+  Card,
+  Dialog,
+  CurrencyIcon,
+  PriceTag,
+  ScreenHeader,
+  Tabs,
+} from '../ui/components';
 import { TeamAttributes } from '../ui/TeamAttributes';
 import { ItemPreview } from './Profile';
 import { claimPack, getOnline, purchaseItem, useOnline } from '../services/online';
@@ -74,6 +88,9 @@ export function ShopScreen() {
     }
   };
   const motion = useCatalogMotion();
+  const drag = useDragScroll('vertical');
+  const { ref: dragRef, ...dragEvents } = drag;
+  const Product = rakhtkan ? Card : 'article';
   const listRef = motion.listRef;
   const changeCategory = motion.switchCategory;
   const [params] = useSearchParams();
@@ -83,8 +100,8 @@ export function ShopScreen() {
     setTab('currency');
   }, [params]);
   useEffect(() => {
-    if (!rakhtkan) listRef.current?.scrollTo({ left: 0 });
-  }, [tab, listRef]);
+    if (!rakhtkan) dragRef.current?.scrollTo({ top: 0 });
+  }, [tab, dragRef]);
   const items =
     tab === 'currency'
       ? []
@@ -120,7 +137,7 @@ export function ShopScreen() {
           value={tab}
           onChange={(value) => {
             if (value === tab) {
-              listRef.current?.scrollTo({ top: 0, left: 0 });
+              (rakhtkan ? listRef : dragRef).current?.scrollTo({ top: 0 });
               return;
             }
             const selectTab = () => {
@@ -158,7 +175,10 @@ export function ShopScreen() {
               data-requested={params.get('group') === currency || undefined}
               aria-labelledby={`shop-packs-${currency}`}
             >
-              <h2 id={`shop-packs-${currency}`}>{t(`common.${currency}`)}</h2>
+              <h2 id={`shop-packs-${currency}`}>
+                <CurrencyIcon currency={currency} size={18} />
+                {t(`common.${currency}`)}
+              </h2>
               <div className="shop-packs__grid">
                 {cosmetics.currencyPacks
                   .filter((pack) => !!pack.grant[currency])
@@ -174,7 +194,7 @@ export function ShopScreen() {
                         aria-label={`${t('shop.getPack')} · ${formatNumber(pack.grant[currency] ?? 0)} ${t(`common.${currency}`)}`}
                         onClick={() => setPurchase({ kind: 'currency', id: pack.id })}
                       >
-                        {t('shop.getPack')}
+                        <span className="shop-buy-button__label">{t('shop.getPack')}</span>
                       </Button>
                     </article>
                   ))}
@@ -185,8 +205,9 @@ export function ShopScreen() {
       ) : (
         <div className="catalog-viewport">
           <div
-            ref={listRef}
-            className="shop-products"
+            {...(!rakhtkan ? dragEvents : {})}
+            ref={rakhtkan ? listRef : dragRef}
+            className={rakhtkan ? 'shop-products' : 'shop-products shop-catalog-grid'}
             tabIndex={rakhtkan ? undefined : 0}
             role={rakhtkan ? undefined : 'region'}
             aria-label={rakhtkan ? undefined : t(`shop.tabs.${tab}`)}
@@ -195,24 +216,18 @@ export function ShopScreen() {
             }}
           >
             {items.map((item) => (
-              <Card
-                className={`shop-product ${tab === 'teams' ? 'shop-product--team' : ''} ${ownsLocal(tab, item.id) ? 'is-owned' : ''} ${rakhtkan && equipmentState(tab, item.id) === 'active' ? 'is-equipped' : ''}`}
+              <Product
+                className={`shop-product ${!rakhtkan ? 'shop-catalog-card' : ''} ${tab === 'teams' ? 'shop-product--team' : ''} ${ownsLocal(tab, item.id) ? 'is-owned' : ''} ${rakhtkan && equipmentState(tab, item.id) === 'active' ? 'is-equipped' : ''}`}
                 data-item-state={equipmentState(tab, item.id)}
                 key={item.id}
                 data-catalog-id={item.id}
               >
                 {reaction.render(item.id)}
                 {!rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
-                {rakhtkan ? (
-                  <ItemPreview kind={tab} id={item.id} />
-                ) : (
-                  <div className="shop-product-art">
-                    <ItemPreview kind={tab} id={item.id} />
-                  </div>
-                )}
+                {rakhtkan ? <ItemPreview kind={tab} id={item.id} /> : <CatalogItemArt kind={tab} id={item.id} />}
                 {rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
-                {rakhtkan && tab === 'teams' && <TeamAttributes id={item.id} />}
-                {(rakhtkan || ownsLocal(tab, item.id)) && <PriceTag price={item.price} />}
+                {tab === 'teams' && <TeamAttributes id={item.id} />}
+                {rakhtkan && <PriceTag price={item.price} />}
                 <ShopActions>
                   {rakhtkan && equipmentState(tab, item.id) === 'active' ? (
                     <Badge tone="success">{t('locker.equipped')}</Badge>
@@ -235,12 +250,12 @@ export function ShopScreen() {
                         onClick={() => setPurchase({ kind: tab, id: item.id })}
                       >
                         {!rakhtkan && <PriceTag price={item.price} />}
-                        <span>{t('shop.buy')}</span>
+                        <span className="shop-buy-button__label">{t('shop.buy')}</span>
                       </Button>
                     </>
                   )}
                 </ShopActions>
-              </Card>
+              </Product>
             ))}
           </div>
         </div>
@@ -277,7 +292,11 @@ export function ShopScreen() {
             {purchase.kind === 'currency' && 'grant' in selected ? (
               <CurrencyPackArt id={purchase.id} />
             ) : purchase.kind !== 'currency' ? (
-              <ItemPreview kind={purchase.kind} id={purchase.id} />
+              rakhtkan ? (
+                <ItemPreview kind={purchase.kind} id={purchase.id} />
+              ) : (
+                <CatalogItemArt kind={purchase.kind} id={purchase.id} />
+              )
             ) : null}
             <h3>{t(`${purchase.kind === 'currency' ? 'packs' : purchase.kind}.${purchase.id}`)}</h3>
             {purchase.kind === 'teams' && <TeamAttributes id={purchase.id} />}
@@ -291,4 +310,23 @@ export function ShopScreen() {
 
 function ShopActions({ children }: { children: ReactNode }) {
   return rakhtkan ? <div className="shop-product__actions">{children}</div> : <>{children}</>;
+}
+
+function CatalogItemArt({ kind, id }: { kind: Exclude<Tab, 'currency'>; id: string }) {
+  return (
+    <div className={`shop-catalog-art shop-catalog-art--${kind}`}>
+      {kind === 'teams' ? (
+        <ArtImage
+          src={assetUrl(`arcade/catalog/${carModelForTeam(id)}.webp`)}
+          fallback={<ItemPreview kind={kind} id={id} />}
+        />
+      ) : kind === 'balls' ? (
+        <ArtImage src={assetUrl(`arcade/catalog/${id}.webp`)} fallback={<BallPreview ballId={id} size={160} />} />
+      ) : kind === 'avatars' ? (
+        <Avatar id={id} size={160} />
+      ) : (
+        <ItemPreview kind={kind} id={id} />
+      )}
+    </div>
+  );
 }

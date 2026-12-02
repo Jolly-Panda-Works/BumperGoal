@@ -19,6 +19,7 @@ import {
 import { claimDaily, getOnline } from '../services/online';
 import { toast } from '../ui/toast';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { RiveMotion } from '../ui/RiveMotion';
 import { popupState, usePopupReturn } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 
@@ -65,12 +66,18 @@ export function DailyRewardContent() {
         <h2>{reveal === 'crate' ? t('rewards.finalDay', { n: formatNumber(DAILY_REWARD_DAYS) }) : carName}</h2>
         {reveal === 'crate' ? (
           <button type="button" className="daily-reveal__crate" onClick={() => setReveal('car')}>
-            <ArcadeIcon name="lobby-reward" />
+            <span className="daily-reveal__art">
+              <RiveMotion motion="reward" className="daily-reveal__effect" />
+              <ArcadeIcon name="lobby-reward" />
+            </span>
             <span>{t('rewards.openPrize')}</span>
           </button>
         ) : (
           <>
-            <ArtImage className="daily-reveal__car" src={carArt} size={180} />
+            <div className="daily-reveal__art">
+              <RiveMotion motion="reveal" className="daily-reveal__effect" />
+              <ArtImage className="daily-reveal__car" src={carArt} size={180} />
+            </div>
             <p>{t('rewards.carUnlocked')}</p>
             <Button onClick={() => navigate('/locker')}>{t('nav.inventory')}</Button>
           </>

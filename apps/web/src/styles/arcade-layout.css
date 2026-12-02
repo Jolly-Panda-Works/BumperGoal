@@ -146,10 +146,16 @@
   inline-size: clamp(24px, 8dvh, 46px);
 }
 
-.bumper-panels .arcade-lobby .arcade-lobby-wallet__icon img {
+.bumper-panels .arcade-lobby .arcade-lobby-wallet__icon .currency-icon {
+  inline-size: 88%;
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
+.currency-icon > .currency-icon__art {
   display: block;
-  inline-size: 84%;
-  block-size: 84%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: contain;
 }
 
@@ -909,11 +915,11 @@
   scroll-snap-align: start;
 }
 
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product:nth-child(3n + 2) {
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product.card:nth-child(3n + 2) {
   background: radial-gradient(ellipse at 50% 46%, #207994, #133264 68%, #10255d);
 }
 
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product:nth-child(3n) {
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product.card:nth-child(3n) {
   background: radial-gradient(ellipse at 50% 46%, #5551a9, #243068 68%, #10255d);
 }
 
@@ -1294,6 +1300,27 @@
   cursor: pointer;
 }
 
+.daily-reveal__art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+}
+
+.daily-reveal__effect {
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.daily-reveal__effect img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
 .daily-reveal__crate .arcade-icon {
   inline-size: clamp(82px, 30dvh, 175px);
   block-size: auto;
@@ -1306,4 +1333,220 @@
   block-size: min(39dvh, 260px);
   object-fit: contain;
   filter: drop-shadow(0 0 20px #ffc84480);
+}
+
+/* The shop's illustrated catalog scrolls vertically within its own viewport. */
+.bumper-panels .shell--catalog-art .arcade-shop-rail .catalog-viewport .shop-catalog-grid {
+  display: grid;
+  grid-template: none / repeat(3, minmax(0, 1fr));
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: clamp(6px, 1.2vw, 16px);
+  block-size: clamp(155px, calc(100dvh - 199px), 900px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: none;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.shop-catalog-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.shop-catalog-grid:active {
+  cursor: grabbing;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  gap: clamp(3px, 1dvh, 9px);
+  min-inline-size: 0;
+  padding: clamp(5px, 1.6dvh, 15px);
+  border: 1px solid #6395e0;
+  border-radius: clamp(7px, 1.3vw, 15px);
+  background: linear-gradient(155deg, #224481, #0d1d49 69%);
+  box-shadow:
+    inset 0 0 0 1px #769ae453,
+    0 3px 4px #07122e80;
+  text-align: center;
+  overflow: hidden;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card > strong {
+  grid-area: 1 / 1;
+  display: block;
+  min-block-size: 0;
+  padding: clamp(2px, 0.6dvh, 8px);
+  border: 1px solid #dfb759;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #1765a6, #103369);
+  color: #fff;
+  font-size: clamp(0.7rem, 3.4dvh, 1.3rem);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.shop-catalog-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  block-size: clamp(62px, 21dvh, 230px);
+  padding: 5px;
+  border: 1px solid #76acd866;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, #10244e88, #2368a318, #10244e88),
+    url('/assets/arcade/catalog/stadium-art.webp') center / cover;
+  overflow: hidden;
+}
+
+.shop-catalog-art--teams {
+  padding: 0;
+}
+
+.shop-catalog-art--teams > img,
+.shop-catalog-art--balls > img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.shop-catalog-art > img {
+  position: absolute;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.shop-catalog-art .avatar {
+  block-size: 92%;
+  inline-size: auto;
+  aspect-ratio: 1;
+}
+
+.shop-catalog-art .formation-preview {
+  block-size: 90%;
+  inline-size: min(94%, 230px);
+}
+
+.shop-catalog-card > .team-attributes {
+  grid-area: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 4px;
+  margin: 0;
+}
+
+.shop-catalog-card .team-attribute {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 3px;
+  min-inline-size: 0;
+  border: 1px solid #6c93d3;
+  border-radius: 4px;
+  background: #10244e;
+  color: #f0f7ff;
+  font-size: clamp(0.58rem, 2.4dvh, 0.9rem);
+  line-height: 1.2;
+}
+
+.shop-catalog-card .team-attribute dd {
+  margin: 0;
+  color: #ffe294;
+}
+
+.shop-catalog-card .team-attribute__bar {
+  display: none;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card > :is(.shop-buy-button, .badge) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-block-size: clamp(30px, 7.3dvh, 46px);
+  padding: 2px;
+  font-size: clamp(0.68rem, 2.8dvh, 1.08rem);
+  line-height: 1.2;
+}
+
+.bumper-panels .arcade-shop-rail :is(.shop-catalog-card, .shop-packs__card) > .shop-buy-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 0.6vw, 10px);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.bumper-panels .arcade-shop-rail .shop-buy-button > .price {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  inline-size: auto;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  line-height: inherit;
+}
+
+.shop-packs__group > h2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.purchase-preview > .shop-catalog-art {
+  inline-size: min(100%, 290px);
+  block-size: clamp(76px, 32dvh, 190px);
+  margin-inline: auto;
+}
+
+.shop-catalog-card > .shop-catalog-art {
+  grid-area: 2 / 1;
+}
+
+.shop-catalog-card > .team-attributes {
+  grid-area: 3 / 1;
+}
+
+.shop-catalog-card > :is(.shop-buy-button, .badge) {
+  grid-area: 4 / 1;
+}
+
+@media (max-height: 460px) {
+  .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .bumper-panels .shell--catalog-art .arcade-shop-rail .catalog-viewport .shop-catalog-grid {
+    block-size: clamp(178px, calc(100dvh - 159px), 295px);
+  }
+
+  .arcade-shop-rail:has(.shop-catalog-grid) .shop-rail-footer {
+    display: none;
+  }
+
+  .shop-catalog-card .shop-catalog-art {
+    block-size: clamp(78px, 24dvh, 105px);
+  }
+
+  .shop-catalog-card > .team-attributes .team-attribute {
+    min-block-size: 15px;
+    padding-block: 0;
+  }
 }

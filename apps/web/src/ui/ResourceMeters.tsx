@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { useLocalInventory } from '../services/localInventory';
 import { useOnline } from '../services/online';
 import { CurrencyIcon } from './components';
-import { assetUrl } from '../game/art';
+import { assetUrl, currencyPackFile } from '../game/art';
 import { formatNumber } from '../i18n';
 
 /** Shared live resource meters for the illustrated game screens. */
@@ -17,7 +17,7 @@ export function ResourceMeters({ illustrated = false }: { illustrated?: boolean 
     <div className="stadium-wallet stadium-wallet--shared">
       <Link to="/shop?tab=currency&group=coins" aria-label={t('common.coins')}>
         {illustrated ? (
-          <img className="currency-icon" src={assetUrl('arcade/icons/coins.webp')} alt="" />
+          <img className="currency-icon" src={assetUrl(currencyPackFile('coins', 1))} alt="" />
         ) : (
           <CurrencyIcon currency="coins" size={80} />
         )}
@@ -32,7 +32,7 @@ export function ResourceMeters({ illustrated = false }: { illustrated?: boolean 
       </Link>
       <Link to="/shop?tab=currency&group=gems" aria-label={t('common.gems')}>
         {illustrated ? (
-          <img className="currency-icon" src={assetUrl('ui/gem.webp')} alt="" />
+          <img className="currency-icon" src={assetUrl(currencyPackFile('gems', 1))} alt="" />
         ) : (
           <CurrencyIcon currency="gems" size={80} />
         )}

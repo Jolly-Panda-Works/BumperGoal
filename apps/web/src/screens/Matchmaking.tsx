@@ -14,6 +14,7 @@ import { matchSession } from '../services/matchSession';
 import { getOnline, getSocket, onSocket, rpc } from '../services/online';
 import { Avatar, Button, Card, Dialog, PriceTag, ScreenHeader, ArtImage } from '../ui/components';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
+import { RiveMotion } from '../ui/RiveMotion';
 import { rakhtkan } from '../services/gameVariant';
 import { useSettings } from '../services/settings';
 import { usePopupReturn } from '../app/popupRoutes';
@@ -218,7 +219,9 @@ export function MatchmakingScreen() {
 
   const stage = (
     <Card className="mm-card mm-showdown">
-      {!rakhtkan && phase.kind !== 'found' && <ArcadeIcon className="arcade-search-clock" name="clock" />}
+      {!rakhtkan && (phase.kind === 'starting' || phase.kind === 'searching' || phase.kind === 'resolving') && (
+        <RiveMotion className="arcade-search-clock" motion="search" fallback="arcade/icons/clock.webp" />
+      )}
       <MatchmakingStage
         player={{ name: profile.displayName, avatarId: profile.avatarId, level: profile.knownLevel }}
         preview={phase.kind === 'found' ? phase.preview : undefined}

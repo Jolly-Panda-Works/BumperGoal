@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { arenasConfig, cosmetics } from '@flickkick/config';
-import { avatarUrl, ballUrl, uiUrl } from '../game/art';
+import { assetUrl, avatarUrl, ballUrl, currencyPackFile, uiUrl } from '../game/art';
 import { formatNumber } from '../i18n';
 import { connect, useOnline } from '../services/online';
 import { useSettings } from '../services/settings';
@@ -210,16 +210,11 @@ export function RankBadge({ rank, size = 40, label = true }: { rank: Rank; size?
 }
 
 export function CurrencyIcon({ currency, size = 20 }: { currency: 'coins' | 'gems'; size?: number }) {
+  const fallback = currency === 'coins' ? <IconCoin size={size} /> : <IconGem size={size} />;
   return (
-    <span className="currency-icon" style={{ '--currency-size': `${size}px` } as React.CSSProperties}>
-      {currency === 'coins' ? (
-        rakhtkan ? (
-          <IconCoin size={size} />
-        ) : (
-          <ArcadeIcon name="coins" />
-        )
-      ) : (
-        <IconGem size={size} />
+    <span className="currency-icon" aria-hidden="true" style={{ '--currency-size': `${size}px` } as React.CSSProperties}>
+      {rakhtkan ? fallback : (
+        <ArtImage className="currency-icon__art" src={assetUrl(currencyPackFile(currency, 1))} size={size} fallback={fallback} />
       )}
     </span>
   );
@@ -242,7 +237,7 @@ export function PriceTag({ price }: { price: Partial<Record<'coins' | 'gems', nu
   return (
     <span className="price">
       <CurrencyIcon currency={currency} size={16} />
-      {formatNumber(amount)}
+      <bdi>{formatNumber(amount)}</bdi>
     </span>
   );
 }

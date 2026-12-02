@@ -51,6 +51,8 @@ export function baseBundle(promo?: string): string[] {
     ...(!rakhtkan
       ? [
           'arcade/lobby-art.webp',
+          currencyPackFile('coins', 1),
+          currencyPackFile('gems', 1),
           'arcade/panel-skin.webp',
           ...['league', 'friendly', 'practice', 'match', 'settings', 'shop', 'garage', 'reward', 'coins'].map(
             (icon) => `arcade/icons/${icon}.webp`,

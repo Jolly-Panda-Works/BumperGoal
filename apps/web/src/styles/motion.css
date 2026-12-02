@@ -3,7 +3,7 @@
   animation: popup-backdrop-in 180ms ease-out both;
 }
 .dialog-backdrop.is-opening .dialog {
-  animation: popup-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: popup-in 190ms cubic-bezier(0.18, 0.82, 0.25, 1) both;
 }
 .dialog-backdrop.is-closing {
   animation: popup-backdrop-out 160ms ease-in both;
@@ -31,7 +31,7 @@
 @keyframes popup-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(7px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -45,7 +45,7 @@
   }
   to {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(4px) scale(0.99);
   }
 }
 
