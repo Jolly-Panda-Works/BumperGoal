@@ -66,6 +66,9 @@ for (const path of [
     'xp',
   ].map((icon) => `assets/arcade/icons/${icon}.webp`),
   ...['gameplay', 'audio', 'messages', 'account', 'other'].map((section) => `assets/arcade/settings/${section}.webp`),
+  ...['coins', 'gems'].flatMap((currency) =>
+    Array.from({ length: 6 }, (_, index) => `assets/arcade/packs/${currency}-${index + 1}.webp`),
+  ),
   ...carAssets,
 ]) {
   if (!(await stat(resolve(root, path))).isFile()) throw new Error(`Missing deployment asset: ${path}`);

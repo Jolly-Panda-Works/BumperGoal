@@ -52,7 +52,13 @@ export const ART_SCALE = art.scale;
 
 export const assetUrl = (file: string): string =>
   /^(blob|data|https?):/.test(file) ? file : `${import.meta.env.BASE_URL}assets/${file}`;
-export const currencyPackFile = (currency: 'coins' | 'gems') => `arcade/pack-${currency}.webp`;
+export const PACK_TIERS = [1, 2, 3, 4, 5, 6] as const;
+export type PackTier = (typeof PACK_TIERS)[number];
+export const currencyPackFile = (currency: 'coins' | 'gems', tier: PackTier) => `arcade/packs/${currency}-${tier}.webp`;
+export function dailyPackTier(currency: 'coins' | 'gems', amount: number): PackTier {
+  const limits = currency === 'coins' ? [50, 100, 150, 200, 250] : [5, 8, 12, 20, 40];
+  return PACK_TIERS[limits.filter((limit) => amount > limit).length]!;
+}
 export const SETTINGS_SECTIONS = ['gameplay', 'audio', 'messages', 'account', 'other'] as const;
 export const settingsSectionArt = (section: (typeof SETTINGS_SECTIONS)[number]) => `arcade/settings/${section}.webp`;
 /** A distinct URL per attempt, so a retry never reuses a failed or stalled request. */

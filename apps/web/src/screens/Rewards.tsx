@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { carModelForTeam, DAILY_REWARD_CAR_ID, DAILY_REWARD_DAYS, progressionConfig } from '@flickkick/config';
 import { levelUpRewards } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
-import { assetUrl, currencyPackFile, uiUrl } from '../game/art';
+import { assetUrl, currencyPackFile, dailyPackTier, uiUrl } from '../game/art';
 import { ArtImage, Button, Dialog, PriceTag, ScreenHeader } from '../ui/components';
 import { IconCheck } from '../ui/icons';
 import {
@@ -97,22 +97,34 @@ export function DailyRewardContent() {
           const dayLabel = t('rewards.day', { n: formatNumber(day) });
           const showCar = finalDay && !ownsCar;
           const currency = reward.gems ? 'gems' : 'coins';
+          const amount = reward[currency] ?? 0;
+          const currencyArt = assetUrl(currencyPackFile(currency, dailyPackTier(currency, amount)));
+          const label = [
+            dayLabel,
+            showCar && carName,
+            `${formatNumber(amount)} ${t(`common.${currency}`)}`,
+            received && t('rewards.received'),
+          ]
+            .filter(Boolean)
+            .join(' · ');
           return (
             <li
               key={day}
               className={`daily-calendar__day ${finalDay ? 'is-prize' : ''} ${received ? 'is-claimed' : ''} ${current ? 'is-current' : ''}`}
-              aria-label={`${dayLabel} · ${showCar ? carName : formatNumber(reward[currency] ?? 0) + ' ' + t(`common.${currency}`)}${received ? ` · ${t('rewards.received')}` : ''}`}
+              aria-label={label}
               aria-current={current ? 'step' : undefined}
             >
               <div className="daily-calendar__day-head">
                 <span title={dayLabel}>{formatNumber(day)}</span>
+                {showCar && (
+                  <span className="daily-calendar__extra">
+                    <ArtImage src={currencyArt} size={16} />
+                    {formatNumber(amount)}
+                  </span>
+                )}
                 {received && <IconCheck className="daily-calendar__check" size={14} />}
               </div>
-              <ArtImage
-                className="daily-calendar__art"
-                src={showCar ? carArt : assetUrl(currencyPackFile(currency))}
-                size={64}
-              />
+              <ArtImage className="daily-calendar__art" src={showCar ? carArt : currencyArt} size={64} />
               <div className="daily-calendar__amount">
                 {showCar ? <strong>{carName}</strong> : <PriceTag price={reward} />}
               </div>

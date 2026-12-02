@@ -895,11 +895,6 @@
   will-change: auto;
 }
 
-.bumper-panels .shell--catalog-art .arcade-shop-rail.shop-screen--packs .shop-products {
-  block-size: clamp(108px, calc(100dvh - 240px), 470px);
-  overflow: auto hidden;
-}
-
 .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product.card {
   display: flex;
   flex-direction: column;
@@ -1000,27 +995,97 @@
   }
 }
 
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-tools:has(.tabs) {
-  block-size: 36px;
-  align-content: center;
+.shop-packs {
+  display: grid;
+  gap: clamp(5px, 1.4dvh, 15px);
+  min-inline-size: 0;
+}
+
+.shop-packs__group {
+  display: grid;
+  gap: clamp(3px, 0.8dvh, 8px);
+  min-inline-size: 0;
+}
+
+.shop-packs__group > h2 {
   margin: 0;
-  padding: 0;
+  padding-inline: 5px;
+  color: #e2edff;
+  font-size: clamp(0.73rem, 3.5dvh, 1.15rem);
+  line-height: 1.15;
+}
+
+.shop-packs__group[data-requested] > h2 {
+  color: #ffe294;
+}
+
+.shop-packs__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: clamp(73px, calc((100dvh - 204px) / 2), 222px);
+  gap: clamp(4px, 0.9vw, 14px);
+}
+
+.shop-packs__card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(2px, 0.65dvh, 7px);
+  min-inline-size: 0;
+  padding: clamp(3px, 1dvh, 10px);
+  border: 1px solid #6b90ca;
+  border-radius: clamp(5px, 1.2vw, 12px);
+  background: radial-gradient(ellipse at 50% 34%, #3064a6, #182f69 67%, #13234f);
+  box-shadow: inset 0 1px #b1dbff56;
+  text-align: center;
+}
+
+.shop-packs__group:last-child .shop-packs__card {
+  background: radial-gradient(ellipse at 50% 34%, #275e83, #1a3265 67%, #13234f);
+}
+
+.shop-packs__card > strong {
+  color: #eff6ff;
+  font-size: clamp(0.65rem, 3.3dvh, 1rem);
+  line-height: 1.2;
+}
+
+.shop-packs__card .currency-pack-art {
+  position: relative;
+  overflow: hidden;
+  justify-self: center;
+  inline-size: 100%;
+  block-size: 100%;
   min-block-size: 0;
 }
 
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-tools .tabs {
-  block-size: 36px;
-  min-block-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+.shop-packs__card .currency-pack-art.currency-pack-art--illustrated img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
 }
 
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-tools .tabs button {
-  block-size: 36px;
-  min-block-size: 36px;
-  padding: 2px 6px;
-  font-size: clamp(0.75rem, 1.65vw, 1rem);
+.shop-packs__card .shop-buy-button {
+  inline-size: 100%;
+  min-block-size: clamp(28px, 7dvh, 42px);
+  padding: 2px;
+  background: linear-gradient(#ffe69a, #ffc841 59%, #e8a321);
+  border-color: #ffe295;
+  color: #172448;
+  box-shadow:
+    inset 0 1px #fff3c8,
+    0 2px #8f4c11;
+  font-size: clamp(0.63rem, 3dvh, 0.91rem);
+  white-space: normal;
+  line-height: 1.15;
+}
+
+@media (max-height: 460px) {
+  .shop-screen--packs .shop-rail-footer {
+    display: none !important;
+  }
 }
 
 /* The daily calendar lays out two weeks in a landscape popup. */
@@ -1049,7 +1114,6 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: contain;
-  transform: scale(var(--pack-scale, 1));
 }
 
 .daily-calendar__progress {
@@ -1126,6 +1190,20 @@
   inline-size: 100%;
   color: #d9e6ff;
   font-weight: 800;
+}
+
+.daily-calendar__extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-inline-start: auto;
+  color: #b7eeff;
+}
+
+.daily-calendar__extra img {
+  inline-size: 16px;
+  block-size: 16px;
+  object-fit: contain;
 }
 
 .daily-calendar__check {

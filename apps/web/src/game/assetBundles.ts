@@ -7,6 +7,7 @@ import {
   ballRollArt,
   ballShadeArt,
   currencyPackFile,
+  PACK_TIERS,
   discArt,
   goalArt,
   streamableArt,
@@ -34,7 +35,9 @@ const ICONS = [
 const ui = (...names: string[]) => names.map((name) => `ui/${name}.webp`);
 const thumbs = () => streamableArt().filter((file) => file.startsWith('thumbs/'));
 
-const packArt = (['coins', 'gems'] as const).map(currencyPackFile);
+const packArt = (['coins', 'gems'] as const).flatMap((currency) =>
+  PACK_TIERS.map((tier) => currencyPackFile(currency, tier)),
+);
 
 const present = (files: (string | undefined | null)[]) => files.filter((file): file is string => !!file);
 

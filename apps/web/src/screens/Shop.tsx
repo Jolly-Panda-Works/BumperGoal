@@ -6,6 +6,7 @@ import { useCollectibleReaction } from '../ui/collectibleReaction';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../i18n';
 import { cosmetics } from '@flickkick/config';
 import { IconCar, IconPacks, IconBall, IconFormation } from '../ui/icons';
 import { CurrencyPackArt } from '../ui/CurrencyPackArt';
@@ -77,22 +78,13 @@ export function ShopScreen() {
   const changeCategory = motion.switchCategory;
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(!rakhtkan && params.get('tab') === 'currency' ? 'currency' : 'teams');
-  const [group, setGroup] = useState(
-    params.get('group') === 'gems' ? 'gems' : params.get('tab') === 'currency' ? 'coins' : 'original',
-  );
   useEffect(() => {
     if (rakhtkan || params.get('tab') !== 'currency') return;
     setTab('currency');
-    setGroup(params.get('group') === 'gems' ? 'gems' : 'coins');
   }, [params]);
-  const groups = tab === 'currency' ? ['coins', 'gems'] : [];
-  const label = (id: string) => t(id === 'coins' || id === 'gems' ? `common.${id}` : `shop.groups.${id}`);
   useEffect(() => {
     if (!rakhtkan) listRef.current?.scrollTo({ left: 0 });
-  }, [tab, group, listRef]);
-  const packItems = cosmetics.currencyPacks.filter((pack) =>
-    group === 'gems' ? !!pack.grant.gems : !!pack.grant.coins,
-  );
+  }, [tab, listRef]);
   const items =
     tab === 'currency'
       ? []
@@ -133,7 +125,6 @@ export function ShopScreen() {
             }
             const selectTab = () => {
               setTab(value);
-              setGroup(value === 'currency' ? 'coins' : 'original');
             };
             if (rakhtkan) void changeCategory(selectTab);
             else selectTab();
@@ -157,108 +148,103 @@ export function ShopScreen() {
             }))}
         />
       </div>
-      <div className="shop-tools">
-        {groups.length > 0 && (
-          <Tabs
-            animate={rakhtkan}
-            value={group}
-            onChange={(value) => {
-              if (value === group) {
-                listRef.current?.scrollTo({ top: 0, left: 0 });
-                return;
-              }
-              void changeCategory(() => {
-                setGroup(value);
-              });
-            }}
-            tabs={groups.map((id) => ({ id, label: label(id) }))}
-          />
-        )}
-      </div>
-      <div className="catalog-viewport">
-        <div
-          ref={listRef}
-          className="shop-products"
-          tabIndex={rakhtkan ? undefined : 0}
-          role={rakhtkan ? undefined : 'region'}
-          aria-label={rakhtkan ? undefined : t(`shop.tabs.${tab}`)}
-          onScroll={(event) => {
-            event.currentTarget.dataset.scrolled = String(event.currentTarget.scrollTop > 1);
-          }}
-        >
-          {tab === 'currency'
-            ? packItems.map((pack) => (
-                <Card
-                  className={`shop-product shop-product--pack ${inventory.packs.includes(pack.id) ? 'is-owned' : ''}`}
-                  key={pack.id}
-                  data-catalog-id={pack.id}
-                >
-                  {reaction.render(pack.id)}
-                  <strong>{t(`packs.${pack.id}`)}</strong>
-                  <div className="shop-product-art">
-                    <CurrencyPackArt id={pack.id} />
-                  </div>
-                  <Button
-                    className="shop-buy-button"
-                    size="sm"
-                    disabled={!!pack.oneTime && inventory.packs.includes(pack.id)}
-                    onClick={() => setPurchase({ kind: 'currency', id: pack.id })}
-                  >
-                    <PriceTag price={pack.grant} />
-                    <span>{t('shop.getPack')}</span>
-                  </Button>
-                </Card>
-              ))
-            : items.map((item) => (
-                <Card
-                  className={`shop-product ${tab === 'teams' ? 'shop-product--team' : ''} ${ownsLocal(tab, item.id) ? 'is-owned' : ''} ${rakhtkan && equipmentState(tab, item.id) === 'active' ? 'is-equipped' : ''}`}
-                  data-item-state={equipmentState(tab, item.id)}
-                  key={item.id}
-                  data-catalog-id={item.id}
-                >
-                  {reaction.render(item.id)}
-                  {!rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
-                  {rakhtkan ? (
-                    <ItemPreview kind={tab} id={item.id} />
-                  ) : (
-                    <div className="shop-product-art">
-                      <ItemPreview kind={tab} id={item.id} />
-                    </div>
-                  )}
-                  {rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
-                  {rakhtkan && tab === 'teams' && <TeamAttributes id={item.id} />}
-                  {(rakhtkan || ownsLocal(tab, item.id)) && <PriceTag price={item.price} />}
-                  <ShopActions>
-                    {rakhtkan && equipmentState(tab, item.id) === 'active' ? (
-                      <Badge tone="success">{t('locker.equipped')}</Badge>
-                    ) : ownsLocal(tab, item.id) ? (
-                      <>
-                        <Badge tone="success">{t('shop.owned')}</Badge>
-                        {rakhtkan && (
-                          <Button size="sm" disabled={activating !== null} onClick={() => void activate(tab, item.id)}>
-                            {t('locker.equip')}
-                          </Button>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        {rakhtkan && <Badge>{t('shop.locked')}</Badge>}
-                        <Button
-                          size="sm"
-                          className={!rakhtkan ? 'shop-buy-button' : ''}
-                          disabled={buying !== null}
-                          onClick={() => setPurchase({ kind: tab, id: item.id })}
-                        >
-                          {!rakhtkan && <PriceTag price={item.price} />}
-                          <span>{t('shop.buy')}</span>
-                        </Button>
-                      </>
-                    )}
-                  </ShopActions>
-                </Card>
-              ))}
+      {rakhtkan && <div className="shop-tools" />}
+      {tab === 'currency' ? (
+        <div className="shop-packs">
+          {(['coins', 'gems'] as const).map((currency) => (
+            <section
+              key={currency}
+              className="shop-packs__group"
+              data-requested={params.get('group') === currency || undefined}
+              aria-labelledby={`shop-packs-${currency}`}
+            >
+              <h2 id={`shop-packs-${currency}`}>{t(`common.${currency}`)}</h2>
+              <div className="shop-packs__grid">
+                {cosmetics.currencyPacks
+                  .filter((pack) => !!pack.grant[currency])
+                  .map((pack) => (
+                    <article key={pack.id} className="shop-packs__card" data-catalog-id={pack.id}>
+                      {reaction.render(pack.id)}
+                      <strong>{formatNumber(pack.grant[currency] ?? 0)}</strong>
+                      <CurrencyPackArt id={pack.id} />
+                      <Button
+                        className="shop-buy-button"
+                        size="sm"
+                        disabled={buying !== null || (!!pack.oneTime && inventory.packs.includes(pack.id))}
+                        aria-label={`${t('shop.getPack')} · ${formatNumber(pack.grant[currency] ?? 0)} ${t(`common.${currency}`)}`}
+                        onClick={() => setPurchase({ kind: 'currency', id: pack.id })}
+                      >
+                        {t('shop.getPack')}
+                      </Button>
+                    </article>
+                  ))}
+              </div>
+            </section>
+          ))}
         </div>
-      </div>
+      ) : (
+        <div className="catalog-viewport">
+          <div
+            ref={listRef}
+            className="shop-products"
+            tabIndex={rakhtkan ? undefined : 0}
+            role={rakhtkan ? undefined : 'region'}
+            aria-label={rakhtkan ? undefined : t(`shop.tabs.${tab}`)}
+            onScroll={(event) => {
+              event.currentTarget.dataset.scrolled = String(event.currentTarget.scrollTop > 1);
+            }}
+          >
+            {items.map((item) => (
+              <Card
+                className={`shop-product ${tab === 'teams' ? 'shop-product--team' : ''} ${ownsLocal(tab, item.id) ? 'is-owned' : ''} ${rakhtkan && equipmentState(tab, item.id) === 'active' ? 'is-equipped' : ''}`}
+                data-item-state={equipmentState(tab, item.id)}
+                key={item.id}
+                data-catalog-id={item.id}
+              >
+                {reaction.render(item.id)}
+                {!rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
+                {rakhtkan ? (
+                  <ItemPreview kind={tab} id={item.id} />
+                ) : (
+                  <div className="shop-product-art">
+                    <ItemPreview kind={tab} id={item.id} />
+                  </div>
+                )}
+                {rakhtkan && <strong>{t(`${tab}.${item.id}`)}</strong>}
+                {rakhtkan && tab === 'teams' && <TeamAttributes id={item.id} />}
+                {(rakhtkan || ownsLocal(tab, item.id)) && <PriceTag price={item.price} />}
+                <ShopActions>
+                  {rakhtkan && equipmentState(tab, item.id) === 'active' ? (
+                    <Badge tone="success">{t('locker.equipped')}</Badge>
+                  ) : ownsLocal(tab, item.id) ? (
+                    <>
+                      <Badge tone="success">{t('shop.owned')}</Badge>
+                      {rakhtkan && (
+                        <Button size="sm" disabled={activating !== null} onClick={() => void activate(tab, item.id)}>
+                          {t('locker.equip')}
+                        </Button>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {rakhtkan && <Badge>{t('shop.locked')}</Badge>}
+                      <Button
+                        size="sm"
+                        className={!rakhtkan ? 'shop-buy-button' : ''}
+                        disabled={buying !== null}
+                        onClick={() => setPurchase({ kind: tab, id: item.id })}
+                      >
+                        {!rakhtkan && <PriceTag price={item.price} />}
+                        <span>{t('shop.buy')}</span>
+                      </Button>
+                    </>
+                  )}
+                </ShopActions>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
       {tab !== 'currency' && items.length === 0 && <p role="status">{t('shop.noResults')}</p>}
       {!rakhtkan && (
         <footer className="shop-rail-footer">
