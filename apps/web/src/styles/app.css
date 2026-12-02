@@ -450,8 +450,8 @@ input[type='range'] {
   inline-size: 52px;
   block-size: 30px;
   border-radius: var(--r-pill);
-  border: 0;
-  background: var(--c-surface-3);
+  border: 1px solid var(--c-muted);
+  background: transparent;
   position: relative;
   cursor: pointer;
   flex: none;
@@ -459,8 +459,8 @@ input[type='range'] {
 
 .toggle > span {
   position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
   inline-size: 24px;
   block-size: 24px;
   border-radius: 50%;
@@ -469,11 +469,12 @@ input[type='range'] {
 }
 
 .toggle--on {
+  border-color: var(--c-lime);
   background: var(--c-lime);
 }
 
 .toggle--on > span {
-  inset-inline-start: 25px;
+  inset-inline-start: 24px;
   background: var(--c-lime-ink);
 }
 

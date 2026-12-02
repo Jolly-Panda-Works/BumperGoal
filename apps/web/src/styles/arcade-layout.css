@@ -705,9 +705,7 @@
 }
 
 .settings-layout__content .toggle {
-  border: 1px solid #718cbd;
-  background: #101f45;
-  box-shadow: inset 0 2px 4px #08142b;
+  border-color: #718cbd;
 }
 
 .settings-layout__content .toggle--on {
