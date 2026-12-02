@@ -53,6 +53,8 @@ export const ART_SCALE = art.scale;
 export const assetUrl = (file: string): string =>
   /^(blob|data|https?):/.test(file) ? file : `${import.meta.env.BASE_URL}assets/${file}`;
 export const currencyPackFile = (currency: 'coins' | 'gems') => `arcade/pack-${currency}.webp`;
+export const SETTINGS_SECTIONS = ['gameplay', 'audio', 'messages', 'account', 'other'] as const;
+export const settingsSectionArt = (section: (typeof SETTINGS_SECTIONS)[number]) => `arcade/settings/${section}.webp`;
 /** A distinct URL per attempt, so a retry never reuses a failed or stalled request. */
 export const retryUrl = (url: string, attempt: number): string => (attempt > 0 ? `${url}?retry=${attempt}` : url);
 

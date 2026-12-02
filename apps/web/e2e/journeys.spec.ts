@@ -65,23 +65,32 @@ test('profile edit persists across reload', async ({ page }) => {
   await expect(page.locator('.profile-chip__name')).toHaveText('Renamed 1');
 });
 
-test('settings: Persian switches to RTL and persists', async ({ page }) => {
+test('settings: opens from the lobby, persists changes and returns to the lobby', async ({ page }) => {
   await enterAsGuest(page);
   await page.goto('/settings');
+  await expect(page).toHaveURL(/\/home$/);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Other' }).click();
   await page.getByRole('radio', { name: 'فارسی' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('heading', { name: 'تنظیمات' })).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
-  await page.goto('/home');
+  await expect(page.getByRole('heading', { name: 'تنظیمات' })).toBeVisible();
+  await page.getByRole('link', { name: 'بازگشت' }).click();
+  await expect(page).toHaveURL(/\/home$/);
   await page.screenshot({ path: `${SHOTS}/home-fa-rtl.png` });
-  await page.goto('/settings');
+  await page.getByRole('link', { name: 'تنظیمات' }).click();
+  await page.getByRole('button', { name: 'سایر' }).click();
   await page.getByRole('radio', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
+  await page.getByRole('button', { name: 'Audio' }).click();
   await page.getByRole('switch', { name: 'Mute all' }).click();
   await page.reload();
+  await page.getByRole('button', { name: 'Audio' }).click();
   await expect(page.getByRole('switch', { name: 'Mute all' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/home$/);
 });
 
 test('local match vs AI: real drag shot, bot replies, leave, result and history', async ({ page }) => {

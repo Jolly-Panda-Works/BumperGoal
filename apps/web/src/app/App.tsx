@@ -72,6 +72,11 @@ function useBoot(): [BootState, number, () => void] {
   return [state, assetsProgress * 0.85 + Number(physicsReady) * 0.15, load];
 }
 
+function SettingsRoute() {
+  const { state } = useLocation();
+  return screenPreview || state?.fromLobby === true ? <SettingsScreen /> : <Navigate to="/home" replace />;
+}
+
 function FirstRunGate({ children }: { children: React.ReactNode }) {
   const profile = useLocalProfile();
   if (!profile.welcomed) return <Navigate to="/welcome" replace />;
@@ -185,7 +190,7 @@ export function App() {
             path="/wallet"
             element={<Navigate to={rakhtkan ? '/shop' : '/shop?tab=currency&group=coins'} replace />}
           />
-          <Route path="/settings" element={fullOnly(<SettingsScreen />)} />
+          <Route path="/settings" element={fullOnly(<SettingsRoute />)} />
           <Route path="*" element={<NotFoundScreen />} />
         </Route>
       </AnimatedRoutes>

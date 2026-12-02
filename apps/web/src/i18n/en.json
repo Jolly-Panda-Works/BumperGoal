@@ -330,6 +330,9 @@
     "local": "Practice wallet on this device"
   },
   "settings": {
+    "messages": "Notifications",
+    "account": "Account",
+    "other": "Other",
     "title": "Settings",
     "audio": "Audio",
     "music": "Music",

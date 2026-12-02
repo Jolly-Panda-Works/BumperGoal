@@ -10,6 +10,8 @@ import {
   discArt,
   goalArt,
   streamableArt,
+  SETTINGS_SECTIONS,
+  settingsSectionArt,
   themeArt,
 } from './art';
 
@@ -89,6 +91,7 @@ export function screenBundle(pathname: string): string[] {
   if (pathname === '/play/ai') {
     return ['rookie', 'amateur', 'pro', 'elite'].map((bot) => `lobby/bot_${bot}.webp`);
   }
+  if (pathname === '/settings') return SETTINGS_SECTIONS.map(settingsSectionArt);
   if (pathname === '/tutorial') return ui('coach_1', 'coach_2', 'coach_3');
   if (pathname === '/shop' || pathname === '/locker') {
     const catalogArt = !rakhtkan

@@ -46,6 +46,7 @@ export function Shell() {
   const profile = useLocalProfile();
   const location = useLocation();
   const navigate = useNavigate();
+  const settingsPage = location.pathname === '/settings';
   useEffect(() => {
     if (!rakhtkan && profile.pendingLevelUps.length && location.pathname !== '/level-up') navigate('/level-up');
   }, [profile.pendingLevelUps.length, location.pathname, navigate]);
@@ -64,7 +65,6 @@ export function Shell() {
   const owner =
     location.pathname.startsWith('/rewards/levels') ||
     location.pathname === '/level-up' ||
-    location.pathname === '/settings' ||
     location.pathname === '/tutorial'
       ? '/profile'
       : location.pathname.startsWith('/leaderboard')
@@ -94,15 +94,11 @@ export function Shell() {
                         ? 'home.chooseMode'
                         : 'nav.home';
   const backTo =
-    location.pathname.startsWith('/profile/') ||
-    location.pathname === '/settings' ||
-    location.pathname.startsWith('/rewards/levels')
-      ? '/profile'
-      : '/home';
+    location.pathname.startsWith('/profile/') || location.pathname.startsWith('/rewards/levels') ? '/profile' : '/home';
 
   return (
     <div
-      className={`shell ${!rakhtkan ? `shell--unified-header ${['/shop', '/locker'].includes(location.pathname) ? 'shell--catalog-art' : ''}` : ''} ${location.pathname === '/home' ? `shell--lobby ${!rakhtkan ? 'shell--stadium' : ''}` : !rakhtkan && location.pathname === '/profile' ? 'shell--profile-art' : ''}`}
+      className={`shell ${settingsPage ? 'shell--settings' : ''} ${!rakhtkan ? `shell--unified-header ${['/shop', '/locker'].includes(location.pathname) ? 'shell--catalog-art' : ''}` : ''} ${location.pathname === '/home' ? `shell--lobby ${!rakhtkan ? 'shell--stadium' : ''}` : !rakhtkan && location.pathname === '/profile' ? 'shell--profile-art' : ''}`}
     >
       {rakhtkan ? (
         <header className="topbar">
@@ -128,8 +124,8 @@ export function Shell() {
         </header>
       ) : location.pathname !== '/home' ? (
         <header className="topbar unified-topbar">
-          <PageHeading title={t(pageTitle)} to={backTo} icon={pageIcons[pageTitle]} />
-          <ResourceMeters />
+          <PageHeading title={t(pageTitle)} to={backTo} icon={pageIcons[pageTitle]} replace={settingsPage} />
+          {!settingsPage && <ResourceMeters />}
         </header>
       ) : null}
       {!online && (
@@ -137,30 +133,32 @@ export function Shell() {
           <IconOffline size={18} /> {t('common.offline')}
         </div>
       )}
-      <nav
-        style={
-          {
-            '--nav-selected': Math.max(
-              0,
-              nav.findIndex((item) => owner.startsWith(item.to)),
-            ),
-          } as React.CSSProperties
-        }
-        className={`navbar ${rakhtkan ? 'navbar--rakhtkan' : ''}`}
-        aria-label={t('nav.main')}
-      >
-        {nav.map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            aria-current={owner.startsWith(item.to) ? 'page' : undefined}
-            className={`navbar__item ${owner.startsWith(item.to) ? 'is-active' : ''}`}
-          >
-            {item.icon}
-            <span>{item.label}</span>
-          </Link>
-        ))}
-      </nav>
+      {!settingsPage && (
+        <nav
+          style={
+            {
+              '--nav-selected': Math.max(
+                0,
+                nav.findIndex((item) => owner.startsWith(item.to)),
+              ),
+            } as React.CSSProperties
+          }
+          className={`navbar ${rakhtkan ? 'navbar--rakhtkan' : ''}`}
+          aria-label={t('nav.main')}
+        >
+          {nav.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={owner.startsWith(item.to) ? 'page' : undefined}
+              className={`navbar__item ${owner.startsWith(item.to) ? 'is-active' : ''}`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
       <main className="shell__main" key={location.pathname}>
         <Outlet />
       </main>

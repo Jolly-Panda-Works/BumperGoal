@@ -65,6 +65,7 @@ for (const path of [
     'wheel',
     'xp',
   ].map((icon) => `assets/arcade/icons/${icon}.webp`),
+  ...['gameplay', 'audio', 'messages', 'account', 'other'].map((section) => `assets/arcade/settings/${section}.webp`),
   ...carAssets,
 ]) {
   if (!(await stat(resolve(root, path))).isFile()) throw new Error(`Missing deployment asset: ${path}`);

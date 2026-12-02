@@ -137,7 +137,7 @@ export function HomeScreen() {
               <span>{t('home.rewards')}</span>
               {dailyReady && <span className="arcade-reward-dot" aria-label={t('rewards.claim')} />}
             </button>
-            <Link className="toy-control toy-bottom-button" to="/settings">
+            <Link className="toy-control toy-bottom-button" to="/settings" state={{ fromLobby: true }}>
               <ArcadeIcon name="lobby-settings" />
               <span>{t('nav.settings')}</span>
             </Link>

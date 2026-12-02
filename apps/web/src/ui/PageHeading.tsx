@@ -4,11 +4,21 @@ import { IconBack } from './icons';
 import { ArcadeIcon, type ArcadeIconName } from './ArcadeIcon';
 
 /** A physical left back control alongside the localized page title. */
-export function PageHeading({ title, to = '/home', icon }: { title: string; to?: string; icon?: ArcadeIconName }) {
+export function PageHeading({
+  title,
+  to = '/home',
+  icon,
+  replace = false,
+}: {
+  title: string;
+  to?: string;
+  icon?: ArcadeIconName;
+  replace?: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <div className="page-heading">
-      <Link className="icon-btn page-heading__back" to={to} aria-label={t('common.back')}>
+      <Link className="icon-btn page-heading__back" to={to} replace={replace} aria-label={t('common.back')}>
         <IconBack size={28} />
       </Link>
       <h1>
