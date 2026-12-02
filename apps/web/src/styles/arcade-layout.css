@@ -1048,11 +1048,7 @@
   background: radial-gradient(ellipse at 50% 34%, #275e83, #1a3265 67%, #13234f);
 }
 
-.shop-packs__card > strong {
-  color: #eff6ff;
-  font-size: clamp(0.65rem, 3.3dvh, 1rem);
-  line-height: 1.2;
-}
+
 
 .shop-packs__card .currency-pack-art {
   position: relative;
@@ -1381,18 +1377,28 @@
   overflow: hidden;
 }
 
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card > strong {
-  grid-area: 1 / 1;
-  display: block;
+.bumper-panels .shell--catalog-art .arcade-shop-rail :is(.shop-catalog-card, .shop-packs__card) > strong {
+  display: grid;
+  place-items: center;
   min-block-size: 0;
-  padding: clamp(2px, 0.6dvh, 8px);
-  border: 1px solid #dfb759;
-  border-radius: 6px;
-  background: linear-gradient(160deg, #1765a6, #103369);
-  color: #fff;
-  font-size: clamp(0.7rem, 3.4dvh, 1.3rem);
-  line-height: 1.22;
+  padding: clamp(2px, 0.6dvh, 7px) 7px;
+  border: 1px solid var(--arcade-trim);
+  border-radius: 0;
+  background: var(--arcade-button);
+  clip-path: var(--arcade-cut);
+  color: #f4f6ff;
+  font-size: clamp(0.68rem, 3.2dvh, 1.17rem);
+  line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.shop-catalog-card > strong {
+  grid-area: 1 / 1;
+}
+
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-packs__card > strong {
+  padding-block: 2px;
+  font-size: clamp(0.65rem, 3.3dvh, 1rem);
 }
 
 .shop-catalog-art {
@@ -1481,13 +1487,27 @@
   line-height: 1.2;
 }
 
+.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card > .badge--success {
+  border: 1px solid #76bdb9;
+  border-radius: 0;
+  background: linear-gradient(165deg, #2a687b, #204563 48%, #122c4e) !important;
+  clip-path: var(--arcade-cut);
+  color: #ccf8e9 !important;
+  font-weight: 800;
+}
+
 .bumper-panels .arcade-shop-rail :is(.shop-catalog-card, .shop-packs__card) > .shop-buy-button {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: clamp(4px, 0.6vw, 10px);
-  white-space: nowrap;
+  font-weight: 800;
   line-height: 1.2;
+}
+
+.shop-buy-button__label {
+  min-inline-size: 0;
+  text-align: center;
 }
 
 .bumper-panels .arcade-shop-rail .shop-buy-button > .price {
