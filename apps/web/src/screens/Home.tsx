@@ -14,7 +14,7 @@ import { ArcadeIcon, type ArcadeIconName } from '../ui/ArcadeIcon';
 import { DailyRewardContent } from './Rewards';
 import { popupState } from '../app/popupRoutes';
 import HomeCar from '../ui/HomeCar';
-import { friendlyOnly } from '../services/gameVariant';
+import { restrictedDebugModes } from '../services/gameVariant';
 /** Live controls over independent art layers; no text is baked into the scenery. */
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -115,8 +115,6 @@ export function HomeScreen() {
                 className="toy-control arcade-lobby__quick-mode"
                 to="/play/ai"
                 state={popupState(location)}
-                aria-disabled={friendlyOnly || undefined}
-                onClick={friendlyOnly ? (event) => event.preventDefault() : undefined}
                 aria-label={t('home.practiceMode')}
                 aria-haspopup="dialog"
               >
@@ -125,7 +123,7 @@ export function HomeScreen() {
             </div>
             <Link
               className="toy-control toy-play"
-              to={friendlyOnly ? '/play/local' : '/league'}
+              to={restrictedDebugModes ? '/play/local' : '/league'}
               aria-label={t('home.startMatch')}
             >
               <ArcadeIcon name="lobby-play" />
@@ -142,8 +140,8 @@ export function HomeScreen() {
               className="toy-control toy-bottom-button"
               to="/league"
               aria-label={t('nav.league')}
-              aria-disabled={friendlyOnly || undefined}
-              onClick={friendlyOnly ? (event) => event.preventDefault() : undefined}
+              aria-disabled={restrictedDebugModes || undefined}
+              onClick={restrictedDebugModes ? (event) => event.preventDefault() : undefined}
             >
               <ArcadeIcon name="lobby-league" />
             </Link>

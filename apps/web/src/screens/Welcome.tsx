@@ -8,7 +8,7 @@ import { settingsStore, useSettings } from '../services/settings';
 import { Button, Segmented, Logo } from '../ui/components';
 import { connect, onlineConfigured, signInWithEmail } from '../services/online';
 import { toast } from '../ui/toast';
-import { friendlyOnly, rakhtkan } from '../services/gameVariant';
+import { restrictedDebugModes, rakhtkan } from '../services/gameVariant';
 
 /** F-02: first-run entry as a guest on this device. */
 export function WelcomeScreen() {
@@ -35,7 +35,9 @@ export function WelcomeScreen() {
     if (!rakhtkan && invitation) localStorage.setItem('flickkick.invitation', invitation);
     profileStore.set({ displayName: name.trim(), welcomed: true });
     void connect();
-    navigate(rakhtkan || friendlyOnly || profileStore.get().tutorialDone ? '/home' : '/tutorial', { replace: true });
+    navigate(rakhtkan || restrictedDebugModes || profileStore.get().tutorialDone ? '/home' : '/tutorial', {
+      replace: true,
+    });
   };
 
   if (signingIn) return <SignInForm onBack={() => setSigningIn(false)} />;
