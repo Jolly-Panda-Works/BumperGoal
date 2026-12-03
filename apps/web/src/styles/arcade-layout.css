@@ -554,7 +554,6 @@
   block-size: clamp(24px, 6vh, 52px);
 }
 
-.bumper-panels .settings.panel-screen,
 .bumper-panels .league-screen {
   width: min(100%, 1120px);
   max-inline-size: 1120px;
@@ -576,12 +575,34 @@
   mask-image: none;
 }
 
-.shell--unified-header .settings.panel-screen {
+.bumper-panels body .dialog-backdrop .settings-dialog {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  inline-size: min(94vw, 1040px);
+  max-inline-size: 100%;
+  block-size: min(80dvh, 590px);
+  max-block-size: 100%;
+}
+
+.bumper-panels .settings-dialog > .dialog__body {
   display: flex;
-  flex-direction: column;
-  block-size: 100%;
   min-block-size: 0;
-  padding-block: 4px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.settings-dialog .settings-layout {
+  grid-template-columns: clamp(95px, 22%, 202px) minmax(0, 1fr);
+}
+
+@media (max-height: 460px) {
+  .bumper-panels body .dialog-backdrop .settings-dialog {
+    block-size: 100%;
+  }
+
+  .settings-dialog .settings-layout__nav > button {
+    min-block-size: 38px;
+  }
 }
 
 .settings-layout {

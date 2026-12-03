@@ -94,8 +94,12 @@ function LevelUpDirector() {
 }
 
 function SettingsRoute() {
-  const { state } = useLocation();
-  return screenPreview || state?.fromLobby === true ? <SettingsScreen /> : <Navigate to="/home" replace />;
+  const location = useLocation();
+  return screenPreview || popupFrom(location)?.pathname === '/home' ? (
+    <SettingsScreen />
+  ) : (
+    <Navigate to="/home" replace />
+  );
 }
 
 function FirstRunGate({ children }: { children: React.ReactNode }) {
@@ -174,6 +178,7 @@ export function App() {
             <Route path="/play/online" element={<OnlineScreen />} />
             <Route path="/play/online/search" element={<MatchmakingScreen />} />
             <Route path="/level-up" element={<LevelUpScreen />} />
+            <Route path="/settings" element={fullOnly(<SettingsRoute />)} />
           </Route>
         }
       >

@@ -1,6 +1,6 @@
 import { useOnline } from '../services/online';
 import { LinkEmailCard } from './Profile';
-import { PanelScreen } from '../ui/components';
+import { usePopupReturn } from '../app/popupRoutes';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -10,7 +10,7 @@ import { audio } from '../services/audio';
 import { localInventory } from '../services/localInventory';
 import { profileStore } from '../services/localProfile';
 import { settingsStore, useSettings } from '../services/settings';
-import { Button, ConfirmDialog, Segmented, Slider, Toggle } from '../ui/components';
+import { Button, ConfirmDialog, Dialog, Segmented, Slider, Toggle } from '../ui/components';
 import { assetUrl, SETTINGS_SECTIONS, settingsSectionArt } from '../game/art';
 
 const APP_VERSION = '0.1.0';
@@ -19,6 +19,7 @@ const APP_VERSION = '0.1.0';
 export function SettingsScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { close } = usePopupReturn('/home');
   const s = useSettings();
   const languageOptions = useLanguages();
   const online = useOnline();
@@ -27,7 +28,7 @@ export function SettingsScreen() {
   const pct = (v: number) => `${formatNumber(Math.round(v * 100))}%`;
 
   return (
-    <PanelScreen className="settings">
+    <Dialog open title={t('settings.title')} className="settings-dialog" onClose={close}>
       <div className="settings-layout">
         <nav className="settings-layout__nav" aria-label={t('settings.title')}>
           {SETTINGS_SECTIONS.map((id) => (
@@ -200,6 +201,6 @@ export function SettingsScreen() {
           }}
         />
       )}
-    </PanelScreen>
+    </Dialog>
   );
 }

@@ -65,18 +65,21 @@ test('profile edit persists across reload', async ({ page }) => {
   await expect(page.locator('.profile-chip__name')).toHaveText('Renamed 1');
 });
 
-test('settings: opens from the lobby, persists changes and returns to the lobby', async ({ page }) => {
+test('settings popup keeps the lobby mounted, persists changes and returns to its opener', async ({ page }) => {
   await enterAsGuest(page);
   await page.goto('/settings');
   await expect(page).toHaveURL(/\/home$/);
   await page.getByRole('link', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Other' }).click();
+  const dialog = page.locator('.settings-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('.arcade-lobby')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Other' }).click();
   await page.getByRole('radio', { name: 'فارسی' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
   await expect(page.getByRole('heading', { name: 'تنظیمات' })).toBeVisible();
-  await page.getByRole('link', { name: 'بازگشت' }).click();
+  await dialog.getByRole('button', { name: 'بستن', exact: true }).click();
   await expect(page).toHaveURL(/\/home$/);
   await page.screenshot({ path: `${SHOTS}/home-fa-rtl.png` });
   await page.getByRole('link', { name: 'تنظیمات' }).click();
@@ -89,8 +92,15 @@ test('settings: opens from the lobby, persists changes and returns to the lobby'
   await page.reload();
   await page.getByRole('button', { name: 'Audio' }).click();
   await expect(page.getByRole('switch', { name: 'Mute all' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('link', { name: 'Back' }).click();
+  await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/home$/);
+  await expect(dialog).toHaveCount(0);
+  const settingsLink = page.getByRole('link', { name: 'Settings' });
+  await settingsLink.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(settingsLink).toBeFocused();
 });
 
 test('closing a practice popup restores its actual opener', async ({ page }) => {
