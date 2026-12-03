@@ -38,8 +38,9 @@ writeFileSync(
     .replace(/versionName "[^"]*"/, `versionName "${version}"`),
 );
 
-const mark = fileURLToPath(new URL('../web/public/assets/brand/bumper-goal-mark.png', import.meta.url));
-const background = '#0e1630';
+const mark = sharp(fileURLToPath(new URL('./native/android/launcher.webp', import.meta.url)));
+const { width, height } = await mark.metadata();
+if (!width || width !== height) throw new Error('Android launcher artwork must be square');
 
 // Capacitor supplies adaptive resources with these names by default. Use the
 // opaque square bitmap at every API level instead of selecting an adaptive mask.
@@ -47,14 +48,12 @@ for (const name of ['ic_launcher', 'ic_launcher_round']) {
   rmSync(new URL(`src/main/res/mipmap-anydpi-v26/${name}.xml`, android), { force: true });
 }
 for (const [density, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
-  const iconPath = fileURLToPath(new URL(`src/main/res/mipmap-${density}/ic_launcher.png`, android));
-  const inner = Math.round(size * 0.86);
-  const badge = await sharp(mark).resize(inner, inner, { fit: 'inside' }).png().toBuffer();
-  await sharp({ create: { width: size, height: size, channels: 3, background } })
-    .composite([{ input: badge, gravity: 'centre' }])
-    .removeAlpha()
-    .png()
-    .toFile(iconPath);
+  const resources = new URL(`src/main/res/mipmap-${density}/`, android);
+  for (const name of ['ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+    rmSync(new URL(name, resources), { force: true });
+  }
+  const iconPath = fileURLToPath(new URL('ic_launcher.png', resources));
+  await mark.clone().resize(size, size).flatten({ background: '#0e1630' }).png().toFile(iconPath);
 }
 
 // The full-resolution roster PNGs are art-production masters; the game uses the WebP avatar set.
