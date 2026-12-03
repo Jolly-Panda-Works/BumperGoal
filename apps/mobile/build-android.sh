@@ -5,12 +5,23 @@ out="$GITHUB_WORKSPACE/out"
 mkdir -p "$out"
 prefix="$out/BumperGoal-$BUMPER_VERSION-$EDITION"
 outputs=app/build/outputs
-signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+build_tools="$ANDROID_HOME/build-tools/35.0.0"
+app_id=$(node -p "require('../capacitor.config.json').appId")
+
+verify_apk() {
+  local apk="$1" package
+  package=$("$build_tools/aapt" dump badging "$apk" | sed -n '/^package: /p')
+  if [[ "$package" != "package: name='$app_id' versionCode='$BUMPER_VERSION_CODE' versionName='$BUMPER_VERSION'"* ]]; then
+    printf 'Unexpected APK identity: %s\n' "$package" >&2
+    return 1
+  fi
+  "$build_tools/apksigner" verify "$apk"
+}
 
 if [[ "$EDITION" == debug ]]; then
   ./gradlew assembleDebug --no-daemon
   cp "$outputs/apk/debug/app-debug.apk" "$prefix.apk"
-  "$signer" verify "$prefix.apk"
+  verify_apk "$prefix.apk"
   exit 0
 fi
 
@@ -34,7 +45,7 @@ fi
 if (( ${#signing[@]} )); then
   cp "$outputs/apk/release/app-release.apk" "$prefix.apk"
   cp "$outputs/bundle/release/app-release.aab" "$prefix.aab"
-  "$signer" verify "$prefix.apk"
+  verify_apk "$prefix.apk"
   LC_ALL=C jarsigner -verify "$prefix.aab" | grep -F 'jar verified.'
 else
   cp "$outputs/apk/release/app-release-unsigned.apk" "$prefix-unsigned.apk"

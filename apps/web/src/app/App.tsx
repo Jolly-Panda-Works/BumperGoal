@@ -17,7 +17,7 @@ import { connect } from '../services/online';
 import { useConfigRevision } from '../services/remoteConfig';
 import { useAssetsVersion } from '../services/assets';
 import { Logo, Spinner } from '../ui/components';
-import { BootScreen } from '../ui/BootScreen';
+import { BootScreen, StudioIntro } from '../ui/BootScreen';
 import { enableImmersiveMode } from '../services/device';
 import { Shell } from './Shell';
 import { popupFrom, popupState } from './popupRoutes';
@@ -128,6 +128,8 @@ export function App() {
   useEffect(() => enableImmersiveMode(), []);
   useEffect(() => restoreLocalRankedProgress(), []);
   const [boot, progress, retry] = useBoot();
+  const [showIntro, setShowIntro] = useState(!rakhtkan);
+  const finishIntro = useCallback(() => setShowIntro(false), []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('high-contrast', settings.highContrast);
@@ -149,6 +151,8 @@ export function App() {
       window.removeEventListener('keydown', unlock);
     };
   }, []);
+
+  if (showIntro) return <StudioIntro onDone={finishIntro} />;
 
   if (boot !== 'ready') {
     return <BootScreen progress={progress} onRetry={boot === 'error' ? retry : undefined} />;

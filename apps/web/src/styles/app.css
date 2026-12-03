@@ -2095,3 +2095,43 @@ input[type='range'] {
   white-space: nowrap;
   line-height: 1.1;
 }
+
+.studio-intro {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+.studio-intro img {
+  display: block;
+  inline-size: min(49vw, 61dvh, 460px);
+  max-block-size: 72dvh;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.studio-intro img.is-loaded {
+  animation: studio-intro-fade 1.65s ease-in-out both;
+}
+
+@keyframes studio-intro-fade {
+  0%, 100% { opacity: 0; }
+  29%, 67% { opacity: 1; }
+}
+
+@keyframes studio-intro-still {
+  from, to { opacity: 1; }
+}
+
+.reduced-motion .studio-intro img.is-loaded {
+  animation: studio-intro-still 650ms linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-intro img.is-loaded {
+    animation: studio-intro-still 650ms linear both;
+  }
+}

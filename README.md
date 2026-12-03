@@ -15,9 +15,9 @@ Bumper Goal plays in landscape. Android uses the package ID `com.jollypanda.bump
 | `main`          | Debug APK, release APK and release AAB                       |
 | `Iranian-store` | Separate Cafe Bazaar and Myket release APK and AAB artifacts |
 
-A push or manual dispatch starts the [Android workflow](https://github.com/Jolly-Panda-Works/BumperGoal/actions/workflows/android.yml). Both branches use the workflow run number for the Android version code. Merge changes from `main` into `Iranian-store` to rebuild both store packages. Store uploads are handled from the respective developer dashboards.
+Every branch push or manual dispatch starts the [Android workflow](https://github.com/Jolly-Panda-Works/BumperGoal/actions/workflows/android.yml). It uses version `1.0.<run-number>` and the same run number for Android’s version code. After all builds pass, it tags the built commit and publishes the verified APK with SHA-256 checksums. Main uses `v<version>`, Iranian-store uses `stores-v<version>`, and other branches use `preview-v<version>`. Merge changes from `main` into `Iranian-store` to rebuild both store packages.
 
-Configure repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` to produce signed packages. Signed main builds publish the debug APK, release APK, AAB, and checksums on [GitHub Releases](https://github.com/Jolly-Panda-Works/BumperGoal/releases). Builds without signing secrets retain unsigned release files as workflow artifacts for inspection.
+Configure repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` to publish signed release APKs and AABs. Without these secrets, [GitHub Releases](https://github.com/Jolly-Panda-Works/BumperGoal/releases) receives a verified debug APK as a prerelease. CI debug keys can differ between runs, so debug APKs are for testing. Unsigned release packages remain workflow artifacts.
 
 For online play in Android builds, configure the `VITE_NAKAMA_*` repository variables listed in [the web environment example](apps/web/.env.example). Local modes work without them.
 

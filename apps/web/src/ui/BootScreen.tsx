@@ -50,3 +50,26 @@ export function BootScreen({
     document.body,
   );
 }
+
+export function StudioIntro({ onDone }: { onDone: () => void }) {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(onDone, 3200);
+    return () => window.clearTimeout(timeout);
+  }, [onDone]);
+
+  return (
+    <div className="studio-intro">
+      <img
+        className={loaded ? 'is-loaded' : undefined}
+        src={assetUrl('brand/jolly-panda-studio.png')}
+        alt="Jolly Panda Studio"
+        fetchPriority="high"
+        onLoad={() => setLoaded(true)}
+        onError={onDone}
+        onAnimationEnd={onDone}
+      />
+    </div>
+  );
+}
