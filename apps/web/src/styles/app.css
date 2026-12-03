@@ -2000,6 +2000,21 @@ input[type='range'] {
   padding: var(--sp-4) var(--sp-7, 48px);
 }
 
+.match-banner--timed {
+  animation-name: match-message;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+
+@keyframes match-message {
+  0%, 100% { opacity: 0; }
+  12%, 82% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-banner--timed { animation: none; }
+}
+
 /* Reduced motion shows this instead of the canvas slam. */
 .match-banner--goal {
   background: url('/assets/ui/banner_goal.webp') center / 100% 100% no-repeat;

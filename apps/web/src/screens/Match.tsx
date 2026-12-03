@@ -30,7 +30,7 @@ import { Avatar, Button, ConfirmDialog, Dialog, ErrorState, IconButton, Spinner,
 import { IconPause } from '../ui/icons';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
 import { rakhtkan } from '../services/gameVariant';
-import { Notice, toast } from '../ui/toast';
+import { toast } from '../ui/toast';
 
 const BOT_NAME = 'FlickBot';
 const END_DELAY_MS = 1600;
@@ -199,7 +199,29 @@ function MatchView({
     canAim: false,
     reconnecting: false,
   };
-  const [banner, setBanner] = useState<{ text: string; kind: 'goal' | 'info' } | null>(null);
+  const bannerSerial = useRef(0);
+  const [banner, setBanner] = useState<{
+    id: number;
+    text: string;
+    kind: 'goal' | 'info' | 'reconnect';
+    duration: number;
+  } | null>(() => ({
+    id: 0,
+    text: t('match.goalsToWin', { n: formatNumber(controller.current.goalsToWin) }),
+    kind: 'info',
+    duration: 1800,
+  }));
+  const showBanner = useCallback((text: string, duration = 1800, kind: 'goal' | 'info' | 'reconnect' = 'info') => {
+    setBanner({ id: ++bannerSerial.current, text, kind, duration });
+  }, []);
+  useEffect(() => {
+    if (!banner) return;
+    const timer = window.setTimeout(
+      () => setBanner((current) => (current === banner ? null : current)),
+      banner.duration,
+    );
+    return () => window.clearTimeout(timer);
+  }, [banner]);
   const [pauseOpen, setPauseOpen] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [voiceMenu, setVoiceMenu] = useState<string | null>(null);
@@ -284,29 +306,29 @@ function MatchView({
   );
 
   useEffect(() => {
-    const showBanner = (text: string, kind: 'goal' | 'info', ms: number) => {
-      setBanner({ text, kind });
-      window.setTimeout(() => setBanner((b) => (b?.text === text ? null : b)), ms);
-    };
     const offEvents = controller.bus.on('events', (events: MatchEvent[]) => {
       for (const e of events) {
-        if (e.type === 'goal') showBanner(e.ownGoal ? t('match.ownGoal') : t('match.goal'), 'goal', 1500);
-        if (e.type === 'sudden_death') showBanner(t('match.suddenDeath'), 'info', 2200);
-        if (e.type === 'timeout') toast(t('match.timeout'));
+        if (e.type === 'goal') showBanner(e.ownGoal ? t('match.ownGoal') : t('match.goal'), 1500, 'goal');
+        if (e.type === 'sudden_death') showBanner(t('match.suddenDeath'), 1800);
+        if (e.type === 'timeout') showBanner(t('match.timeout'));
       }
     });
     const offEnded = controller.bus.on('ended', finish);
     const offRejected = controller.bus.on('rejected', (reason) => {
-      if (reason === 'not_your_disc') toast(t('match.notYourDisc'), 'error', 1500);
+      if (reason === 'not_your_disc') showBanner(t('match.notYourDisc'), 1400);
     });
     controller.start();
-    showBanner(t('match.goalsToWin', { n: formatNumber(controller.current.goalsToWin) }), 'info', 2200);
     return () => {
       offEvents();
       offEnded();
       offRejected();
     };
-  }, [controller, finish, t]);
+  }, [controller, finish, showBanner, t]);
+
+  useEffect(() => {
+    if (hud.reconnecting) showBanner(t('match.reconnecting'), 2200, 'reconnect');
+    else setBanner((current) => (current?.kind === 'reconnect' ? null : current));
+  }, [hud.reconnecting, showBanner, t]);
 
   useEffect(() => {
     if (!onlineMatchId) return;
@@ -324,17 +346,17 @@ function MatchView({
   useEffect(() => {
     if (!onlineMatchId) return;
     const off = voiceChat.onNotice((notice) => {
-      if (notice === 'removed') toast(t('voice.removed'), 'error');
-      if (notice === 'mutedByServer') toast(t('voice.mutedByServer'), 'error');
-      if (notice === 'micDenied') toast(t('voice.micDenied'), 'error', 4000);
-      if (notice === 'reportSent') toast(t('voice.reportSent'));
-      if (notice === 'reportFailed') toast(t('voice.reportFailed'), 'error');
+      if (notice === 'removed') showBanner(t('voice.removed'));
+      if (notice === 'mutedByServer') showBanner(t('voice.mutedByServer'));
+      if (notice === 'micDenied') showBanner(t('voice.micDenied'));
+      if (notice === 'reportSent') showBanner(t('voice.reportSent'));
+      if (notice === 'reportFailed') showBanner(t('voice.reportFailed'));
     });
     return () => {
       off();
       void voiceChat.stop();
     };
-  }, [onlineMatchId, t]);
+  }, [onlineMatchId, t, showBanner]);
 
   // Read-only inspection hook for end-to-end tests; never present in production builds.
   useEffect(() => {
@@ -373,27 +395,23 @@ function MatchView({
 
   const turnSide = state.turn.side;
   const humanTurn = controller.isHuman(turnSide);
-  const status =
-    state.phase === 'ENDED'
-      ? t('result.winnerIs', { name: nameOf(state.result!.winner) })
-      : hud.thinkingSide
-        ? t('match.thinking', { name: nameOf(hud.thinkingSide) })
-        : state.phase === 'SIMULATING'
-          ? ''
-          : humanTurn && setup.mode !== 'local_pvp'
-            ? t('match.yourTurn')
-            : t('match.turnOf', { name: nameOf(turnSide) });
-
+  const turnStatus =
+    humanTurn && setup.mode !== 'local_pvp'
+      ? t('match.yourTurn')
+      : t('match.turnOf', { name: nameOf(turnSide) });
   const [turnNotice, setTurnNotice] = useState('');
+  const announcedTurn = useRef<number | null>(null);
   useEffect(() => {
-    if (state.phase !== 'AWAIT_SHOT' || !status || banner?.kind === 'goal') {
+    if (state.phase !== 'AWAIT_SHOT' || hud.reconnecting || banner) {
       setTurnNotice('');
       return;
     }
-    setTurnNotice(status);
+    if (announcedTurn.current === state.turn.seq) return;
+    announcedTurn.current = state.turn.seq;
+    setTurnNotice(turnStatus);
     const timer = window.setTimeout(() => setTurnNotice(''), 1400);
     return () => window.clearTimeout(timer);
-  }, [state.turn.seq, state.phase, status, banner?.kind]);
+  }, [state.turn.seq, state.phase, turnStatus, banner, hud.reconnecting]);
 
   const voiceReady = voice.status === 'ready';
   const menuPeer = voiceMenu ? voice.peers.find((p) => p.id === voiceMenu) : undefined;
@@ -437,7 +455,7 @@ function MatchView({
       </div>
       {voiceReady && voice.audioBlocked && <AudioUnlock onUnlock={() => void voiceChat.resumeAudio()} />}
       <div className="match__board">
-        {turnNotice && banner?.kind !== 'goal' && (
+        {turnNotice && !banner && (
           <div key={`${state.turn.seq}-${turnNotice}`} className="match-turn-notice" role="status">
             <bdi>{turnNotice}</bdi>
           </div>
@@ -450,7 +468,7 @@ function MatchView({
             theme: themeOf(setup.arena),
             onScreenShake: screenShake,
             onInvalidPress: (reason) =>
-              toast(t(reason === 'not_your_disc' ? 'match.notYourDisc' : 'match.notYourTurn'), 'error', 1400),
+              showBanner(t(reason === 'not_your_disc' ? 'match.notYourDisc' : 'match.notYourTurn'), 1400),
           }}
         />
         <GoalFeedback
@@ -458,16 +476,16 @@ function MatchView({
           playerSide={controller instanceof OnlineMatchController ? controller.side : 'L'}
         />
         {banner && banner.kind !== 'goal' && (
-          <div className={`match-banner match-banner--${banner.kind}`} role="status">
+          <div
+            key={banner.id}
+            className="match-banner match-banner--info match-banner--timed"
+            role="status"
+            style={{ animationDuration: banner.duration + 'ms' }}
+          >
             {banner.text}
           </div>
         )}
         {coach}
-        {hud.reconnecting && (
-          <div className="match-banner match-banner--info" role="status">
-            {t('match.reconnecting')}
-          </div>
-        )}
       </div>
       <Dialog
         open={pauseOpen}
@@ -482,7 +500,7 @@ function MatchView({
           </>
         }
       >
-        {controller.online && <Notice text={t('match.onlineNoPause')} tone="warning" />}
+        {controller.online && <p className="muted">{t('match.onlineNoPause')}</p>}
         <PauseQuickSettings />
       </Dialog>
       {menuPeer && (
