@@ -1,4 +1,5 @@
 import { CarSignals, nightForMatch } from './CarSignals';
+import { StadiumLighting, radialLightTexture } from './NightLighting';
 import { ImpactEffects } from './ImpactEffects';
 import { CarDriveEffects, fullPowerNitro, wheelPivots, type CarDriveRig } from './CarDriveEffects';
 import { AimArrow } from './AimArrow';
@@ -70,6 +71,8 @@ export class ThreeArena {
   private driveEffects: CarDriveEffects;
   private signals: CarSignals;
   private night: boolean;
+  private stadiumLighting?: StadiumLighting;
+  private contactShadow?: THREE.MeshBasicMaterial;
   private nitroIndex = -1;
   private cameraRest = new THREE.Vector3();
   private lastTracks = -1000;
@@ -103,8 +106,8 @@ export class ThreeArena {
     const sky = this.night ? 0x08172c : rakhtkan ? 0x31a54e : 0x263e52;
     this.scene.background = new THREE.Color(sky);
     this.scene.fog = new THREE.Fog(sky, 80, 150);
-    this.scene.add(new THREE.HemisphereLight(this.night ? 0x90baff : 0xe6f7ff, 0x284b65, this.night ? 0.35 : 0.9));
-    const sun = new THREE.DirectionalLight(this.night ? 0x9abbff : 0xffffff, this.night ? 0.48 : 1.6);
+    this.scene.add(new THREE.HemisphereLight(this.night ? 0xc3ddff : 0xe6f7ff, 0x284b65, this.night ? 0.58 : 0.9));
+    const sun = new THREE.DirectionalLight(this.night ? 0xe3efff : 0xffffff, this.night ? 1.2 : 1.6);
     sun.position.set(-7, 15, 8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -114,9 +117,14 @@ export class ThreeArena {
     sun.shadow.radius = 1.5;
     this.scene.add(sun);
     if (this.night) {
-      const stadiumFill = new THREE.DirectionalLight(0xb9dcff, 0.3);
-      stadiumFill.position.set(7, 7, -6);
-      this.scene.add(stadiumFill);
+      this.stadiumLighting = new StadiumLighting(this.scene, sun);
+      this.contactShadow = new THREE.MeshBasicMaterial({
+        map: radialLightTexture(),
+        color: 0x061325,
+        transparent: true,
+        opacity: this.renderer.shadowMap.enabled ? 0.42 : 0.77,
+        depthWrite: false,
+      });
     }
     this.impactEffects = new ImpactEffects(this.scene);
     this.driveEffects = new CarDriveEffects(this.scene);
@@ -561,6 +569,14 @@ export class ThreeArena {
           (error) => console.warn('Car model unavailable; keeping the 3D fallback.', error),
         );
       }
+      if (this.contactShadow) {
+        const footprint = isBall ? physicsConfig.ball.radius * 3.2 : (physicsConfig.disc.halfWidth ?? 0.45) * 3.25;
+        const length = isBall ? footprint : (physicsConfig.disc.halfLength ?? 0.71) * 3.25;
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(footprint, length), this.contactShadow);
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.set(0.06, 0.006, -0.07);
+        (headingRoot ?? object).add(shadow);
+      }
       this.bodies.push({ entity, object, turnHalo, chassis, headingRoot, driveRig, last: object.position.clone() });
     }
   }
@@ -748,6 +764,7 @@ export class ThreeArena {
     const canAim = this.init.controller.canAim();
     if (this.drag && (!canAim || playing)) this.cancelAim();
     let turnHaloCount = 0;
+    const settings = settingsStore.get();
     for (const body of this.bodies) {
       const pos = body.entity.get(Position)!;
       const next = this.toWorld(pos.x, pos.y),
@@ -789,13 +806,16 @@ export class ThreeArena {
       if (!body.entity.has(IsBall))
         this.signals.sample(
           body.entity.get(BodyRef)!.index,
-          playing && delta > 0 && movement.length() / (delta / 1000) > 0.18,
+          playing && delta > 0 ? (movement.length() * 1000) / delta : 0,
+          delta,
+          settings.reducedMotion,
         );
       body.last.copy(next);
     }
-    const settings = settingsStore.get();
+    this.stadiumLighting?.update(this.clock, settings.reducedMotion);
     this.signals.updateCounts();
     this.renderer.domElement.dataset.headlightCount = String(this.signals.headlightCount);
+    this.renderer.domElement.dataset.headlightPeak = this.signals.peakIntensity.toFixed(2);
     this.renderer.domElement.dataset.turnHaloCount = String(turnHaloCount);
     this.renderer.domElement.dataset.hornCount = String(this.signals.hornCount);
     this.driveEffects.update(this.clock, delta, settings.reducedMotion);
@@ -884,6 +904,7 @@ export class ThreeArena {
     });
     this.impactEffects.dispose();
     this.driveEffects.dispose();
+    this.stadiumLighting?.dispose();
     this.disposeTree(this.scene);
     this.renderer.dispose();
     this.renderer.forceContextLoss();

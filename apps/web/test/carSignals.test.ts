@@ -21,26 +21,38 @@ it('honks only for two cars and throttles contact noise', () => {
   expect(effects.hornCount).toBe(1);
 });
 
-it('lights the path ahead only when a car moves at night and clears all lamps on kickoff', () => {
-  const root = new THREE.Group(),
-    effects = new CarSignals(true),
-    rig = effects.attach(0, root);
-  effects.sample(0, true);
+it('keeps low beams on at night and smoothly boosts them as the car moves', () => {
+  const root = new THREE.Group();
+  const effects = new CarSignals(true);
+  const rig = effects.attach(0, root);
   effects.updateCounts();
-  expect(rig.headlights.visible).toBe(true);
+  const idle = rig.light.intensity;
+  expect(effects.headlightCount).toBe(1);
   expect(rig.beam.visible).toBe(true);
-  expect(rig.light.intensity).toBeGreaterThan(0);
-  expect(rig.light.target.position.z).toBeGreaterThan(rig.light.position.z);
+  expect(idle).toBeGreaterThan(0);
+
+  effects.sample(0, 3, 100, false);
+  const ramping = rig.light.intensity;
+  expect(ramping).toBeGreaterThan(idle);
+  effects.sample(0, 3, 300, false);
+  const peak = rig.light.intensity;
+  expect(peak).toBeGreaterThan(ramping);
+  effects.sample(0, 0, 170, false);
+  expect(rig.light.intensity).toBeLessThan(peak);
+  expect(rig.light.intensity).toBeGreaterThan(idle);
+  effects.sample(0, 0, 600, false);
+  expect(rig.light.intensity).toBe(idle);
+
   root.rotation.y = Math.PI / 2;
   root.updateMatrixWorld(true);
-  expect(rig.light.target.getWorldPosition(new THREE.Vector3()).x).toBeGreaterThan(4);
-  effects.sample(0, false);
-  expect(rig.light.intensity).toBe(0);
-  effects.collision([0, 0], 1200);
+  expect(rig.light.target.getWorldPosition(new THREE.Vector3()).x).toBeGreaterThan(2);
+  effects.sample(0, 3, 400, false);
   effects.clear();
-  expect(effects.headlightCount).toBe(0);
-  const day = new CarSignals(false),
-    dayRig = day.attach(0, new THREE.Group());
-  day.sample(0, true);
+  expect(rig.light.intensity).toBe(idle);
+  expect(effects.headlightCount).toBe(1);
+  const day = new CarSignals(false);
+  const dayRig = day.attach(0, new THREE.Group());
+  day.sample(0, 3, 400, false);
   expect(dayRig.headlights.visible).toBe(false);
+  expect(dayRig.light.intensity).toBe(0);
 });

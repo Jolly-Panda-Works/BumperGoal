@@ -1,0 +1,62 @@
+<Rive version="1" kind="fragment">
+  <Artboard name="HeadlightBoost" id="0:1" width="32" height="32" defaultStateMachineId="0:2">
+    <Node id="0:3" x="16" y="16">
+      <Shape x="0" y="0">
+        <Rectangle width="32" height="32" originX="0.5" originY="0.5" />
+        <Fill><SolidColor colorValue="FFFFFFFF" /></Fill>
+      </Shape>
+    </Node>
+    <StateMachine name="Motion" id="0:2">
+      <StateMachineLayer name="Playback">
+        <AnyState />
+        <ExitState />
+        <EntryState><StateTransition stateToId="0:5" /></EntryState>
+        <AnimationState animationId="0:4" id="0:5" />
+      </StateMachineLayer>
+    </StateMachine>
+    <LinearAnimation name="Boost" id="0:4" duration="24">
+      <KeyedObject objectId="0:3">
+        <KeyedProperty property="opacity">
+          <KeyFrameDouble frame="0" value="0" interpolationType="linear" />
+          <KeyFrameDouble frame="3" value="0.04" interpolationType="linear" />
+          <KeyFrameDouble frame="7" value="0.2" interpolationType="linear" />
+          <KeyFrameDouble frame="12" value="0.54" interpolationType="linear" />
+          <KeyFrameDouble frame="17" value="0.85" interpolationType="linear" />
+          <KeyFrameDouble frame="21" value="0.97" interpolationType="linear" />
+          <KeyFrameDouble frame="24" value="1" interpolationType="linear" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+  </Artboard>
+  <Artboard name="StadiumGlow" id="0:6" width="32" height="32" defaultStateMachineId="0:7">
+    <Node id="0:8" x="16" y="16">
+      <Shape x="0" y="0">
+        <Rectangle width="32" height="32" originX="0.5" originY="0.5" />
+        <Fill><SolidColor colorValue="FFFFFFFF" /></Fill>
+      </Shape>
+    </Node>
+    <StateMachine name="Motion" id="0:7">
+      <StateMachineLayer name="Playback">
+        <AnyState />
+        <ExitState />
+        <EntryState><StateTransition stateToId="0:10" /></EntryState>
+        <AnimationState animationId="0:9" id="0:10" />
+      </StateMachineLayer>
+    </StateMachine>
+    <LinearAnimation name="Glow" id="0:9" duration="240" loopValue="loop">
+      <KeyedObject objectId="0:8">
+        <KeyedProperty property="opacity">
+          <KeyFrameDouble frame="0" value="0.5" interpolationType="linear" />
+          <KeyFrameDouble frame="30" value="0.82" interpolationType="linear" />
+          <KeyFrameDouble frame="60" value="1" interpolationType="linear" />
+          <KeyFrameDouble frame="90" value="0.82" interpolationType="linear" />
+          <KeyFrameDouble frame="120" value="0.5" interpolationType="linear" />
+          <KeyFrameDouble frame="150" value="0.18" interpolationType="linear" />
+          <KeyFrameDouble frame="180" value="0" interpolationType="linear" />
+          <KeyFrameDouble frame="210" value="0.18" interpolationType="linear" />
+          <KeyFrameDouble frame="240" value="0.5" interpolationType="linear" />
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+  </Artboard>
+</Rive>
