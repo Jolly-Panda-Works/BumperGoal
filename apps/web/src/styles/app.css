@@ -2102,7 +2102,7 @@ input[type='range'] {
   inset: 0;
   display: grid;
   place-items: center;
-  background: #000;
+  background: #fff;
 }
 
 .studio-intro img {
@@ -2110,6 +2110,8 @@ input[type='range'] {
   inline-size: min(49vw, 61dvh, 460px);
   max-block-size: 72dvh;
   object-fit: contain;
+  clip-path: inset(0 0.5%);
+  filter: invert(1) contrast(1.08);
   opacity: 0;
 }
 
