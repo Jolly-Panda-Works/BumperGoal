@@ -19,7 +19,7 @@ export function HomeScreen() {
   const { t } = useTranslation();
   const location = useLocation();
   const profile = useLocalProfile();
-  const [play, setPlay] = useState<'mode' | 'friendly' | null>(null);
+  const [friendly, setFriendly] = useState(false);
   const [daily, setDaily] = useState(false);
   const inventory = useLocalInventory();
   const server = useOnline();
@@ -37,17 +37,10 @@ export function HomeScreen() {
     const timer = window.setTimeout(() => setShown(model), 180);
     return () => window.clearTimeout(timer);
   }, [model, progress]);
-  const modes: { to: string; icon: ArcadeIconName; title: string; desc: string }[] =
-    play === 'friendly'
-      ? [
-          { to: '/play/local', icon: 'friendly', title: t('friends.sameDevice'), desc: t('home.local2pDesc') },
-          { to: '/play/local?tab=invite', icon: 'invite', title: t('friends.invite'), desc: t('home.inviteDesc') },
-        ]
-      : [
-          { to: '/league', icon: 'league', title: t('nav.league'), desc: t('home.leagueModeDesc') },
-          { to: '/play/local', icon: 'friendly', title: t('home.friendlyMode'), desc: t('home.friendlyModeDesc') },
-          { to: '/play/ai', icon: 'practice', title: t('home.practiceMode'), desc: t('home.practiceModeDesc') },
-        ];
+  const friendlyModes: { to: string; icon: ArcadeIconName; title: string; desc: string }[] = [
+    { to: '/play/local', icon: 'friendly', title: t('friends.sameDevice'), desc: t('home.local2pDesc') },
+    { to: '/play/local?tab=invite', icon: 'invite', title: t('friends.invite'), desc: t('home.inviteDesc') },
+  ];
   return (
     <div className="screen home stadium-home toy-menu arcade-lobby">
       {loading && <BootScreen stage="lobby" progress={progress} />}
@@ -107,82 +100,81 @@ export function HomeScreen() {
         </div>
         <nav className="toy-menu__bottom" aria-label={t('nav.main')}>
           <div className="arcade-lobby__primary-actions">
-            <button
-              className="toy-control toy-play"
-              aria-label={t('home.startMatch')}
-              type="button"
-              onClick={() => setPlay('mode')}
-            >
+            <div className="arcade-lobby__quick-modes">
+              <button
+                className="toy-control arcade-lobby__quick-mode"
+                type="button"
+                aria-label={t('home.friendlyMode')}
+                aria-haspopup="dialog"
+                onClick={() => setFriendly(true)}
+              >
+                <ArcadeIcon name="friendly" />
+              </button>
+              <Link
+                className="toy-control arcade-lobby__quick-mode"
+                to="/play/ai"
+                state={popupState(location)}
+                aria-label={t('home.practiceMode')}
+                aria-haspopup="dialog"
+              >
+                <ArcadeIcon name="practice" />
+              </Link>
+            </div>
+            <Link className="toy-control toy-play" to="/league" aria-label={t('home.startMatch')}>
               <ArcadeIcon name="lobby-play" />
-              <span>{t('home.startMatch')}</span>
-            </button>
+            </Link>
             <Link className="toy-control toy-bottom-button toy-garage" to="/locker" aria-label={t('nav.inventory')}>
               <ArcadeIcon name="lobby-garage" />
-              <span>{t('nav.inventory')}</span>
             </Link>
           </div>
           <div className="arcade-lobby__side-actions">
             <Link className="toy-control toy-bottom-button toy-shop" to="/shop" aria-label={t('nav.shop')}>
               <ArcadeIcon name="lobby-shop" />
-              <span>{t('nav.shop')}</span>
             </Link>
-            <Link className="toy-control toy-bottom-button" to="/league">
+            <Link className="toy-control toy-bottom-button" to="/league" aria-label={t('nav.league')}>
               <ArcadeIcon name="lobby-league" />
-              <span>{t('nav.league')}</span>
             </Link>
             <button
               className="toy-control toy-bottom-button arcade-daily-shortcut"
               type="button"
+              aria-label={t('home.rewards')}
+              aria-haspopup="dialog"
               onClick={() => setDaily(true)}
             >
               <ArcadeIcon name="lobby-reward" />
-              <span>{t('home.rewards')}</span>
               {dailyReady && <span className="arcade-reward-dot" aria-label={t('rewards.claim')} />}
             </button>
             <Link
               className="toy-control toy-bottom-button"
               to="/settings"
+              aria-label={t('nav.settings')}
               state={popupState(location)}
               aria-haspopup="dialog"
             >
               <ArcadeIcon name="lobby-settings" />
-              <span>{t('nav.settings')}</span>
             </Link>
           </div>
         </nav>
       </div>
       <Dialog
-        open={play !== null}
-        title={t(play === 'friendly' ? 'friends.title' : 'home.chooseMode')}
+        open={friendly}
+        title={t('friends.title')}
         closeLabel={t('common.back')}
         className="arcade-mode-dialog"
-        onClose={() => setPlay(play === 'friendly' ? 'mode' : null)}
+        onClose={() => setFriendly(false)}
       >
-        <div className="arcade-mode-grid" data-count={modes.length}>
-          {modes.map((mode, index) => {
-            const className = `arcade-mode-tile ${index === 0 ? 'arcade-mode-tile--featured' : ''}`;
-            const content = (
-              <>
-                <ArcadeIcon name={mode.icon} />
-                <strong>{mode.title}</strong>
-                <small>{mode.desc}</small>
-              </>
-            );
-            return play === 'mode' && mode.icon === 'friendly' ? (
-              <button key={mode.to} className={className} type="button" onClick={() => setPlay('friendly')}>
-                {content}
-              </button>
-            ) : (
-              <Link
-                key={mode.to}
-                className={className}
-                to={mode.to}
-                state={mode.icon === 'practice' ? popupState(location) : undefined}
-              >
-                {content}
-              </Link>
-            );
-          })}
+        <div className="arcade-mode-grid" data-count={friendlyModes.length}>
+          {friendlyModes.map((mode, index) => (
+            <Link
+              key={mode.to}
+              className={`arcade-mode-tile ${index === 0 ? 'arcade-mode-tile--featured' : ''}`}
+              to={mode.to}
+            >
+              <ArcadeIcon name={mode.icon} />
+              <strong>{mode.title}</strong>
+              <small>{mode.desc}</small>
+            </Link>
+          ))}
         </div>
       </Dialog>
       <Dialog

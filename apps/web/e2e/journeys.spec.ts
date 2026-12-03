@@ -105,14 +105,13 @@ test('settings popup keeps the lobby mounted, persists changes and returns to it
 
 test('closing a practice popup restores its actual opener', async ({ page }) => {
   await enterAsGuest(page);
-  await page.locator('.toy-play').click();
-  const chooser = page.locator('.arcade-mode-dialog').filter({ has: page.locator('a[href="/play/ai"]') });
-  await chooser.locator('a[href="/play/ai"]').click();
+  const lobbyPractice = page.locator('.arcade-lobby__quick-mode[href="/play/ai"]');
+  await lobbyPractice.click();
   await expect(page.locator('.difficulty-grid')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/home$/);
-  await expect(chooser).toBeVisible();
-  await chooser.locator('a[href="/league"]').click();
+  await expect(lobbyPractice).toBeFocused();
+  await page.locator('.toy-play').click();
 
   const practice = page.locator('.league-links a[href="/play/ai"]');
   await practice.click();

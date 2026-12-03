@@ -76,16 +76,24 @@ for (const [width, height, language] of [
       expect(rect!.x + rect!.width).toBeLessThanOrEqual(width + 1);
       expect(rect!.y + rect!.height).toBeLessThanOrEqual(height + 1);
     }
-    await page.locator('.toy-play').click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    const chooser = page.getByRole('dialog');
-    await expect(chooser.locator('.arcade-mode-tile')).toHaveCount(3);
-    await expect(chooser.locator('a[href="/league"]')).toBeVisible();
-    await chooser.locator('button.arcade-mode-tile').click();
-    await expect(chooser.locator('a[href="/play/local?tab=invite"]')).toBeVisible();
-    await chooser.locator('.dialog__header button').click();
-    await chooser.locator('a[href="/play/ai"]').click();
+    const modes = page.locator('.arcade-lobby__quick-mode');
+    await expect(modes).toHaveCount(2);
+    for (const mode of await modes.all()) {
+      const rect = await mode.boundingBox();
+      expect(rect!.y + rect!.height).toBeLessThanOrEqual(playRect!.y);
+    }
+    await modes.first().click();
+    const friendly = page.getByRole('dialog');
+    await expect(friendly.locator('.arcade-mode-tile')).toHaveCount(2);
+    await expect(friendly.locator('a[href="/play/local?tab=invite"]')).toBeVisible();
+    await friendly.locator('.dialog__header button').click();
+    await modes.last().click();
     await expect(page).toHaveURL(/\/play\/ai$/);
+    await expect(page.locator('.difficulty-grid')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/home$/);
+    await page.locator('.toy-play').click();
+    await expect(page).toHaveURL(/\/league$/);
     await page.goto('/home');
     await page.locator('.toy-garage').click();
     await expect(page).toHaveURL(/\/locker$/);

@@ -116,7 +116,7 @@
   inset-inline: auto 0;
   display: flex;
   gap: clamp(4px, 0.8vw, 10px);
-  block-size: clamp(38px, 10dvh, 55px);
+  block-size: clamp(44px, 10dvh, 55px);
   padding: 0;
 }
 
@@ -1867,4 +1867,38 @@
 
 .bumper-panels .match-history-dialog .match-record:hover {
   background: none;
+}
+
+.bumper-panels body .arcade-lobby .arcade-lobby__primary-actions {
+  grid-template-rows: auto auto;
+  block-size: auto;
+  row-gap: clamp(4px, 1.2dvh, 12px);
+}
+
+.bumper-panels body .arcade-lobby .toy-menu__bottom :is(.toy-play, .toy-garage) {
+  grid-row: 2;
+}
+
+.bumper-panels .arcade-lobby__quick-modes {
+  grid-area: 1 / 2;
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1.2vw, 13px);
+}
+
+.bumper-panels body .arcade-lobby .toy-menu__bottom .arcade-lobby__quick-mode {
+  inline-size: clamp(44px, 12dvh, 85px);
+  block-size: auto;
+  min-block-size: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 27%, #3266d4, #05266f 67%, #071948 72%) !important;
+  border: clamp(2px, 0.45dvh, 4px) solid #a6b8db !important;
+  box-shadow: inset 0 0 0 1px #f9bc46, 0 3px 6px #071637a6 !important;
+}
+
+.bumper-panels body .arcade-lobby .toy-menu__bottom .arcade-lobby__quick-mode > .arcade-icon {
+  inline-size: 80%;
+  block-size: 80%;
 }
