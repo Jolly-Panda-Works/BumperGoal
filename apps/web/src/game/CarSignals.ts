@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { headlightBeamTexture, lightCurve, radialLightTexture } from './NightLighting';
+import { headlightBeamTexture, lightCurve } from './NightLighting';
 
 /** Presentation-only random choice, stable for both clients and independent of physics RNG. */
 export function nightForMatch(seed: number, matchId: string): boolean {
@@ -10,12 +10,15 @@ export function nightForMatch(seed: number, matchId: string): boolean {
   return (hash >>> 0) % 4 === 0;
 }
 
+interface Headlight {
+  beam: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  light: THREE.SpotLight;
+}
+
 export interface SignalRig {
   headlights: THREE.Group;
-  beam: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  glow: THREE.SpriteMaterial;
+  lamps: [Headlight, Headlight];
   level: number;
-  light: THREE.SpotLight;
 }
 
 /** Local +Z is the car's nose; every lamp and target turns with its heading. */
@@ -24,7 +27,6 @@ export class CarSignals {
   private lastHorn = -Infinity;
   headlightCount = 0;
   peakIntensity = 0;
-  private glowTexture?: THREE.DataTexture;
   private beamTexture?: THREE.DataTexture;
   hornCount = 0;
 
@@ -33,34 +35,22 @@ export class CarSignals {
   attach(index: number, root: THREE.Group): SignalRig {
     const headlights = new THREE.Group();
     headlights.name = 'headlights';
-    const texture = (this.glowTexture ??= radialLightTexture());
-    const glow = new THREE.SpriteMaterial({
-      map: texture,
-      color: 0xffdd85,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      toneMapped: false,
-    });
-    const lenses = new THREE.MeshBasicMaterial({ color: 0xffedb5, toneMapped: false });
-    for (const x of [-0.28, 0.28]) {
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 8), lenses);
-      lamp.position.set(x, 0.255, 0.705);
-      const halo = new THREE.Sprite(glow);
-      halo.position.set(x, 0.27, 0.75);
-      halo.scale.setScalar(0.44);
-      headlights.add(lamp, halo);
-    }
     root.add(headlights);
+    const lamps: SignalRig['lamps'] = [
+      this.makeHeadlight(headlights, -0.28),
+      this.makeHeadlight(headlights, 0.28),
+    ];
+    const rig = { headlights, lamps, level: 0 };
+    this.apply(rig, 0);
+    this.rigs.set(index, rig);
+    return rig;
+  }
 
-    const light = new THREE.SpotLight(0xffebad, 0, 5, Math.PI / 5.7, 0.82, 2);
-    light.position.set(0, 0.38, 0.74);
-    const target = new THREE.Object3D();
-    target.position.set(0, 0, 2.9);
-    light.target = target;
-    root.add(target, light);
-
-    // Keep a soft pool along the turf even where mobile shading is simplified.
+  private makeHeadlight(group: THREE.Group, x: number): Headlight {
+    const light = new THREE.SpotLight(0xffebad, 0, 5, Math.PI / 13, 0.82, 2);
+    light.position.set(x, 0.255, 0.705);
+    light.target.position.set(x, 0, 2.9);
+    // Keep each lamp projection visible even where mobile shading is simplified.
     const beam = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({
@@ -74,12 +64,9 @@ export class CarSignals {
     );
     beam.name = 'headlight-ground-beam';
     beam.rotation.x = -Math.PI / 2;
-    beam.position.y = 0.016;
-    root.add(beam);
-    const rig = { headlights, beam, glow, light, level: 0 };
-    this.apply(rig, 0);
-    this.rigs.set(index, rig);
-    return rig;
+    beam.position.set(x, 0.016, light.position.z);
+    group.add(light, light.target, beam);
+    return { beam, light };
   }
 
   collision(indices: readonly number[], now: number): boolean {
@@ -104,12 +91,12 @@ export class CarSignals {
 
   private apply(rig: SignalRig, boost: number): void {
     rig.headlights.visible = this.night;
-    rig.beam.visible = this.night;
-    rig.light.intensity = this.night ? 2.6 + 10 * boost : 0;
-    rig.glow.opacity = 0.42 + 0.48 * boost;
-    rig.beam.material.opacity = 0.28 + 0.47 * boost;
-    rig.beam.scale.set(1.18 + 0.54 * boost, 2.05 + 2.3 * boost, 1);
-    rig.beam.position.z = 0.69 + rig.beam.scale.y / 2;
+    for (const { beam, light } of rig.lamps) {
+      light.intensity = this.night ? 1.3 + 5 * boost : 0;
+      beam.material.opacity = 0.28 + 0.47 * boost;
+      beam.scale.set(0.52 + 0.14 * boost, 2.05 + 2.3 * boost, 1);
+      beam.position.z = light.position.z + beam.scale.y / 2;
+    }
   }
 
   updateCounts(): void {
@@ -117,7 +104,8 @@ export class CarSignals {
     this.peakIntensity = 0;
     for (const rig of this.rigs.values()) {
       if (rig.headlights.visible) this.headlightCount++;
-      this.peakIntensity = Math.max(this.peakIntensity, rig.light.intensity);
+      const [left, right] = rig.lamps;
+      this.peakIntensity = Math.max(this.peakIntensity, left.light.intensity + right.light.intensity);
     }
   }
 

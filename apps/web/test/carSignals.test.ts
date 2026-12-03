@@ -26,33 +26,44 @@ it('keeps low beams on at night and smoothly boosts them as the car moves', () =
   const effects = new CarSignals(true);
   const rig = effects.attach(0, root);
   effects.updateCounts();
-  const idle = rig.light.intensity;
+  const [left, right] = rig.lamps;
+  expect(rig.headlights.children).toHaveLength(6);
+  expect(left.light.position.x).toBeLessThan(0);
+  expect(right.light.position.x).toBeGreaterThan(0);
+  for (const { beam, light } of rig.lamps) {
+    expect(light).toBeInstanceOf(THREE.SpotLight);
+    expect(light.target.position.x).toBe(light.position.x);
+    expect(beam.position.x).toBe(light.position.x);
+    expect(beam.position.z - beam.scale.y / 2).toBeCloseTo(light.position.z);
+  }
+  const idle = left.light.intensity;
   expect(effects.headlightCount).toBe(1);
-  expect(rig.beam.visible).toBe(true);
+  expect(rig.headlights.visible).toBe(true);
   expect(idle).toBeGreaterThan(0);
 
   effects.sample(0, 3, 100, false);
-  const ramping = rig.light.intensity;
+  const ramping = left.light.intensity;
   expect(ramping).toBeGreaterThan(idle);
   effects.sample(0, 3, 300, false);
-  const peak = rig.light.intensity;
+  const peak = left.light.intensity;
   expect(peak).toBeGreaterThan(ramping);
+  expect(right.light.intensity).toBe(peak);
   effects.sample(0, 0, 170, false);
-  expect(rig.light.intensity).toBeLessThan(peak);
-  expect(rig.light.intensity).toBeGreaterThan(idle);
+  expect(left.light.intensity).toBeLessThan(peak);
+  expect(left.light.intensity).toBeGreaterThan(idle);
   effects.sample(0, 0, 600, false);
-  expect(rig.light.intensity).toBe(idle);
+  expect(left.light.intensity).toBe(idle);
 
   root.rotation.y = Math.PI / 2;
   root.updateMatrixWorld(true);
-  expect(rig.light.target.getWorldPosition(new THREE.Vector3()).x).toBeGreaterThan(2);
+  expect(left.light.target.getWorldPosition(new THREE.Vector3()).x).toBeGreaterThan(2);
   effects.sample(0, 3, 400, false);
   effects.clear();
-  expect(rig.light.intensity).toBe(idle);
+  expect(left.light.intensity).toBe(idle);
   expect(effects.headlightCount).toBe(1);
   const day = new CarSignals(false);
   const dayRig = day.attach(0, new THREE.Group());
   day.sample(0, 3, 400, false);
   expect(dayRig.headlights.visible).toBe(false);
-  expect(dayRig.light.intensity).toBe(0);
+  expect(dayRig.lamps.map(({ light }) => light.intensity)).toEqual([0, 0]);
 });
