@@ -21,7 +21,8 @@ import { BootScreen, StudioIntro } from '../ui/BootScreen';
 import { enableImmersiveMode } from '../services/device';
 import { Shell } from './Shell';
 import { popupFrom, popupState } from './popupRoutes';
-import { rakhtkan } from '../services/gameVariant';
+import { friendlyOnly, rakhtkan } from '../services/gameVariant';
+import { matchSession } from '../services/matchSession';
 import { RakhtkanHome } from '../screens/RakhtkanHome';
 import { FriendsScreen } from '../screens/Friends';
 import { AnimatedRoutes } from '../ui/AnimatedRoutes';
@@ -121,6 +122,18 @@ function OrientationNotice() {
   );
 }
 
+function playable(content: React.ReactNode) {
+  return friendlyOnly ? <Navigate to="/play/local" replace /> : content;
+}
+
+function MatchRoute() {
+  const setup = matchSession.getSetup();
+  if (friendlyOnly && setup && setup.mode !== 'local_pvp' && !setup.friendMatch) {
+    return <Navigate to="/play/local" replace />;
+  }
+  return <MatchScreen />;
+}
+
 export function App() {
   const settings = useSettings();
   useConfigRevision(); // screens read the balance objects directly; re-render when the server changes them
@@ -178,9 +191,9 @@ export function App() {
               </FirstRunGate>
             }
           >
-            <Route path="/play/ai" element={<PlayAIScreen />} />
-            <Route path="/play/online" element={<OnlineScreen />} />
-            <Route path="/play/online/search" element={<MatchmakingScreen />} />
+            <Route path="/play/ai" element={playable(<PlayAIScreen />)} />
+            <Route path="/play/online" element={playable(<OnlineScreen />)} />
+            <Route path="/play/online/search" element={playable(<MatchmakingScreen />)} />
             <Route path="/level-up" element={<LevelUpScreen />} />
             <Route path="/settings" element={fullOnly(<SettingsRoute />)} />
             <Route path="/profile/history" element={fullOnly(<HistoryScreen />)} />
@@ -199,8 +212,8 @@ export function App() {
         )}
         <Route path="/admin" element={<Suspense fallback={<Spinner />}>{fullOnly(<AdminScreen />)}</Suspense>} />
         <Route path="/welcome" element={<WelcomeScreen />} />
-        <Route path="/tutorial" element={fullOnly(<TutorialScreen />)} />
-        <Route path="/match" element={<MatchScreen />} />
+        <Route path="/tutorial" element={fullOnly(playable(<TutorialScreen />))} />
+        <Route path="/match" element={<MatchRoute />} />
         <Route
           path="/result"
           element={
@@ -218,10 +231,10 @@ export function App() {
         >
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={rakhtkan ? <RakhtkanHome /> : <HomeScreen />} />
-          <Route path="/play/ai" element={fullOnly(<PlayAIScreen />)} />
+          <Route path="/play/ai" element={fullOnly(playable(<PlayAIScreen />))} />
           <Route path="/play/local" element={<FriendsScreen />} />
-          <Route path="/play/online" element={<OnlineScreen />} />
-          <Route path="/play/online/search" element={<MatchmakingScreen />} />
+          <Route path="/play/online" element={playable(<OnlineScreen />)} />
+          <Route path="/play/online/search" element={playable(<MatchmakingScreen />)} />
           <Route path="/profile" element={fullOnly(<ProfileScreen />)} />
           <Route path="/profile/history/:kind/:matchId" element={<MatchStatsScreen />} />
           <Route
@@ -234,9 +247,9 @@ export function App() {
             )}
           />
           <Route path="/locker" element={rakhtkan ? <Navigate to="/shop" replace /> : <LockerScreen />} />
-          <Route path="/league" element={<LeagueScreen />} />
+          <Route path="/league" element={playable(<LeagueScreen />)} />
           <Route path="/inventory" element={<Navigate to="/locker" replace />} />
-          <Route path="/leaderboard" element={fullOnly(<LeaderboardScreen />)} />
+          <Route path="/leaderboard" element={fullOnly(playable(<LeaderboardScreen />))} />
           <Route path="/shop" element={<ShopScreen />} />
           <Route path="/level-up" element={fullOnly(<LevelUpScreen />)} />
           <Route path="/rewards/levels" element={fullOnly(<LevelRewardsScreen />)} />

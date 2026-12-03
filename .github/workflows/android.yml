@@ -47,6 +47,7 @@ jobs:
           VITE_NAKAMA_PORT: ${{ vars.VITE_NAKAMA_PORT }}
           VITE_NAKAMA_SSL: ${{ vars.VITE_NAKAMA_SSL }}
           VITE_NAKAMA_SERVER_KEY: ${{ vars.VITE_NAKAMA_SERVER_KEY }}
+          VITE_FRIENDLY_ONLY: ${{ matrix.edition == 'debug' && 'true' || 'false' }}
           VITE_COMMS_URL: ${{ vars.VITE_COMMS_URL }}
         run: pnpm --filter @flickkick/web build
       - name: Prepare native project

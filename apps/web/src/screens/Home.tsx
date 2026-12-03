@@ -14,6 +14,7 @@ import { ArcadeIcon, type ArcadeIconName } from '../ui/ArcadeIcon';
 import { DailyRewardContent } from './Rewards';
 import { popupState } from '../app/popupRoutes';
 import HomeCar from '../ui/HomeCar';
+import { friendlyOnly } from '../services/gameVariant';
 /** Live controls over independent art layers; no text is baked into the scenery. */
 export function HomeScreen() {
   const { t } = useTranslation();
@@ -114,13 +115,19 @@ export function HomeScreen() {
                 className="toy-control arcade-lobby__quick-mode"
                 to="/play/ai"
                 state={popupState(location)}
+                aria-disabled={friendlyOnly || undefined}
+                onClick={friendlyOnly ? (event) => event.preventDefault() : undefined}
                 aria-label={t('home.practiceMode')}
                 aria-haspopup="dialog"
               >
                 <ArcadeIcon name="practice" />
               </Link>
             </div>
-            <Link className="toy-control toy-play" to="/league" aria-label={t('home.startMatch')}>
+            <Link
+              className="toy-control toy-play"
+              to={friendlyOnly ? '/play/local' : '/league'}
+              aria-label={t('home.startMatch')}
+            >
               <ArcadeIcon name="lobby-play" />
             </Link>
             <Link className="toy-control toy-bottom-button toy-garage" to="/locker" aria-label={t('nav.inventory')}>
@@ -131,7 +138,13 @@ export function HomeScreen() {
             <Link className="toy-control toy-bottom-button toy-shop" to="/shop" aria-label={t('nav.shop')}>
               <ArcadeIcon name="lobby-shop" />
             </Link>
-            <Link className="toy-control toy-bottom-button" to="/league" aria-label={t('nav.league')}>
+            <Link
+              className="toy-control toy-bottom-button"
+              to="/league"
+              aria-label={t('nav.league')}
+              aria-disabled={friendlyOnly || undefined}
+              onClick={friendlyOnly ? (event) => event.preventDefault() : undefined}
+            >
               <ArcadeIcon name="lobby-league" />
             </Link>
             <button

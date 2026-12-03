@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { uiUrl } from '../game/art';
+import { assetUrl, uiUrl } from '../game/art';
 import { useNavigate } from 'react-router';
 import { useLanguages } from '../i18n';
 import { isValidDisplayName, profileStore, useLocalProfile } from '../services/localProfile';
@@ -8,7 +8,7 @@ import { settingsStore, useSettings } from '../services/settings';
 import { Button, Segmented, Logo } from '../ui/components';
 import { connect, onlineConfigured, signInWithEmail } from '../services/online';
 import { toast } from '../ui/toast';
-import { rakhtkan } from '../services/gameVariant';
+import { friendlyOnly, rakhtkan } from '../services/gameVariant';
 
 /** F-02: first-run entry as a guest on this device. */
 export function WelcomeScreen() {
@@ -35,22 +35,19 @@ export function WelcomeScreen() {
     if (!rakhtkan && invitation) localStorage.setItem('flickkick.invitation', invitation);
     profileStore.set({ displayName: name.trim(), welcomed: true });
     void connect();
-    navigate(rakhtkan || profileStore.get().tutorialDone ? '/home' : '/tutorial', { replace: true });
+    navigate(rakhtkan || friendlyOnly || profileStore.get().tutorialDone ? '/home' : '/tutorial', { replace: true });
   };
 
   if (signingIn) return <SignInForm onBack={() => setSigningIn(false)} />;
 
   return (
-    <div className="welcome">
-      {/* Key art behind the form: wide or square to suit the screen. */}
-      <picture className="welcome__hero" aria-hidden="true">
-        <source media="(max-aspect-ratio: 4/3)" srcSet={uiUrl('promo_square')} />
-        <img src={uiUrl('promo_landscape')} alt="" decoding="async" />
-      </picture>
+    <WelcomeFrame>
       <div className="welcome__card">
-        <div className="welcome__logo" aria-label={t('app.name')}>
-          <Logo big />
-        </div>
+        {rakhtkan && (
+          <div className="welcome__logo" aria-label={t('app.name')}>
+            <Logo big />
+          </div>
+        )}
         <h1>{t('welcome.title')}</h1>
         <p className="muted">{t('welcome.subtitle')}</p>
         <form
@@ -109,7 +106,7 @@ export function WelcomeScreen() {
           </Button>
         )}
       </div>
-    </div>
+    </WelcomeFrame>
   );
 }
 
@@ -121,7 +118,7 @@ function SignInForm({ onBack }: { onBack: () => void }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <div className="welcome">
+    <WelcomeFrame signIn>
       <form
         className="welcome__card"
         onSubmit={(e) => {
@@ -171,6 +168,30 @@ function SignInForm({ onBack }: { onBack: () => void }) {
           {t('welcome.back')}
         </Button>
       </form>
-    </div>
+    </WelcomeFrame>
+  );
+}
+
+function WelcomeFrame({ children, signIn = false }: { children: ReactNode; signIn?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <main className={rakhtkan ? 'welcome' : 'welcome arcade-welcome'}>
+      {rakhtkan ? (
+        !signIn && (
+          <picture className="welcome__hero" aria-hidden="true">
+            <source media="(max-aspect-ratio: 4/3)" srcSet={uiUrl('promo_square')} />
+            <img src={uiUrl('promo_landscape')} alt="" decoding="async" />
+          </picture>
+        )
+      ) : (
+        <>
+          <img className="arcade-welcome__art" src={assetUrl('home/loading-stadium.webp')} alt="" />
+          <div className="arcade-welcome__brand" aria-label={t('app.name')}>
+            <Logo big />
+          </div>
+        </>
+      )}
+      {children}
+    </main>
   );
 }
