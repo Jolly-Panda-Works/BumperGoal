@@ -704,34 +704,6 @@
   font-size: clamp(0.72rem, 1.7vw, 1rem);
 }
 
-.settings-layout__content > .field input[type='range'] {
-  inline-size: 100%;
-  min-inline-size: 0;
-  accent-color: #ffd675;
-}
-
-.settings-layout__content .toggle {
-  border-color: #718cbd;
-}
-
-.settings-layout__content .toggle--on {
-  border-color: #ffe294;
-  background: linear-gradient(#ffe49b, #d7962b);
-  box-shadow: inset 0 1px #fff3cc;
-}
-
-.settings-layout__content .toggle > span {
-  inset-block-start: 2px;
-  inset-inline-start: 2px;
-  background: linear-gradient(#edf5ff, #91a7cf);
-  box-shadow: 0 1px 3px #061432b0;
-}
-
-.settings-layout__content .toggle--on > span {
-  inset-inline-start: 24px;
-  background: linear-gradient(#355991, #152951);
-}
-
 .settings-layout__content .segmented {
   margin: 0;
 }

@@ -1,3 +1,4 @@
+import { RangeInput } from '../ui/components';
 // Physics preview for the admin panel: runs the game's own deterministic sim
 // with the live values and with the edited values, and replays both on one pitch.
 import { useEffect, useMemo, useRef, useState } from 'react';

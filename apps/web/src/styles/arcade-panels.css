@@ -40,8 +40,10 @@
   background-color: #121b48;
 }
 
-.bumper-panels body :is(.shell, .arcade-result, .dialog-backdrop) :is(.btn, .icon-btn, .cartoon-button),
-.bumper-panels body :is(.shell, .dialog-backdrop) :is(.segmented, .tabs) button,
+.bumper-panels body :is(.btn, .icon-btn, .cartoon-button),
+.bumper-panels body :is(.segmented, .tabs, .avatar-choices, .local-team, .settings-layout__nav) > button,
+.bumper-panels body :is(.voice-reason, .voice-unlock, .arcade-catalog-select),
+.bumper-panels body :is(.admin, .dash) button,
 .bumper-panels body .toy-menu :is(.toy-control, .toy-profile) {
   background: var(--arcade-button) !important;
   border: 1px solid var(--arcade-trim) !important;
@@ -51,22 +53,21 @@
   -webkit-text-stroke: 0;
 }
 
-.bumper-panels body :is(.shell, .arcade-result, .dialog-backdrop) :is(.btn--primary, .cartoon-button--gold),
+.bumper-panels body :is(.btn--primary, .cartoon-button--gold, .voice-unlock),
 .bumper-panels
   body
-  :is(.shell, .dialog-backdrop)
-  :is(.segmented, .tabs)
-  button:is([aria-selected='true'], [aria-checked='true']),
+  :is(.avatar-choices, .local-team, .settings-layout__nav)
+  > button:is([aria-pressed='true'], [aria-checked='true']),
+.bumper-panels body :is(.voice-reason, .arcade-catalog-select):is([aria-checked='true'], [aria-pressed='true']),
+.bumper-panels body :is(.admin, .dash) button:is(.admin__btn--primary, .is-active, [aria-pressed='true']),
+.bumper-panels body :is(.segmented, .tabs) > button:is([aria-selected='true'], [aria-checked='true']),
 .bumper-panels body .toy-menu .toy-play {
   background: var(--arcade-primary) !important;
   border-color: #ffe294 !important;
   color: #261d37 !important;
 }
 
-.bumper-panels
-  body
-  :is(.shell, .arcade-result, .dialog-backdrop, .toy-menu)
-  :is(.btn, .icon-btn, .arcade-mode-tile, .toy-control, .toy-profile):focus-visible {
+.bumper-panels body :is(button, .btn, .icon-btn):focus-visible {
   outline: 2px solid #fff4bd;
   outline-offset: -4px;
 }

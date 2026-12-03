@@ -1,3 +1,4 @@
+import { RangeInput } from '../ui/components';
 // Admin panel: arenas (fees, levels, look, new arenas) and the economy page layout.
 import { useRef, useState } from 'react';
 import { NEW_ARENA_PATH, type ArenaArt, type ArenaDef, type ArtImage, type Price } from '@flickkick/config';
@@ -426,8 +427,7 @@ function ArenaArtEditor({ arena, ctx }: { arena: ArenaDef; ctx: EditContext }) {
                 {goal && (
                   <label className="ad-art__mouth">
                     <span>{tr('art.mouth')}</span>
-                    <input
-                      type="range"
+                    <RangeInput
                       min={0}
                       max={1}
                       step={0.01}

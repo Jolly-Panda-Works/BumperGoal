@@ -1,0 +1,226 @@
+.bumper-panels {
+  --control-silver: linear-gradient(#f7fbff, #b0c5e1 50%, #6682b2);
+  --control-danger: linear-gradient(#a64457, #70283f 54%, #421b32);
+  --control-cut: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+.bumper-panels body :is(button, .btn, [role='button']) {
+  font-family: inherit;
+}
+
+.bumper-panels body :is(.btn, .icon-btn, .cartoon-button, button):disabled {
+  cursor: default;
+  opacity: 0.54;
+}
+
+.bumper-panels body :is(.btn--danger, .dash .admin__btn--danger) {
+  background: var(--control-danger) !important;
+  border-color: #e29aab !important;
+  color: #fff4f5 !important;
+}
+
+.bumper-panels body :is(.server-tooltip, .voice-mic, .hud-player__voice) {
+  clip-path: none;
+}
+
+.bumper-panels body .arena-dots button {
+  appearance: none;
+}
+
+.bumper-panels .arena-dots button span {
+  border-radius: 0;
+  background: var(--control-silver);
+  box-shadow: inset 0 0 0 1px var(--arcade-trim);
+  transform: rotate(45deg);
+}
+
+.bumper-panels .arena-dots button[aria-current] span {
+  background: var(--arcade-primary);
+  box-shadow:
+    0 0 8px #ffc554a0,
+    inset 0 0 0 1px #fff1ad;
+}
+
+.bumper-panels :is(.toggle, .ad-switch) {
+  --switch-size: 30px;
+  --switch-inset: 3px;
+  --switch-thumb: calc(var(--switch-size) - 2 * var(--switch-inset));
+  position: relative;
+  inline-size: calc(2 * var(--switch-size));
+  block-size: var(--switch-size);
+}
+
+.bumper-panels .toggle,
+.bumper-panels .ad-switch > input + span {
+  appearance: none;
+  padding: 0;
+  border: 1px solid var(--arcade-trim);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: var(--control-cut);
+}
+
+.bumper-panels .ad-switch {
+  --switch-size: 24px;
+}
+
+.bumper-panels .ad-switch > input {
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 1;
+}
+
+.bumper-panels .ad-switch > input:focus-visible + span {
+  outline: 2px solid #fff4bd;
+  outline-offset: -3px;
+}
+
+.bumper-panels .toggle > span,
+.bumper-panels .ad-switch > input + span::after {
+  inset-block-start: calc(var(--switch-inset) - 1px);
+  inset-inline-start: calc(var(--switch-inset) - 1px);
+  inline-size: var(--switch-thumb);
+  block-size: var(--switch-thumb);
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  background: var(--control-silver);
+  color: #132752;
+  clip-path: var(--control-cut);
+  font: 900 0.85rem / 1 var(--font);
+  transition: inset-inline-start var(--dur);
+}
+
+.bumper-panels .toggle > span::before,
+.bumper-panels .ad-switch > input + span::after {
+  content: '−';
+}
+
+.bumper-panels .toggle[aria-checked='true'],
+.bumper-panels .ad-switch > input:checked + span {
+  border-color: #ffe294;
+  background: var(--arcade-primary);
+}
+
+.bumper-panels .toggle[aria-checked='true'] > span,
+.bumper-panels .ad-switch > input:checked + span::after {
+  inset-inline-start: calc(100% - var(--switch-thumb) - var(--switch-inset) + 1px);
+  transform: none;
+  background: var(--arcade-button);
+  color: #fff2c3;
+}
+
+.bumper-panels .toggle[aria-checked='true'] > span::before,
+.bumper-panels .ad-switch > input:checked + span::after {
+  content: '✓';
+}
+
+.bumper-panels body input.arcade-range {
+  --track-direction: to right;
+  --track-size: 9px;
+  --thumb-size: 22px;
+  --range-track: linear-gradient(
+    var(--track-direction),
+    #ffce70 0 var(--range-progress),
+    #152552 var(--range-progress) 100%
+  );
+  appearance: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 36px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bumper-panels body input.arcade-range:dir(rtl) {
+  --track-direction: to left;
+}
+
+.bumper-panels body input.arcade-range::-webkit-slider-runnable-track {
+  block-size: var(--track-size);
+  border: 1px solid var(--arcade-trim);
+  border-radius: 3px;
+  background: var(--range-track);
+}
+
+.bumper-panels body input.arcade-range::-moz-range-track {
+  block-size: var(--track-size);
+  border: 1px solid var(--arcade-trim);
+  border-radius: 3px;
+  background: var(--range-track);
+}
+
+.bumper-panels body input.arcade-range::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--thumb-size);
+  block-size: var(--thumb-size);
+  margin-block-start: calc((var(--track-size) - var(--thumb-size)) / 2 - 1px);
+  border: 2px solid #ffe294;
+  border-radius: 6px 3px;
+  background: var(--arcade-button);
+  box-shadow:
+    inset 0 1px #bdd4ff,
+    0 2px 3px #071337;
+}
+
+.bumper-panels body input.arcade-range::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--thumb-size);
+  block-size: var(--thumb-size);
+  border: 2px solid #ffe294;
+  border-radius: 6px 3px;
+  background: var(--arcade-button);
+  box-shadow:
+    inset 0 1px #bdd4ff,
+    0 2px 3px #071337;
+}
+
+.bumper-panels body input.arcade-range:focus-visible {
+  outline: 2px solid #fff4bd;
+  outline-offset: 3px;
+}
+
+.bumper-panels body input.arcade-range:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+
+.bumper-panels body :is(.admin, .dash) input[type='checkbox']:not(.ad-switch > input) {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  padding: 0;
+  border: 1px solid var(--arcade-trim);
+  border-radius: 0;
+  background: transparent;
+  clip-path: var(--control-cut);
+}
+
+.bumper-panels body :is(.admin, .dash) input[type='checkbox']:not(.ad-switch > input):checked {
+  background: var(--arcade-primary);
+}
+
+.bumper-panels body :is(.admin, .dash) input[type='checkbox']:not(.ad-switch > input):checked::before {
+  content: '✓';
+  color: #172448;
+  font-weight: 900;
+}
+
+:root.reduced-motion.bumper-panels :is(.toggle > span, .ad-switch > input + span)::after,
+:root.reduced-motion.bumper-panels .toggle > span {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bumper-panels :is(.toggle > span, .ad-switch > input + span)::after,
+  .bumper-panels .toggle > span {
+    transition: none;
+  }
+}

@@ -136,7 +136,9 @@ export function Logo({ big = false }: { big?: boolean }) {
       <span className={`logo logo--bumper ${big ? 'logo--big' : ''}`}>
         <img className="logo__mark" src={assetUrl('brand/bumper-goal-mark.webp')} alt="" />
         <bdi className="logo__wordmark">
-          {lastSpace < 0 ? name : (
+          {lastSpace < 0 ? (
+            name
+          ) : (
             <>
               {name.slice(0, lastSpace)} <span className="logo__wordmark-accent">{name.slice(lastSpace + 1)}</span>
             </>
@@ -220,9 +222,20 @@ export function RankBadge({ rank, size = 40, label = true }: { rank: Rank; size?
 export function CurrencyIcon({ currency, size = 20 }: { currency: 'coins' | 'gems'; size?: number }) {
   const fallback = currency === 'coins' ? <IconCoin size={size} /> : <IconGem size={size} />;
   return (
-    <span className="currency-icon" aria-hidden="true" style={{ '--currency-size': `${size}px` } as React.CSSProperties}>
-      {rakhtkan ? fallback : (
-        <ArtImage className="currency-icon__art" src={assetUrl(currencyPackFile(currency, 1))} size={size} fallback={fallback} />
+    <span
+      className="currency-icon"
+      aria-hidden="true"
+      style={{ '--currency-size': `${size}px` } as React.CSSProperties}
+    >
+      {rakhtkan ? (
+        fallback
+      ) : (
+        <ArtImage
+          className="currency-icon__art"
+          src={assetUrl(currencyPackFile(currency, 1))}
+          size={size}
+          fallback={fallback}
+        />
       )}
     </span>
   );
@@ -598,9 +611,35 @@ export function Toggle({
         className={`toggle ${checked ? 'toggle--on' : ''}`}
         onClick={() => onChange(!checked)}
       >
-        <span />
+        <span aria-hidden="true" />
       </button>
     </div>
+  );
+}
+
+/** Native input keeps browser touch, keyboard and accessibility behavior. */
+export function RangeInput({
+  className = '',
+  min = 0,
+  max = 100,
+  value,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'min' | 'max' | 'value'> & {
+  min?: number;
+  max?: number;
+  value: number;
+}) {
+  const progress = max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0;
+  return (
+    <input
+      {...props}
+      className={`arcade-range ${className}`}
+      type="range"
+      min={min}
+      max={max}
+      value={value}
+      style={{ ...props.style, '--range-progress': `${progress * 100}%` } as React.CSSProperties}
+    />
   );
 }
 
@@ -630,9 +669,8 @@ export function Slider({
         {label}
         <output htmlFor={id}>{format ? format(value) : formatNumber(Math.round(value * 100))}</output>
       </label>
-      <input
+      <RangeInput
         id={id}
-        type="range"
         min={min}
         max={max}
         step={step}

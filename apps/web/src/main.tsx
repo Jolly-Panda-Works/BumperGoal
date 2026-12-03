@@ -45,3 +45,5 @@ import './styles/flat-ui.css';
 import './styles/toy-menu.css';
 import './styles/arcade-panels.css';
 import './styles/arcade-layout.css';
+
+import './styles/arcade-controls.css';
