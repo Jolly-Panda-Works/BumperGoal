@@ -1,3 +1,4 @@
+import '../styles/shop.css';
 import { useDragScroll } from '../ui/useDragScroll';
 import { assetUrl } from '../game/art';
 import { useCatalogMotion } from '../ui/useCatalogMotion';
@@ -251,8 +252,10 @@ export function ShopScreen() {
                         disabled={buying !== null}
                         onClick={() => setPurchase({ kind: tab, id: item.id })}
                       >
-                        {!rakhtkan && <PriceTag price={item.price} />}
-                        <span className="shop-buy-button__label">{t('shop.buy')}</span>
+                        <span className="shop-buy-button__label">
+                          {t('shop.buy')}
+                          {!rakhtkan && <PriceTag price={item.price} />}
+                        </span>
                       </Button>
                     </>
                   )}
@@ -263,17 +266,8 @@ export function ShopScreen() {
         </div>
       )}
       {tab !== 'currency' && items.length === 0 && <p role="status">{t('shop.noResults')}</p>}
-      {!rakhtkan && (
-        <footer className="shop-rail-footer">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/home')}>
-            {t('common.back')}
-          </Button>
-          <Link className="btn btn--ghost btn--sm" to="/locker">
-            {t('nav.inventory')}
-          </Link>
-        </footer>
-      )}
       <Dialog
+        className={!rakhtkan ? 'shop-purchase-dialog' : undefined}
         open={!!purchase && !!selected}
         title={t(purchase?.kind === 'currency' ? 'shop.confirmPack' : 'shop.confirmPurchase')}
         onClose={closePurchase}

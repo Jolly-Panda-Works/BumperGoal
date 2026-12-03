@@ -936,7 +936,7 @@
   }
 }
 
-/* In the shop, the header and footer reserve only what they need. */
+/* In the shop, the header reserves its natural height. */
 .bumper-panels .shell.shell--catalog-art:has(.arcade-shop-rail) {
   display: flex !important;
   flex-direction: column;
@@ -960,7 +960,7 @@
   gap: clamp(4px, 1.5dvh, 12px);
 }
 
-.arcade-shop-rail > :is(.shop-heading, .shop-rail-footer) {
+.arcade-shop-rail > .shop-heading {
   flex: none;
 }
 
@@ -1090,18 +1090,6 @@
   color: inherit;
 }
 
-.bumper-panels .arcade-shop-rail .shop-rail-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.bumper-panels .arcade-shop-rail .shop-rail-footer .btn {
-  min-block-size: 36px;
-  padding-block: 4px;
-}
-
 @media (max-width: 720px) {
   .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-heading .tabs button {
     flex-direction: column;
@@ -1190,12 +1178,6 @@
   font-size: clamp(0.63rem, 3dvh, 0.91rem);
   white-space: normal;
   line-height: 1.15;
-}
-
-@media (max-height: 460px) {
-  .shop-screen--packs .shop-rail-footer {
-    display: none !important;
-  }
 }
 
 /* The daily calendar lays out two weeks in a landscape popup. */
@@ -1682,10 +1664,6 @@
   .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card {
     gap: 3px;
     padding: 4px;
-  }
-
-  .arcade-shop-rail:has(.shop-catalog-grid) .shop-rail-footer {
-    display: none;
   }
 
   .shop-catalog-card .shop-catalog-art {
