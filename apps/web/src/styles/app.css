@@ -103,20 +103,44 @@ a {
 }
 
 .logo--bumper {
+  --logo-navy: #102455;
   align-items: center;
-  gap: 0.22em;
+  gap: 0.18em;
+  max-inline-size: 94vw;
   direction: inherit;
-  color: #fff3cd;
-  text-shadow:
-    0 0.045em 0 #755019,
-    0 0.085em 0.12em #09162f;
+  color: #f4f8ff;
+  font-weight: 900;
+  font-size: clamp(1.25rem, 5vw, 2rem);
+  letter-spacing: normal;
+}
+
+.logo--bumper.logo--big {
+  font-size: clamp(1.35rem, min(5.1vw, 9.5dvh), 3.2rem);
 }
 
 .logo__mark {
   display: block;
   flex: none;
-  inline-size: 1.36em;
-  block-size: 1.36em;
+  inline-size: 1.7em;
+  block-size: 1.7em;
+  filter: drop-shadow(0 0.08em 0.12em #0009);
+}
+
+.logo__wordmark {
+  min-inline-size: 0;
+  padding: 0.05em 0.48em 0.12em;
+  border: 1px solid #819cd7;
+  background: linear-gradient(160deg, #324e97, var(--logo-navy) 72%);
+  clip-path: var(--arcade-cut);
+  box-shadow: inset 0 0.04em #bfd6ff60, inset 0 -0.035em #f7bd4e;
+  line-height: 1.08;
+  white-space: nowrap;
+  text-shadow: 0 0.05em #0b1531, 0 0.09em #060d21;
+}
+
+.logo__wordmark-accent {
+  color: #ffd269;
+  text-shadow: 0 0.055em #713f13, 0 0.09em #060d21;
 }
 
 .logo__flick {

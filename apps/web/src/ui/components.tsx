@@ -130,10 +130,18 @@ export function ArtImage({
 export function Logo({ big = false }: { big?: boolean }) {
   const { t } = useTranslation();
   if (!rakhtkan) {
+    const name = t('app.name');
+    const lastSpace = name.lastIndexOf(' ');
     return (
       <span className={`logo logo--bumper ${big ? 'logo--big' : ''}`}>
-        <img className="logo__mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
-        <bdi>{t('app.name')}</bdi>
+        <img className="logo__mark" src={assetUrl('brand/bumper-goal-mark.webp')} alt="" />
+        <bdi className="logo__wordmark">
+          {lastSpace < 0 ? name : (
+            <>
+              {name.slice(0, lastSpace)} <span className="logo__wordmark-accent">{name.slice(lastSpace + 1)}</span>
+            </>
+          )}
+        </bdi>
       </span>
     );
   }

@@ -28,7 +28,7 @@ writeFileSync(
     .replace(/versionName "[^"]*"/, `versionName "${version}"`),
 );
 
-const mark = fileURLToPath(new URL('../web/public/favicon.svg', import.meta.url));
+const mark = fileURLToPath(new URL('../web/public/assets/brand/bumper-goal-mark.png', import.meta.url));
 const background = '#0e1630';
 writeFileSync(
   new URL('src/main/res/values/ic_launcher_background.xml', android),
@@ -42,7 +42,7 @@ writeFileSync(
 for (const [density, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
   const iconPath = (name) => fileURLToPath(new URL(`src/main/res/mipmap-${density}/${name}.png`, android));
   for (const name of ['ic_launcher', 'ic_launcher_round']) {
-    await sharp(mark, { density: 288 }).resize(size, size).png().toFile(iconPath(name));
+    await sharp(mark).resize(size, size).png().toFile(iconPath(name));
   }
 
   // The 108 dp adaptive layer is masked to 72 dp and can shift in the launcher.
@@ -50,7 +50,7 @@ for (const [density, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xx
   const layer = (size * 108) / 48;
   const inner = Math.round((size * 66) / 48);
   const pad = Math.floor((layer - inner) / 2);
-  await sharp(mark, { density: 288 })
+  await sharp(mark)
     .resize(inner, inner)
     .extend({ top: pad, bottom: layer - inner - pad, left: pad, right: layer - inner - pad, background: '#0000' })
     .png()
