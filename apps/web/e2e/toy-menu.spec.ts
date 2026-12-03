@@ -78,9 +78,12 @@ for (const [width, height, language] of [
     }
     const modes = page.locator('.arcade-lobby__quick-mode');
     await expect(modes).toHaveCount(2);
-    for (const mode of await modes.all()) {
-      const rect = await mode.boundingBox();
-      expect(rect!.y + rect!.height).toBeLessThanOrEqual(playRect!.y);
+    const friendlyRect = (await modes.first().boundingBox())!;
+    const practiceRect = (await modes.last().boundingBox())!;
+    expect(friendlyRect.y + friendlyRect.height).toBeLessThanOrEqual(practiceRect.y);
+    expect(practiceRect.y + practiceRect.height).toBeLessThanOrEqual(playRect!.y);
+    for (const rect of [friendlyRect, practiceRect]) {
+      expect(Math.abs(rect.x + rect.width / 2 - playRect!.x - playRect!.width / 2)).toBeLessThan(2);
     }
     await modes.first().click();
     const friendly = page.getByRole('dialog');
