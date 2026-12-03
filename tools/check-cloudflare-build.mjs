@@ -33,6 +33,8 @@ for (const path of [
   'icon-512.png',
   'icon-maskable-512.png',
   'assets/brand/bumper-goal-mark.webp',
+  'assets/brand/bumper-goal-title-fa.webp',
+  'assets/brand/bumper-goal-title-en.webp',
   'assets/fonts/Mikhak-VF.woff2',
   'assets/home/toy-stadium-white.webp',
   'assets/home/toy-icons.webp',

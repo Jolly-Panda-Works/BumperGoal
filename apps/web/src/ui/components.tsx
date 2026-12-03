@@ -128,22 +128,17 @@ export function ArtImage({
 
 /** Bumper Goal uses the same badge as the browser and Android launcher. */
 export function Logo({ big = false }: { big?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!rakhtkan) {
     const name = t('app.name');
-    const lastSpace = name.lastIndexOf(' ');
+    const language = (i18n.resolvedLanguage ?? i18n.language).startsWith('fa') ? 'fa' : 'en';
     return (
-      <span className={`logo logo--bumper ${big ? 'logo--big' : ''}`}>
-        <img className="logo__mark" src={assetUrl('brand/bumper-goal-mark.webp')} alt="" />
-        <bdi className="logo__wordmark">
-          {lastSpace < 0 ? (
-            name
-          ) : (
-            <>
-              {name.slice(0, lastSpace)} <span className="logo__wordmark-accent">{name.slice(lastSpace + 1)}</span>
-            </>
-          )}
-        </bdi>
+      <span className={`logo logo--bumper ${big ? 'logo--big' : ''}`} role="img" aria-label={name}>
+        <ArtImage
+          className="logo__render"
+          src={assetUrl(`brand/bumper-goal-title-${language}.webp`)}
+          fallback={<bdi>{name}</bdi>}
+        />
       </span>
     );
   }
