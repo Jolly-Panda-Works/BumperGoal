@@ -40,6 +40,7 @@ for (const path of [
   'assets/home/toy-icons.webp',
   'assets/home/loading-stadium.webp',
   'assets/arcade/panel-skin.webp',
+  'assets/arcade/surfaces/football-scoreboard.webp',
   ...[
     'button-blue',
     'button-gold',

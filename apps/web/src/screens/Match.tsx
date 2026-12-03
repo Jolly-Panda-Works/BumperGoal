@@ -5,7 +5,7 @@ import { Navigate, useNavigate } from 'react-router';
 import { cosmetics, rulesConfig } from '@flickkick/config';
 import { profileById, type MatchEvent, type MatchState, type PlayerInfo, type Side } from '@flickkick/rules';
 import { createAIClient } from '../game/aiClient';
-import { themeOf } from '../game/art';
+import { assetUrl, themeOf } from '../game/art';
 import { GameHost } from '../game/GameHost';
 import { GoalFeedback } from '../ui/GoalFeedback';
 import { MatchController } from '../game/MatchController';
@@ -418,33 +418,45 @@ function MatchView({
 
   return (
     <div className="match" ref={rootRef}>
-      <div className={`hud ${voiceReady ? 'hud--voice' : ''}`} dir="ltr">
-        <div className="hud__board">
-          <PlayerPanel
-            player={state.players[0]}
-            mine={controller.isHuman('L')}
-            active={turnSide === 'L' && state.phase !== 'ENDED'}
-            avatarId={playerSide === 'R' ? setup.opponentAvatarId : undefined}
-            arena={setup.mode === 'online'}
-            {...voiceProps(state.players[0])}
-          />
-          <div className="hud__center">
-            <div className="hud__score" aria-live="polite">
-              <span>{formatNumber(state.score.L)}</span>
-              <span className="hud__dash">:</span>
-              <span>{formatNumber(state.score.R)}</span>
+      <div className={`hud ${!rakhtkan ? 'hud--broadcast' : ''} ${voiceReady ? 'hud--voice' : ''}`} dir="ltr">
+        <div className="hud__shell">
+          {!rakhtkan && (
+            <img
+              className="hud__frame"
+              src={assetUrl('arcade/surfaces/football-scoreboard.webp')}
+              width={1500}
+              height={163}
+              alt=""
+              draggable={false}
+            />
+          )}
+          <div className="hud__board">
+            <PlayerPanel
+              player={state.players[0]}
+              mine={controller.isHuman('L')}
+              active={turnSide === 'L' && state.phase !== 'ENDED'}
+              avatarId={playerSide === 'R' ? setup.opponentAvatarId : undefined}
+              arena={setup.mode === 'online'}
+              {...voiceProps(state.players[0])}
+            />
+            <div className="hud__center">
+              <div className="hud__score" aria-live="polite">
+                <span>{formatNumber(state.score.L)}</span>
+                <span className="hud__dash">:</span>
+                <span>{formatNumber(state.score.R)}</span>
+              </div>
+              <TurnTimer endsAt={hud.turnEndsAt} paused={hud.paused} />
             </div>
-            <TurnTimer endsAt={hud.turnEndsAt} paused={hud.paused} />
+            <PlayerPanel
+              player={state.players[1]}
+              mine={controller.isHuman('R') && !controller.isHuman('L')}
+              active={turnSide === 'R' && state.phase !== 'ENDED'}
+              right
+              avatarId={playerSide === 'L' ? setup.opponentAvatarId : undefined}
+              arena={setup.mode === 'online'}
+              {...voiceProps(state.players[1])}
+            />
           </div>
-          <PlayerPanel
-            player={state.players[1]}
-            mine={controller.isHuman('R') && !controller.isHuman('L')}
-            active={turnSide === 'R' && state.phase !== 'ENDED'}
-            right
-            avatarId={playerSide === 'L' ? setup.opponentAvatarId : undefined}
-            arena={setup.mode === 'online'}
-            {...voiceProps(state.players[1])}
-          />
         </div>
         <div className="hud__actions">
           {voiceReady && (

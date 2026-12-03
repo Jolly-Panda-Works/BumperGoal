@@ -84,7 +84,9 @@ export function matchBundle(theme: string, teamIds: string[], ballId: string, av
     ballShadeArt()?.file,
     ...avatarIds.map((id) => avatarArt(id)?.file),
     ...ui('banner_goal', 'banner_info'),
-    ...(!rakhtkan ? ['arcade/panel-skin.webp', 'arcade/icons/pause.webp'] : []),
+    ...(!rakhtkan
+      ? ['arcade/panel-skin.webp', 'arcade/icons/pause.webp', 'arcade/surfaces/football-scoreboard.webp']
+      : []),
   ]);
 }
 
