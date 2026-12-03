@@ -179,6 +179,7 @@ export function App() {
             <Route path="/play/online/search" element={<MatchmakingScreen />} />
             <Route path="/level-up" element={<LevelUpScreen />} />
             <Route path="/settings" element={fullOnly(<SettingsRoute />)} />
+            <Route path="/profile/history" element={fullOnly(<HistoryScreen />)} />
           </Route>
         }
       >
@@ -219,7 +220,15 @@ export function App() {
           <Route path="/play/online/search" element={<MatchmakingScreen />} />
           <Route path="/profile" element={fullOnly(<ProfileScreen />)} />
           <Route path="/profile/history/:kind/:matchId" element={<MatchStatsScreen />} />
-          <Route path="/profile/history" element={fullOnly(<HistoryScreen />)} />
+          <Route
+            path="/profile/history"
+            element={fullOnly(
+              <>
+                <ProfileScreen />
+                <HistoryScreen />
+              </>,
+            )}
+          />
           <Route path="/locker" element={rakhtkan ? <Navigate to="/shop" replace /> : <LockerScreen />} />
           <Route path="/league" element={<LeagueScreen />} />
           <Route path="/inventory" element={<Navigate to="/locker" replace />} />

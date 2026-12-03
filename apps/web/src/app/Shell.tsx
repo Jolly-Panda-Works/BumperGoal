@@ -67,8 +67,9 @@ export function Shell() {
         ? '/league'
         : location.pathname;
 
+  const profilePage = ['/profile', '/profile/history'].includes(location.pathname);
   const pageTitle =
-    location.pathname === '/profile'
+    profilePage
       ? 'profile.title'
       : location.pathname.startsWith('/rewards/levels')
         ? 'rewards.levelRewards'
@@ -94,7 +95,7 @@ export function Shell() {
 
   return (
     <div
-      className={`shell ${settingsPage ? 'shell--settings' : ''} ${!rakhtkan ? `shell--unified-header ${['/shop', '/locker'].includes(location.pathname) ? 'shell--catalog-art' : ''}` : ''} ${location.pathname === '/home' ? `shell--lobby ${!rakhtkan ? 'shell--stadium' : ''}` : !rakhtkan && location.pathname === '/profile' ? 'shell--profile-art' : ''}`}
+      className={`shell ${settingsPage ? 'shell--settings' : ''} ${!rakhtkan ? `shell--unified-header ${['/shop', '/locker'].includes(location.pathname) ? 'shell--catalog-art' : ''}` : ''} ${location.pathname === '/home' ? `shell--lobby ${!rakhtkan ? 'shell--stadium' : ''}` : !rakhtkan && profilePage ? 'shell--profile-art' : ''}`}
     >
       {rakhtkan ? (
         <header className="topbar">

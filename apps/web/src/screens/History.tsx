@@ -1,19 +1,19 @@
-import { popupState } from '../app/popupRoutes';
+import { usePopupReturn } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 import { matchSession } from '../services/matchSession';
 import { localOnlineEnabled, localRankedHistory } from '../services/localRanked';
 import { PanelScreen } from '../ui/components';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams, useLocation } from 'react-router';
+import { useNavigate, useParams, useLocation } from 'react-router';
 import type { Side } from '@flickkick/rules';
 import { cosmetics } from '@flickkick/config';
 import { formatNumber } from '../i18n';
 import { useLocalProfile, type LocalMatchRecord } from '../services/localProfile';
 import { connect, rpc, useOnline } from '../services/online';
 import type { MatchStatistics } from '../game/matchStatistics';
-import { Avatar, Badge, Button, Card, EmptyState, ScreenHeader, Spinner, TeamSwatch } from '../ui/components';
-import { IconHistory, IconInfo, IconUsers } from '../ui/icons';
+import { Avatar, Badge, Button, Card, Dialog, EmptyState, ScreenHeader, Spinner, TeamSwatch } from '../ui/components';
+import { IconHistory, IconUsers } from '../ui/icons';
 
 interface OnlineHistoryEntry {
   matchId: string;
@@ -159,7 +159,7 @@ const summaryTransition = (record: HistoryRecord) =>
     .map((char) => char.codePointAt(0)!.toString(16))
     .join('-');
 
-function MatchSummary({ record, detail = false }: { record: HistoryRecord; detail?: boolean }) {
+function MatchSummary({ record }: { record: HistoryRecord }) {
   const { t, i18n } = useTranslation();
   return (
     <>
@@ -174,33 +174,13 @@ function MatchSummary({ record, detail = false }: { record: HistoryRecord; detai
         <span>
           <MatchMeta record={record} />
         </span>
-        {!detail && (
-          <span className="match-record__details">
-            <IconInfo size={15} />
-            {t('stats.view')}
-          </span>
-        )}
       </div>
     </>
   );
 }
-function HistoryRow({ record }: { record: HistoryRecord }) {
-  return (
-    <li>
-      <Link
-        className="card match-record match-summary"
-        style={{ viewTransitionName: summaryTransition(record) }}
-        state={{ historyRecord: record }}
-        to={`/profile/history/${record.kind}/${encodeURIComponent(record.id)}`}
-      >
-        <MatchSummary record={record} />
-      </Link>
-    </li>
-  );
-}
 export function HistoryScreen() {
-  const location = useLocation();
   const { t } = useTranslation();
+  const { close } = usePopupReturn('/profile');
   const navigate = useNavigate();
   const { history } = useLocalProfile();
   const { status } = useOnline();
@@ -234,11 +214,10 @@ export function HistoryScreen() {
       : (online ?? []).map(fromOnline);
   const records = [...history.map(fromLocal), ...ranked].sort((a, b) => b.endedAt - a.endedAt);
   return (
-    <PanelScreen className="history-screen">
-      <ScreenHeader title={t('history.title')} onBack={() => navigate('/profile')} />
+    <Dialog open className="match-history-dialog" title={t('history.title')} onClose={close}>
       {failed ? (
         <Button onClick={() => setAttempt((value) => value + 1)}>{t('common.retry')}</Button>
-      ) : !records ? (
+      ) : status === 'online' && online === null && !records.length ? (
         <Spinner label={t('common.loading')} />
       ) : !records.length ? (
         <EmptyState
@@ -246,17 +225,21 @@ export function HistoryScreen() {
           icon={<IconHistory size={40} />}
           title={t('history.empty')}
           action={
-            <Button onClick={() => navigate('/play/ai', { state: popupState(location) })}>{t('home.playAI')}</Button>
+            <Button onClick={() => navigate('/play/ai')}>{t('home.playAI')}</Button>
           }
         />
       ) : (
         <ul className="match-history">
           {records.map((record) => (
-            <HistoryRow key={record.id} record={record} />
+            <li key={record.kind + ':' + record.id}>
+              <article className="match-record match-summary">
+                <MatchSummary record={record} />
+              </article>
+            </li>
           ))}
         </ul>
       )}
-    </PanelScreen>
+    </Dialog>
   );
 }
 
@@ -386,7 +369,7 @@ export function MatchStatsScreen() {
     <PanelScreen className="match-stats-screen">
       <ScreenHeader title={t('stats.title')} onBack={back} />
       <Card className="match-detail-summary match-summary" style={{ viewTransitionName: summaryTransition(record) }}>
-        <MatchSummary record={record} detail />
+        <MatchSummary record={record} />
       </Card>
       {!stats && (
         <p className="stats-legacy" role="status">

@@ -119,7 +119,7 @@ export function LeagueScreen() {
         <Link className="btn btn--secondary" to="/play/ai" state={rakhtkan ? undefined : popupState(location)}>
           {t('home.playAI')}
         </Link>
-        <Link className="btn btn--ghost" to="/profile/history">
+        <Link className="btn btn--ghost" to="/profile/history" state={popupState(location)}>
           {t('league.history')}
         </Link>
       </div>

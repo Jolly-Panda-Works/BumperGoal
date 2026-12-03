@@ -1840,3 +1840,31 @@
     padding-block: 0;
   }
 }
+
+.bumper-panels body .dialog.match-history-dialog {
+  inline-size: min(90vw, 740px);
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 24px);
+}
+
+.bumper-panels .match-history-dialog .dialog__body {
+  mask-image: none;
+  overscroll-behavior: contain;
+}
+
+.bumper-panels .match-history-dialog .match-history {
+  gap: 0;
+}
+
+.bumper-panels .match-history-dialog .match-record {
+  gap: clamp(4px, 1.1dvh, 10px);
+  padding: clamp(6px, 1.25dvh, 12px) 5px;
+}
+
+.bumper-panels .match-history-dialog .match-history li + li {
+  border-block-start: 1px solid #7594d230;
+}
+
+.bumper-panels .match-history-dialog .match-record:hover {
+  background: none;
+}

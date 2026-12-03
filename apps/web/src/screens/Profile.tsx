@@ -1,3 +1,4 @@
+import { popupState } from '../app/popupRoutes';
 import { FormationArt } from '../ui/FormationArt';
 import { useCatalogMotion } from '../ui/useCatalogMotion';
 import { CatalogPager } from '../ui/CatalogPager';
@@ -8,7 +9,7 @@ import { TeamCarPreview } from '../ui/TeamCarPreview';
 import { LevelStar } from '../ui/LevelStar';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router';
 import { cosmetics, progressionConfig, isFreeItem, DAILY_REWARD_CAR_ID } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
@@ -39,6 +40,7 @@ const ProfileModel = lazy(() => import('../ui/HomeCar'));
 /** F-10: profile. Local identity and practice stats; online stats arrive with the server. */
 export function ProfileScreen() {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const reaction = useCollectibleReaction();
   const profile = useLocalProfile();
@@ -161,7 +163,7 @@ export function ProfileScreen() {
             ))}
           </dl>
           <div className="profile-art__actions">
-            <Link className="cartoon-button cartoon-button--blue" to="/profile/history">
+            <Link className="cartoon-button cartoon-button--blue" to="/profile/history" state={popupState(location)}>
               <IconHistory size={38} />
               <span>{t('profile.history')}</span>
             </Link>
