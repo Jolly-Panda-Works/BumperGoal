@@ -151,6 +151,7 @@
     "team": "Player {{n}} team"
   },
   "match": {
+    "turnTimer": "Turn time remaining",
     "yourTurn": "Your turn",
     "turnOf": "{{name}}'s turn",
     "thinking": "{{name}} is thinking…",

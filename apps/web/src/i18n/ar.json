@@ -149,6 +149,7 @@
     "team": "فريق اللاعب {{n}}"
   },
   "match": {
+    "turnTimer": "الوقت المتبقي للدور",
     "yourTurn": "دورك",
     "turnOf": "دور {{name}}",
     "thinking": "{{name}} يفكر…",

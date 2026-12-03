@@ -148,11 +148,11 @@ body .team-attribute__bar i {
 body .team-attribute__bar .is-filled {
   background: #ffda27 !important;
 }
-body .hud,
-body .hud * {
+:root:not(.bumper-panels) body .hud,
+:root:not(.bumper-panels) body .hud * {
   background-image: none !important;
 }
-body .hud {
+:root:not(.bumper-panels) body .hud {
   background: #10457d !important;
 }
 body

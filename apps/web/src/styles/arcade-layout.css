@@ -537,10 +537,10 @@
 }
 
 .bumper-panels body .profile-art :is(.profile-art__identity, .profile-art__details, .profile-art__loadout) {
-  background: linear-gradient(155deg, #283c83ed, #121f55f0) !important;
+  background: none !important;
   border: 8px solid transparent !important;
   border-radius: 0;
-  border-image: var(--arcade-frame) 9% stretch !important;
+  border-image: var(--arcade-panel-card) 12% fill stretch !important;
 }
 
 .bumper-panels body .profile-art :is(.profile-art__name, .profile-art__stat, .profile-art__section-title) {
@@ -632,7 +632,7 @@
   padding: 4px clamp(4px, 1.2vw, 13px);
   border: 1px solid #5476ab;
   border-radius: 8px;
-  background: linear-gradient(175deg, #29477f, #152956 64%, #112247);
+  background: var(--arcade-button);
   box-shadow:
     inset 0 1px #b4d7fa44,
     0 2px 3px #0a1439a0;
@@ -647,12 +647,12 @@
 
 .settings-layout__nav > button[aria-pressed='true'] {
   border-color: #ffd475;
-  background: linear-gradient(150deg, #62482c, #263c77 45%, #142653);
+  background: var(--arcade-primary);
   box-shadow:
     inset 3px 0 #ffc553,
     inset -3px 0 #ffc553,
     0 0 8px #f4b73c50;
-  color: #fff0bf;
+  color: #261d37;
 }
 
 .settings-layout__nav > button:focus-visible {
@@ -675,7 +675,7 @@
   border: 1px solid #7899c8;
   border-radius: 11px;
   overflow: hidden;
-  background: linear-gradient(150deg, #223971f5, #101f46f5);
+  background: var(--arcade-panel-card) center / 100% 100% no-repeat;
   box-shadow:
     inset 0 1px #b4d7fa55,
     0 5px 16px #07102b9c;
@@ -688,7 +688,7 @@
   margin: 0;
   padding: clamp(5px, 1.5dvh, 12px) clamp(9px, 2vw, 24px);
   border-block-end: 1px solid #7693c6;
-  background: linear-gradient(180deg, #36558a, #22386c);
+  background: var(--arcade-panel-hud) center / 100% 100% no-repeat;
   font-size: clamp(0.9rem, 2.2vw, 1.25rem);
 }
 
@@ -759,41 +759,73 @@
 }
 
 .bumper-panels body .match .hud {
-  inline-size: min(86vw, 940px);
-  padding: 3px 6px;
+  inline-size: min(94vw, 1030px);
+  padding: 2px clamp(4px, 0.75vw, 9px);
+  gap: clamp(3px, 1vw, 11px);
   border: 7px solid transparent !important;
-  border-image: var(--arcade-frame) 9% stretch !important;
+  border-image: var(--arcade-panel-hud) 18% fill stretch !important;
   border-radius: 0;
-  background: linear-gradient(125deg, #16285ce8, #263d81f5, #101c4ee8) !important;
+  background: none !important;
 }
 
 .bumper-panels body .match .hud__score {
-  min-inline-size: clamp(59px, 9vw, 110px);
-  border: 1px solid #87a7efa8;
-  border-radius: 2px;
-  background: linear-gradient(155deg, #4058a9, #18244e) !important;
+  min-inline-size: 0;
+  min-block-size: clamp(26px, 6.7dvh, 44px);
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--arcade-panel-hud) center / 100% 100% no-repeat !important;
   color: #ffe89e;
   justify-content: center;
   align-items: center;
-  font-size: clamp(1.05rem, 3.65vw, 2.45rem);
+  font-size: clamp(1.45rem, min(5.2vw, 6.5dvh), 2.4rem);
   line-height: 1;
+  text-shadow: 0 2px #0e1743;
+  box-shadow: none;
 }
 
 .bumper-panels body .match .hud__dash {
   color: #a9c5ff;
 }
 
+.bumper-panels body .match .hud-player {
+  --team-line: #f27b71;
+  min-block-size: clamp(35px, 10.2dvh, 56px);
+  padding: 3px clamp(4px, 0.8vw, 10px);
+  gap: clamp(4px, 1.1vw, 12px);
+  border-radius: 0;
+  background: var(--arcade-panel-hud) center / 100% 100% no-repeat;
+  box-shadow: inset 0 -2px var(--team-line);
+}
+
+.bumper-panels body .match .hud-player--right {
+  --team-line: #71beff;
+}
+
 .bumper-panels body .match .hud-player.is-active {
-  background: linear-gradient(110deg, #476bc88c, #1b2b6240);
-  box-shadow: inset 0 -2px #ffd879 !important;
+  background: var(--arcade-panel-featured) center / 100% 100% no-repeat;
+  box-shadow: inset 0 -2px #ffd879;
+}
+
+.bumper-panels body .match .hud-player__name {
+  font-size: clamp(0.7rem, min(2.5vw, 3.8dvh), 1.05rem);
+}
+
+.bumper-panels body .match .hud-player__meta {
+  font-size: clamp(0.57rem, 2.65dvh, 0.82rem);
+}
+
+.bumper-panels body .match .hud__timer {
+  background: var(--arcade-panel-hud) center / 100% 100% no-repeat;
 }
 
 .bumper-panels body .match .hud__pause {
-  min-inline-size: 44px;
-  min-block-size: 44px;
+  min-inline-size: clamp(35px, 6vw, 46px);
+  min-block-size: clamp(35px, 6vw, 46px);
   background: var(--arcade-button) !important;
-  border: 1px solid #89a1ef !important;
-  border-radius: 2px;
+  border: 1px solid transparent !important;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .bumper-panels body .match .match-turn-notice {
@@ -808,8 +840,8 @@
   width: min(90vw, 630px);
   padding: clamp(8px, 2.2vh, 18px);
   border: 11px solid transparent;
-  border-image: var(--arcade-frame) 9% stretch;
-  background: radial-gradient(ellipse at 50% 25%, #354e9edb, #101b4cf4 85%);
+  border-image: var(--arcade-panel-modal) 12% fill stretch;
+  background: none;
 }
 
 .bumper-panels .arcade-result__ceremony > .arcade-icon {
@@ -827,7 +859,7 @@
 }
 
 .bumper-panels .arcade-matchmaking-dialog :is(.mm-player, .mm-pool) {
-  background: linear-gradient(155deg, #354f96b3, #111e50c9);
+  background: var(--arcade-panel-card) center / 100% 100% no-repeat;
   border-color: #8ca4ef78;
   border-radius: 3px;
 }
@@ -931,19 +963,11 @@
   padding: clamp(5px, 1.8dvh, 15px);
   border: 1px solid #799ed4;
   border-radius: clamp(7px, 1.5vw, 17px);
-  background: radial-gradient(ellipse at 50% 46%, #2779c4, #142f70 68%, #10255d);
+  background: var(--arcade-panel-card) center / 100% 100% no-repeat;
   box-shadow:
     inset 0 1px #b6d6f087,
     0 3px 0 #081b43;
   scroll-snap-align: start;
-}
-
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product.card:nth-child(3n + 2) {
-  background: radial-gradient(ellipse at 50% 46%, #207994, #133264 68%, #10255d);
-}
-
-.bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product.card:nth-child(3n) {
-  background: radial-gradient(ellipse at 50% 46%, #5551a9, #243068 68%, #10255d);
 }
 
 .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-product > strong {
@@ -991,7 +1015,7 @@
   gap: 4px;
   min-block-size: 40px;
   padding: 3px;
-  background: linear-gradient(#ffe69a, #ffc841 59%, #e8a321);
+  background: var(--arcade-primary);
   border-color: #ffe295;
   color: #172448;
   box-shadow:
@@ -1065,13 +1089,13 @@
   padding: clamp(3px, 1dvh, 10px);
   border: 1px solid #6b90ca;
   border-radius: clamp(5px, 1.2vw, 12px);
-  background: radial-gradient(ellipse at 50% 34%, #3064a6, #182f69 67%, #13234f);
+  background: var(--arcade-panel-card) center / 100% 100% no-repeat;
   box-shadow: inset 0 1px #b1dbff56;
   text-align: center;
 }
 
-.shop-packs__group:last-child .shop-packs__card {
-  background: radial-gradient(ellipse at 50% 34%, #275e83, #1a3265 67%, #13234f);
+.shop-packs__card:last-child {
+  background-image: var(--arcade-panel-featured);
 }
 
 .shop-packs__card .currency-pack-art {
@@ -1095,7 +1119,7 @@
   inline-size: 100%;
   min-block-size: clamp(28px, 7dvh, 42px);
   padding: 2px;
-  background: linear-gradient(#ffe69a, #ffc841 59%, #e8a321);
+  background: var(--arcade-primary);
   border-color: #ffe295;
   color: #172448;
   box-shadow:
@@ -1185,7 +1209,7 @@
   padding: 3px clamp(2px, 0.6vw, 8px);
   border: 1px solid #536eac;
   border-radius: 8px;
-  background: linear-gradient(160deg, #263c77, #17274e);
+  background: var(--arcade-panel-card) center / 100% 100% no-repeat;
   color: #f3f6ff;
   text-align: center;
   font-size: clamp(0.61rem, 2.8dvh, 0.85rem);
@@ -1193,12 +1217,12 @@
 }
 
 .daily-calendar__day.is-claimed {
-  background: #202f51;
+  background-image: var(--arcade-panel-hud);
   border-color: #506782;
 }
 
 .daily-calendar__day.is-prize {
-  background: linear-gradient(160deg, #4c413a, #25274c);
+  background-image: var(--arcade-panel-featured);
   border-color: #d3a855;
 }
 
@@ -1413,7 +1437,7 @@
   padding: clamp(5px, 1.6dvh, 15px);
   border: 1px solid #6395e0;
   border-radius: clamp(7px, 1.3vw, 15px);
-  background: linear-gradient(155deg, #224481, #0d1d49 69%);
+  background: var(--arcade-panel-card) center / 100% 100% no-repeat;
   box-shadow:
     inset 0 0 0 1px #769ae453,
     0 3px 4px #07122e80;
@@ -1535,7 +1559,7 @@
 .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-catalog-card > .badge--success {
   border: 1px solid #76bdb9;
   border-radius: 0;
-  background: linear-gradient(165deg, #2a687b, #204563 48%, #122c4e) !important;
+  background: var(--arcade-success) !important;
   clip-path: var(--arcade-cut);
   color: #ccf8e9 !important;
   font-weight: 800;

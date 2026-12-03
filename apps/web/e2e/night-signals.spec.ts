@@ -33,6 +33,9 @@ for (const [night, graphics] of [
     await expect(canvas).toHaveAttribute('data-time-of-day', night ? 'night' : 'day');
     await expect(canvas).toHaveAttribute('data-models-ready', '6');
     await expect(canvas).toHaveAttribute('data-turn-halo-count', '3');
+    await expect(page.locator('.hud-player__name')).toHaveText(['Night Driver', 'Player 2']);
+    await expect(page.locator('.hud .avatar img')).toHaveCount(2);
+    await expect(page.getByRole('timer')).toHaveText(/\d{2}:\d{2}/);
     await expect(canvas).toHaveAttribute('data-headlight-count', night ? '6' : '0');
     await expect(canvas).toHaveAttribute('data-headlight-peak', night ? '2.60' : '0.00');
     await expect(page.locator('.match-banner--timed')).toHaveCount(0);

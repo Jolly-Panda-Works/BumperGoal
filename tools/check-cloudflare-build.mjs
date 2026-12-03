@@ -41,6 +41,16 @@ for (const path of [
   'assets/home/loading-stadium.webp',
   'assets/arcade/panel-skin.webp',
   ...[
+    'button-blue',
+    'button-gold',
+    'button-red',
+    'button-teal',
+    'panel-modal',
+    'panel-card',
+    'panel-featured',
+    'panel-hud',
+  ].map((asset) => `assets/arcade/surfaces/${asset}.webp`),
+  ...[
     'formation-pitch',
     'portrait-frame',
     'slider-rail',

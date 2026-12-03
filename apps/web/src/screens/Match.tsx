@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { WorldProvider, useTrait } from 'koota/react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
-import { cosmetics, rulesConfig, teamTurnTime } from '@flickkick/config';
+import { cosmetics, rulesConfig } from '@flickkick/config';
 import { profileById, type MatchEvent, type MatchState, type PlayerInfo, type Side } from '@flickkick/rules';
 import { createAIClient } from '../game/aiClient';
 import { themeOf } from '../game/art';
@@ -411,6 +411,7 @@ function MatchView({
     return () => window.clearTimeout(timer);
   }, [state.turn.seq, state.phase, turnStatus, banner, hud.reconnecting]);
 
+  const playerSide = controller instanceof OnlineMatchController ? controller.side : 'L';
   const voiceReady = voice.status === 'ready';
   const menuPeer = voiceMenu ? voice.peers.find((p) => p.id === voiceMenu) : undefined;
   const voiceProps = (player: PlayerInfo) => voiceFor(voice, player, setVoiceMenu);
@@ -418,38 +419,45 @@ function MatchView({
   return (
     <div className="match" ref={rootRef}>
       <div className={`hud ${voiceReady ? 'hud--voice' : ''}`} dir="ltr">
-        <PlayerPanel
-          player={state.players[0]}
-          mine={controller.isHuman('L')}
-          active={turnSide === 'L' && state.phase !== 'ENDED'}
-          hud={hud}
-          {...voiceProps(state.players[0])}
-        />
-        <div className="hud__score" aria-live="polite">
-          <span>{formatNumber(state.score.L)}</span>
-          <span className="hud__dash">:</span>
-          <span>{formatNumber(state.score.R)}</span>
-        </div>
-        <PlayerPanel
-          player={state.players[1]}
-          mine={controller.isHuman('R') && !controller.isHuman('L')}
-          active={turnSide === 'R' && state.phase !== 'ENDED'}
-          hud={hud}
-          right
-          avatarId={setup.opponentAvatarId}
-          arena={setup.mode === 'online'}
-          {...voiceProps(state.players[1])}
-        />
-        {voiceReady && (
-          <MicButton
-            mic={voice.mic}
-            speaking={voice.me?.speaking ?? false}
-            onToggle={() => void voiceChat.toggleMic()}
+        <div className="hud__board">
+          <PlayerPanel
+            player={state.players[0]}
+            mine={controller.isHuman('L')}
+            active={turnSide === 'L' && state.phase !== 'ENDED'}
+            avatarId={playerSide === 'R' ? setup.opponentAvatarId : undefined}
+            arena={setup.mode === 'online'}
+            {...voiceProps(state.players[0])}
           />
-        )}
-        <IconButton label={t('match.pause')} onClick={openPause} className="hud__pause">
-          {rakhtkan ? <IconPause /> : <ArcadeIcon name="pause" />}
-        </IconButton>
+          <div className="hud__center">
+            <div className="hud__score" aria-live="polite">
+              <span>{formatNumber(state.score.L)}</span>
+              <span className="hud__dash">:</span>
+              <span>{formatNumber(state.score.R)}</span>
+            </div>
+            <TurnTimer endsAt={hud.turnEndsAt} paused={hud.paused} />
+          </div>
+          <PlayerPanel
+            player={state.players[1]}
+            mine={controller.isHuman('R') && !controller.isHuman('L')}
+            active={turnSide === 'R' && state.phase !== 'ENDED'}
+            right
+            avatarId={playerSide === 'L' ? setup.opponentAvatarId : undefined}
+            arena={setup.mode === 'online'}
+            {...voiceProps(state.players[1])}
+          />
+        </div>
+        <div className="hud__actions">
+          {voiceReady && (
+            <MicButton
+              mic={voice.mic}
+              speaking={voice.me?.speaking ?? false}
+              onToggle={() => void voiceChat.toggleMic()}
+            />
+          )}
+          <IconButton label={t('match.pause')} onClick={openPause} className="hud__pause">
+            {rakhtkan ? <IconPause /> : <ArcadeIcon name="pause" />}
+          </IconButton>
+        </div>
       </div>
       {voiceReady && voice.audioBlocked && <AudioUnlock onUnlock={() => void voiceChat.resumeAudio()} />}
       <div className="match__board">
@@ -462,17 +470,14 @@ function MatchView({
           init={{
             controller,
             ballId,
-            bottomSide: controller instanceof OnlineMatchController ? controller.side : 'L',
+            bottomSide: playerSide,
             theme: themeOf(setup.arena),
             onScreenShake: screenShake,
             onInvalidPress: (reason) =>
               showBanner(t(reason === 'not_your_disc' ? 'match.notYourDisc' : 'match.notYourTurn'), 1400),
           }}
         />
-        <GoalFeedback
-          controller={controller}
-          playerSide={controller instanceof OnlineMatchController ? controller.side : 'L'}
-        />
+        <GoalFeedback controller={controller} playerSide={playerSide} />
         {banner && banner.kind !== 'goal' && (
           <div
             key={banner.id}
@@ -567,7 +572,6 @@ function PlayerPanel({
   player,
   mine,
   active,
-  hud,
   right,
   avatarId,
   arena,
@@ -579,7 +583,6 @@ function PlayerPanel({
   player: PlayerInfo;
   mine?: boolean;
   active: boolean;
-  hud: { turnEndsAt: number | null; paused: boolean };
   right?: boolean;
   avatarId?: string;
   /** Arena opponents all show their level, automated or not. */
@@ -611,13 +614,6 @@ function PlayerPanel({
           avatar
         )}
         <VoiceBadge peer={voice ?? null} />
-        {active && (
-          <TurnTimer
-            endsAt={hud.turnEndsAt}
-            paused={hud.paused}
-            duration={teamTurnTime(player.teamId, rulesConfig.turnTimeMs)}
-          />
-        )}
       </div>
       <div className="hud-player__info">
         <bdi className="hud-player__name">{player.displayName}</bdi>
@@ -629,22 +625,27 @@ function PlayerPanel({
   );
 }
 
-function TurnTimer({ endsAt, paused, duration }: { endsAt: number | null; paused: boolean; duration: number }) {
+function TurnTimer({ endsAt, paused }: { endsAt: number | null; paused: boolean }) {
+  const { t, i18n } = useTranslation();
   const [now, setNow] = useState(() => performance.now());
   useEffect(() => {
     if (endsAt === null || paused) return;
-    const id = window.setInterval(() => setNow(performance.now()), 200);
+    setNow(performance.now());
+    const id = window.setInterval(() => setNow(performance.now()), 150);
     return () => window.clearInterval(id);
   }, [endsAt, paused]);
-  if (endsAt === null) return null;
-  const remaining = Math.max(0, endsAt - now);
-  const fraction = Math.min(1, remaining / duration);
+
+  const seconds = endsAt === null ? null : Math.max(0, Math.ceil((endsAt - now) / 1000));
+  const digits = new Intl.NumberFormat(i18n.language, { minimumIntegerDigits: 2, useGrouping: false });
+  const time = seconds === null ? '—:—' : digits.format(Math.floor(seconds / 60)) + ':' + digits.format(seconds % 60);
   return (
-    <span
-      className={`turn-timer ${remaining < 5000 ? 'is-urgent' : ''}`}
-      role="img"
-      aria-label={`${Math.ceil(remaining / 1000)}s`}
-      style={{ '--turn-progress': `${fraction * 100}%` } as React.CSSProperties}
-    />
+    <div
+      className={`hud__timer ${seconds !== null && seconds <= 5 ? 'is-urgent' : ''}`}
+      role="timer"
+      aria-label={t('match.turnTimer')}
+    >
+      <ArcadeIcon name="clock" />
+      {paused ? <span>{t('match.paused')}</span> : <bdi dir="ltr">{time}</bdi>}
+    </div>
   );
 }

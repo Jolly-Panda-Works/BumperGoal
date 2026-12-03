@@ -4,8 +4,13 @@
   --arcade-frame: url('/assets/arcade/panel-skin.webp');
   --arcade-showroom: url('/assets/arcade/garage-art.webp');
   --arcade-stadium: url('/assets/arcade/lobby-art.webp');
-  --arcade-button: linear-gradient(165deg, #3855ac, #1d347f 48%, #101e54);
-  --arcade-primary: linear-gradient(#fff1ad, #ffc554 56%, #daa12f);
+  --arcade-button: url('/assets/arcade/surfaces/button-blue.webp') center / 100% 100% no-repeat;
+  --arcade-primary: url('/assets/arcade/surfaces/button-gold.webp') center / 100% 100% no-repeat;
+  --arcade-success: url('/assets/arcade/surfaces/button-teal.webp') center / 100% 100% no-repeat;
+  --arcade-panel-card: url('/assets/arcade/surfaces/panel-card.webp');
+  --arcade-panel-modal: url('/assets/arcade/surfaces/panel-modal.webp');
+  --arcade-panel-featured: url('/assets/arcade/surfaces/panel-featured.webp');
+  --arcade-panel-hud: url('/assets/arcade/surfaces/panel-hud.webp');
   --arcade-cut: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
@@ -46,10 +51,9 @@
 .bumper-panels body :is(.admin, .dash) button,
 .bumper-panels body .toy-menu :is(.toy-control, .toy-profile) {
   background: var(--arcade-button) !important;
-  border: 1px solid var(--arcade-trim) !important;
+  border: 1px solid transparent !important;
   border-radius: 0;
   color: #f4f6ff !important;
-  clip-path: var(--arcade-cut);
   -webkit-text-stroke: 0;
 }
 
@@ -63,7 +67,7 @@
 .bumper-panels body :is(.segmented, .tabs) > button:is([aria-selected='true'], [aria-checked='true']),
 .bumper-panels body .toy-menu .toy-play {
   background: var(--arcade-primary) !important;
-  border-color: #ffe294 !important;
+  border-color: transparent !important;
   color: #261d37 !important;
 }
 
@@ -75,11 +79,9 @@
 .bumper-panels body :is(.shell, .arcade-result, .dialog-backdrop, .admin-screen) .card,
 .bumper-panels body .dialog-backdrop .dialog {
   color: #f4f6ff;
-  background:
-    linear-gradient(145deg, #293e85e8, #142355ed),
-    var(--arcade-frame) center / cover !important;
+  background: none !important;
   border: 7px solid transparent !important;
-  border-image: var(--arcade-frame) 9% stretch !important;
+  border-image: var(--arcade-panel-card) 12% fill stretch !important;
   border-radius: 0;
 }
 
@@ -89,7 +91,7 @@
 }
 
 .bumper-panels body .dialog-backdrop .dialog {
-  background: radial-gradient(ellipse at 50% 26%, #3854a2, #192a61 56%, #101b43) !important;
+  border-image-source: var(--arcade-panel-modal) !important;
   border-width: clamp(8px, 1.25vw, 15px) !important;
   padding: clamp(11px, 1.4vw, 17px);
   box-shadow: 0 20px 70px #02061ecc !important;
@@ -157,10 +159,7 @@
   min-block-size: clamp(140px, 41vh, 281px);
   border: 1px solid #536fb2;
   border-radius: 8px;
-  background:
-    radial-gradient(ellipse at 50% 32%, #526fca55, transparent 56%),
-    linear-gradient(#334b9b8c, #182758a0),
-    var(--arcade-frame) center / 100% 100%;
+  background: var(--arcade-panel-card) center / 100% 100% no-repeat;
   color: #f4f6ff;
   text-align: center;
   text-decoration: none;
@@ -169,7 +168,8 @@
 
 .arcade-mode-tile:is(:hover, :focus-visible),
 .arcade-mode-tile--featured {
-  border-color: var(--arcade-gold);
+  border-color: transparent;
+  background-image: var(--arcade-panel-featured);
 }
 
 .arcade-mode-tile .arcade-icon {

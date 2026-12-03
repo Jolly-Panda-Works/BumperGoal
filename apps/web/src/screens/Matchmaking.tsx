@@ -203,7 +203,7 @@ export function MatchmakingScreen() {
         localBot: localOnlineEnabled && phase.matchId.startsWith('local-ranked-'),
         aiProfileId: profileForLevel(profile.knownLevel).id,
         names: [profile.displayName, phase.preview.opponent.name],
-        opponentAvatarId: phase.preview.opponent.isBot ? phase.preview.opponent.avatarId : undefined,
+        opponentAvatarId: phase.preview.opponent.avatarId,
         teams: [profile.teamId, opponents[Math.floor(Math.random() * opponents.length)]!.id],
       });
       navigate('/match', { replace: true });

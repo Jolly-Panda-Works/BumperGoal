@@ -370,7 +370,6 @@ body {
 .hud {
   gap: 6px;
   padding: 10px 8px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
 }
 .hud__score {
   font-size: 1.4rem;
@@ -3037,9 +3036,6 @@ textarea,
 .settings__version {
   text-align: center;
   inline-size: 100%;
-}
-.hud.hud--voice {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
 }
 .voice-mic {
   position: relative;

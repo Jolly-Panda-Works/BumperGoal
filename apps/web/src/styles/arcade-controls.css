@@ -1,6 +1,6 @@
 .bumper-panels {
   --control-silver: linear-gradient(#f7fbff, #b0c5e1 50%, #6682b2);
-  --control-danger: linear-gradient(#a64457, #70283f 54%, #421b32);
+  --control-danger: url('/assets/arcade/surfaces/button-red.webp') center / 100% 100% no-repeat;
   --control-cut: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
 
@@ -15,7 +15,7 @@
 
 .bumper-panels body :is(.btn--danger, .dash .admin__btn--danger) {
   background: var(--control-danger) !important;
-  border-color: #e29aab !important;
+  border-color: transparent !important;
   color: #fff4f5 !important;
 }
 
