@@ -1990,3 +1990,42 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.bumper-panels .arcade-friendly-dialog > .dialog__body {
+  margin-block: 4px 0;
+  mask-image: none;
+}
+
+.arcade-friendly-dialog > .dialog__body > .field > .field__label {
+  display: none;
+}
+
+.arcade-friendly-setup {
+  grid-template-rows: auto auto;
+}
+
+.arcade-friendly-setup .form-card {
+  max-inline-size: none;
+  padding: clamp(8px, 3dvh, 16px);
+  gap: 8px;
+}
+
+.arcade-friendly-setup .field {
+  min-inline-size: 0;
+  gap: 4px;
+}
+
+.arcade-friendly-setup .local-team {
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.arcade-friendly-setup .local-team button {
+  flex-basis: 48px;
+  min-block-size: 44px;
+  padding: 2px;
+}
+
+.arcade-friendly-setup .local-team img {
+  max-inline-size: 40px;
+  max-block-size: 40px;
+}

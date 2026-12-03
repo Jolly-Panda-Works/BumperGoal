@@ -1,4 +1,4 @@
-import { PanelScreen } from '../ui/components';
+import { Dialog, PanelScreen } from '../ui/components';
 import { useDragScroll } from '../ui/useDragScroll';
 import { useState, type ReactNode } from 'react';
 import { rakhtkan } from '../services/gameVariant';
@@ -12,7 +12,7 @@ import { TeamSwatch } from '../ui/components';
 import { Button, Card, ScreenHeader } from '../ui/components';
 
 /** F-18: pass-and-play on one device. */
-export function LocalSetupScreen({ controls, embedded = false }: { controls?: ReactNode; embedded?: boolean } = {}) {
+export function LocalSetupScreen({ controls, onClose }: { controls?: ReactNode; onClose?: () => void } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const profile = useLocalProfile();
@@ -37,57 +37,71 @@ export function LocalSetupScreen({ controls, embedded = false }: { controls?: Re
   };
 
   const fields = (
-    <>
-      <Card className="form-card">
-        {([1, 0] as const).map((i) => (
-          <div className="field" key={i}>
-            <label className="field__label" htmlFor={`p${i}`}>
-              {i === 0 ? t('local.player1') : t('local.player2')}
-            </label>
-            <input
-              id={`p${i}`}
-              className="input"
-              value={names[i]}
-              maxLength={16}
-              aria-invalid={!isValidDisplayName(names[i])}
-              onChange={(e) => setNames((prev) => (i === 0 ? [e.target.value, prev[1]] : [prev[0], e.target.value]))}
-            />
-            <div
-              {...(i === 1 ? topScroll : bottomScroll)}
-              className="local-team"
-              role="radiogroup"
-              aria-label={t('local.team', { n: i + 1 })}
-            >
-              {available.map((item) => (
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={teams[i] === item.id}
-                  disabled={teams[i === 0 ? 1 : 0] === item.id}
-                  aria-label={t(`teams.${item.id}`)}
-                  className={teams[i] === item.id ? 'is-active' : ''}
-                  key={item.id}
-                  onClick={() => setTeams((prev) => (i === 0 ? [item.id, prev[1]] : [prev[0], item.id]))}
-                >
-                  <TeamSwatch teamId={item.id} size={52} />
-                </button>
-              ))}
-            </div>
-            {!isValidDisplayName(names[i]) && <small className="field__error">{t('welcome.nameInvalid')}</small>}
+    <Card className="form-card">
+      {([1, 0] as const).map((i) => (
+        <div className="field" key={i}>
+          <label className="field__label" htmlFor={`p${i}`}>
+            {i === 0 ? t('local.player1') : t('local.player2')}
+          </label>
+          <input
+            id={`p${i}`}
+            className="input"
+            value={names[i]}
+            maxLength={16}
+            aria-invalid={!isValidDisplayName(names[i])}
+            onChange={(e) => setNames((prev) => (i === 0 ? [e.target.value, prev[1]] : [prev[0], e.target.value]))}
+          />
+          <div
+            {...(i === 1 ? topScroll : bottomScroll)}
+            className="local-team"
+            role="radiogroup"
+            aria-label={t('local.team', { n: i + 1 })}
+          >
+            {available.map((item) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={teams[i] === item.id}
+                disabled={teams[i === 0 ? 1 : 0] === item.id}
+                aria-label={t(`teams.${item.id}`)}
+                className={teams[i] === item.id ? 'is-active' : ''}
+                key={item.id}
+                onClick={() => setTeams((prev) => (i === 0 ? [item.id, prev[1]] : [prev[0], item.id]))}
+              >
+                <TeamSwatch teamId={item.id} size={52} />
+              </button>
+            ))}
           </div>
-        ))}
-      </Card>
-      <Button size="lg" onClick={start} disabled={!valid}>
-        {t('local.start')}
-      </Button>
-    </>
+          {!isValidDisplayName(names[i]) && <small className="field__error">{t('welcome.nameInvalid')}</small>}
+        </div>
+      ))}
+    </Card>
   );
-  if (embedded) return <div className="local-setup arcade-friendly-setup">{fields}</div>;
+  const startButton = (
+    <Button size="lg" onClick={start} disabled={!valid}>
+      {t('local.start')}
+    </Button>
+  );
+  if (onClose) {
+    return (
+      <Dialog
+        open
+        title={t('friends.title')}
+        className="arcade-friendly-dialog"
+        onClose={onClose}
+        actions={startButton}
+      >
+        {controls}
+        <div className="arcade-friendly-setup">{fields}</div>
+      </Dialog>
+    );
+  }
   return (
     <PanelScreen className="local-setup">
       <ScreenHeader title={t(rakhtkan ? 'friends.title' : 'local.title')} onBack={() => navigate('/home')} />
       {controls}
       {fields}
+      {startButton}
     </PanelScreen>
   );
 }

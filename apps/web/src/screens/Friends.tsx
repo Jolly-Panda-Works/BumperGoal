@@ -38,16 +38,16 @@ export function FriendsScreen() {
     return (
       <>
         {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
-        <Dialog open title={t('friends.title')} className="arcade-friendly-dialog" onClose={close}>
-          {controls}
-          {mode === 'local' ? (
-            <LocalSetupScreen embedded />
-          ) : (
+        {mode === 'local' ? (
+          <LocalSetupScreen controls={controls} onClose={close} />
+        ) : (
+          <Dialog open title={t('friends.title')} className="arcade-friendly-dialog" onClose={close}>
+            {controls}
             <div className="arcade-friendly-invite">
               <InviteLobby />
             </div>
-          )}
-        </Dialog>
+          </Dialog>
+        )}
       </>
     );
   }
