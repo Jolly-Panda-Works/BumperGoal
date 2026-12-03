@@ -534,22 +534,189 @@
   margin-block-end: 8px;
 }
 
-.bumper-panels body .profile-art :is(.profile-art__identity, .profile-art__details, .profile-art__loadout) {
-  background: none !important;
-  border: 8px solid transparent !important;
-  border-radius: 0;
-  border-image: var(--arcade-panel-card) 12% fill stretch !important;
+.bumper-panels body .shell--profile-art::before {
+  background:
+    linear-gradient(100deg, #030b23b3, #07142e60 60%, #030b2359),
+    url('/assets/arcade/profile-backdrop.webp') center / cover;
 }
 
-.bumper-panels body .profile-art :is(.profile-art__name, .profile-art__stat, .profile-art__section-title) {
-  background: var(--arcade-button) !important;
-  border: 1px solid #89a1ee70 !important;
-  border-radius: 3px;
+.bumper-panels body .profile-art .profile-art__layout {
+  align-items: center;
+  min-block-size: 0;
+  gap: clamp(12px, 4vw, 66px);
+}
+
+.bumper-panels body .profile-art :is(.profile-art__identity, .profile-art__details, .profile-art__name, .profile-art__stat, .profile-art__section-title) {
+  background: none !important;
+  border: 0 !important;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+.bumper-panels body .profile-art :is(.profile-art__identity, .profile-art__details) {
+  padding: clamp(4px, 1.4vw, 22px);
+  gap: clamp(5px, 1.7dvh, 16px);
+}
+
+.bumper-panels body .profile-art .profile-art__avatar {
+  inline-size: clamp(66px, 24dvh, 180px);
+  block-size: auto;
+  aspect-ratio: 100 / 114;
+}
+
+.bumper-panels body .profile-art .profile-art__name {
+  inline-size: auto;
+  max-inline-size: 100%;
+  padding: 0;
+  gap: 4px;
+}
+
+.bumper-panels body .profile-art .profile-art__name h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.bumper-panels body .profile-art .profile-art__experience {
+  min-block-size: 0;
+  gap: clamp(6px, 2vw, 17px);
+  direction: inherit;
+}
+
+.bumper-panels body .profile-art .profile-art__experience .progress {
+  --profile-xp-art: url('/assets/arcade/profile-xp.webp');
+  position: relative;
+  isolation: isolate;
+  block-size: clamp(10px, 2.5dvh, 23px);
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  box-shadow: none;
+}
+
+.bumper-panels body .profile-art .profile-art__experience .progress::before,
+.bumper-panels body .profile-art .profile-art__experience .progress__fill {
+  border: 0;
+  border-image: var(--profile-xp-art) 30% 10% fill / 4px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.bumper-panels body .profile-art .profile-art__experience .progress::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: brightness(0.3) saturate(0.5);
+}
+
+.bumper-panels body .profile-art .profile-art__level {
+  inline-size: clamp(32px, 8dvh, 65px);
+  block-size: clamp(32px, 8dvh, 65px);
+}
+
+.bumper-panels body .profile-art .profile-art__league {
+  inline-size: auto;
+  min-block-size: 0;
+  display: flex !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.bumper-panels body .profile-art .profile-art__league .rank-badge img {
+  inline-size: clamp(32px, 6dvh, 56px);
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.bumper-panels body .profile-art .profile-art__stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-block-size: 0;
+  gap: clamp(8px, 3dvh, 30px) clamp(5px, 1vw, 16px);
+}
+
+.bumper-panels body .profile-art .profile-art__stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 4px;
+  min-block-size: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.bumper-panels body .profile-art .profile-art__stat dt {
+  min-block-size: 2.3em;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.72rem, 1.15vw, 1.1rem);
+}
+
+.bumper-panels body .profile-art .profile-art__stat dd {
+  margin: 0;
+  color: #ffdb78;
+  font-size: clamp(1.05rem, 4.9dvh, 2.7rem);
+  line-height: 1;
 }
 
 .bumper-panels .profile-art__stat-icon .arcade-icon {
-  inline-size: clamp(24px, 6vh, 52px);
-  block-size: clamp(24px, 6vh, 52px);
+  inline-size: clamp(23px, 5.5dvh, 48px);
+  block-size: clamp(23px, 5.5dvh, 48px);
+}
+
+.bumper-panels body .profile-art .profile-art__actions .cartoon-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-block-size: clamp(38px, 7dvh, 57px);
+  gap: 7px;
+  padding: 2px 5px;
+  border: 6px solid transparent !important;
+  border-image: url('/assets/arcade/lobby-status-frame.webp') 32% 8% fill stretch !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-size: clamp(0.75rem, 1.5vw, 1.15rem);
+}
+
+.bumper-panels body:has(.shell--profile-art) > .stadium-wallet--shared > a {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .bumper-panels body .profile-art .profile-art__layout {
+    padding-block: 0;
+  }
+
+  .bumper-panels body .profile-art .profile-art__identity {
+    gap: 4px;
+  }
+
+  .bumper-panels body .profile-art .profile-art__avatar {
+    inline-size: clamp(58px, 20dvh, 90px);
+  }
+
+  .bumper-panels body .profile-art .profile-art__code {
+    padding-block: 0;
+  }
+
+  .bumper-panels body .profile-art .profile-art__league {
+    font-size: 1rem;
+  }
+
+  .bumper-panels body .profile-art .profile-art__section-title {
+    padding-block: 0;
+    font-size: 1.2rem;
+  }
+
+  .bumper-panels body .profile-art .profile-art__actions .cartoon-button {
+    min-height: 38px;
+  }
 }
 
 .bumper-panels .league-screen {

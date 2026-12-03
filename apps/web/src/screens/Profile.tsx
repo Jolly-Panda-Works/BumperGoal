@@ -113,7 +113,7 @@ export function ProfileScreen() {
             </Link>
             <div>
               <ProgressBar
-                value={xp.current}
+                value={xp.needed ? xp.current : 1}
                 max={xp.needed || 1}
                 label={t('profile.xp', { current: formatNumber(xp.current), needed: formatNumber(xp.needed) })}
               />
@@ -160,31 +160,6 @@ export function ProfileScreen() {
               </div>
             ))}
           </dl>
-          <section className="profile-art__loadout" aria-labelledby="profile-loadout-title">
-            <h2 id="profile-loadout-title" className="profile-art__section-title">
-              {t('profile.activeLoadout')}
-            </h2>
-            <div className="profile-art__equipment">
-              {(['teams', 'balls', 'formations'] as const).map((kind) => {
-                const id = kind === 'teams' ? profile.teamId : kind === 'balls' ? profile.ballId : profile.formationId;
-                return (
-                  <Link key={kind} to={`/locker?tab=${kind}`} title={t(`${kind}.${id}`)}>
-                    {kind === 'balls' ? (
-                      <span className="profile-art__ball">
-                        <BallPreview ballId={id} size={90} />
-                        <Suspense fallback={null}>
-                          <ProfileModel model={`ball:${id}`} />
-                        </Suspense>
-                      </span>
-                    ) : (
-                      <ItemPreview kind={kind} id={id} />
-                    )}
-                    <span>{t(`shop.tabs.${kind}`)}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
           <div className="profile-art__actions">
             <Link className="cartoon-button cartoon-button--blue" to="/profile/history">
               <IconHistory size={38} />
