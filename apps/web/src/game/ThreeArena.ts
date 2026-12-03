@@ -522,9 +522,9 @@ export class ThreeArena {
         headingRoot.add(turnHalo);
         headingRoot.rotation.y = kickoffCarHeading(entity.get(Team)!.side, this.orientation);
         driveRig = this.driveEffects.rig(headingRoot);
-        this.signals.attach(entity.get(BodyRef)!.index, headingRoot);
         chassis = new THREE.Group();
         headingRoot.add(chassis);
+        this.signals.attach(entity.get(BodyRef)!.index, chassis);
         const modelRoot = chassis;
         // A lit 3D car remains available while the supplied model streams in.
         const fallback = new THREE.Group();

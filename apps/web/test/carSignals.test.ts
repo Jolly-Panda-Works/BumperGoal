@@ -30,12 +30,20 @@ it('keeps low beams on at night and smoothly boosts them as the car moves', () =
   expect(rig.headlights.children).toHaveLength(6);
   expect(left.light.position.x).toBeLessThan(0);
   expect(right.light.position.x).toBeGreaterThan(0);
-  for (const { beam, light } of rig.lamps) {
-    expect(light).toBeInstanceOf(THREE.SpotLight);
-    expect(light.target.position.x).toBe(light.position.x);
-    expect(beam.position.x).toBe(light.position.x);
-    expect(beam.position.z - beam.scale.y / 2).toBeCloseTo(light.position.z);
-  }
+  const expectBeamAnchors = () => {
+    for (const { beam, light } of rig.lamps) {
+      expect(light).toBeInstanceOf(THREE.SpotLight);
+      expect(light.position.y).toBeGreaterThan(0.2);
+      beam.updateMatrix();
+      const lens = new THREE.Vector3(0, 0.5, 0).applyMatrix4(beam.matrix);
+      const turf = new THREE.Vector3(0, -0.5, 0).applyMatrix4(beam.matrix);
+      expect(lens.distanceTo(light.position)).toBeLessThan(1e-6);
+      expect(turf.distanceTo(light.target.position)).toBeLessThan(1e-6);
+      expect(turf.y).toBeLessThan(0.02);
+      expect(turf.z).toBeGreaterThan(lens.z);
+    }
+  };
+  expectBeamAnchors();
   const idle = left.light.intensity;
   expect(effects.headlightCount).toBe(1);
   expect(rig.headlights.visible).toBe(true);
@@ -48,6 +56,7 @@ it('keeps low beams on at night and smoothly boosts them as the car moves', () =
   const peak = left.light.intensity;
   expect(peak).toBeGreaterThan(ramping);
   expect(right.light.intensity).toBe(peak);
+  expectBeamAnchors();
   effects.sample(0, 0, 170, false);
   expect(left.light.intensity).toBeLessThan(peak);
   expect(left.light.intensity).toBeGreaterThan(idle);

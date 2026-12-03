@@ -48,9 +48,8 @@ export class CarSignals {
 
   private makeHeadlight(group: THREE.Group, x: number): Headlight {
     const light = new THREE.SpotLight(0xffebad, 0, 5, Math.PI / 13, 0.82, 2);
-    light.position.set(x, 0.255, 0.705);
-    light.target.position.set(x, 0, 2.9);
-    // Keep each lamp projection visible even where mobile shading is simplified.
+    light.position.set(x, 0.255, 0.72);
+    // Keep the sloped beam visible even where mobile shading is simplified.
     const beam = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({
@@ -62,9 +61,7 @@ export class CarSignals {
         toneMapped: false,
       }),
     );
-    beam.name = 'headlight-ground-beam';
-    beam.rotation.x = -Math.PI / 2;
-    beam.position.set(x, 0.016, light.position.z);
+    beam.name = 'headlight-beam';
     group.add(light, light.target, beam);
     return { beam, light };
   }
@@ -94,8 +91,14 @@ export class CarSignals {
     for (const { beam, light } of rig.lamps) {
       light.intensity = this.night ? 1.3 + 5 * boost : 0;
       beam.material.opacity = 0.28 + 0.47 * boost;
-      beam.scale.set(0.52 + 0.14 * boost, 2.05 + 2.3 * boost, 1);
-      beam.position.z = light.position.z + beam.scale.y / 2;
+      const reach = 2.05 + 2.3 * boost;
+      const landingHeight = 0.016;
+      const drop = light.position.y - landingHeight;
+      // Texture +Y is the narrow end. Keep it fixed at the lens as the beam lengthens.
+      beam.rotation.x = -Math.PI / 2 + Math.atan2(drop, reach);
+      beam.scale.set(0.52 + 0.14 * boost, Math.hypot(reach, drop), 1);
+      beam.position.set(light.position.x, (light.position.y + landingHeight) / 2, light.position.z + reach / 2);
+      light.target.position.set(light.position.x, landingHeight, light.position.z + reach);
     }
   }
 

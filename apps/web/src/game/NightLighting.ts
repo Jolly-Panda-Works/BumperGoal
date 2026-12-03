@@ -36,7 +36,7 @@ export function headlightBeamTexture(): THREE.DataTexture {
     const spread = THREE.MathUtils.lerp(0.26, 0.98, distance);
     const edge = 1 - THREE.MathUtils.smoothstep(Math.abs(x) / spread, 0.35, 1);
     const falloff = 1 - THREE.MathUtils.smoothstep(distance, 0.1, 1);
-    return edge * falloff * THREE.MathUtils.smoothstep(distance, 0, 0.08);
+    return edge * falloff * THREE.MathUtils.lerp(0.4, 1, THREE.MathUtils.smoothstep(distance, 0, 0.04));
   });
 }
 
