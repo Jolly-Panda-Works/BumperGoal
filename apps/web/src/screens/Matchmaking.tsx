@@ -274,13 +274,7 @@ export function MatchmakingScreen() {
     return (
       <>
         {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
-        <Dialog
-          open
-          title={t('mm.title')}
-          className="arcade-matchmaking-dialog"
-          closeLabel={t('common.cancel')}
-          onClose={cancel}
-        >
+        <Dialog open title={t('mm.title')} className="arcade-matchmaking-dialog" onClose={cancel}>
           {stage}
         </Dialog>
       </>

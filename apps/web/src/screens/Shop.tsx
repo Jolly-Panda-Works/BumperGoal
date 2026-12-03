@@ -1,6 +1,5 @@
 import '../styles/shop.css';
 import { useDragScroll } from '../ui/useDragScroll';
-import { assetUrl } from '../game/art';
 import { useCatalogMotion } from '../ui/useCatalogMotion';
 import { rakhtkan } from '../services/gameVariant';
 import { activateEquipment, equipmentState } from '../services/equipment';
@@ -10,25 +9,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../i18n';
-import { carModelForTeam, cosmetics } from '@flickkick/config';
+import { cosmetics } from '@flickkick/config';
 import { IconCar, IconPacks, IconBall, IconFormation } from '../ui/icons';
 import { CurrencyPackArt } from '../ui/CurrencyPackArt';
 import { claimLocalPack, ownsLocal, purchaseLocal, useLocalInventory } from '../services/localInventory';
-import {
-  ArtImage,
-  Avatar,
-  Badge,
-  BallPreview,
-  Button,
-  Card,
-  Dialog,
-  CurrencyIcon,
-  PriceTag,
-  ScreenHeader,
-  Tabs,
-} from '../ui/components';
+import { Avatar, Badge, Button, Card, Dialog, CurrencyIcon, PriceTag, ScreenHeader, Tabs } from '../ui/components';
 import { TeamAttributes } from '../ui/TeamAttributes';
-import { ItemPreview } from './Profile';
+import { CatalogItemArt, ItemPreview } from './Profile';
 import { claimPack, getOnline, purchaseItem, useOnline } from '../services/online';
 import { toast } from '../ui/toast';
 import { ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
@@ -306,23 +293,4 @@ export function ShopScreen() {
 
 function ShopActions({ children }: { children: ReactNode }) {
   return rakhtkan ? <div className="shop-product__actions">{children}</div> : <>{children}</>;
-}
-
-function CatalogItemArt({ kind, id }: { kind: Exclude<Tab, 'currency'>; id: string }) {
-  return (
-    <div className={`shop-catalog-art shop-catalog-art--${kind}`}>
-      {kind === 'teams' ? (
-        <ArtImage
-          src={assetUrl(`arcade/catalog/${carModelForTeam(id)}.webp`)}
-          fallback={<ItemPreview kind={kind} id={id} />}
-        />
-      ) : kind === 'balls' ? (
-        <ArtImage src={assetUrl(`arcade/catalog/${id}.webp`)} fallback={<BallPreview ballId={id} size={160} />} />
-      ) : kind === 'avatars' ? (
-        <Avatar id={id} size={160} />
-      ) : (
-        <ItemPreview kind={kind} id={id} />
-      )}
-    </div>
-  );
 }

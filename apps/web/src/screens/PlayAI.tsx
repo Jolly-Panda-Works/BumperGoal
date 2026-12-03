@@ -31,7 +31,6 @@ export function PlayAIScreen() {
         open
         title={t('ai.title')}
         className="arcade-mode-dialog arcade-arenas"
-        closeLabel={t('common.back')}
         onClose={close}
         actions={<Button onClick={start}>{t('ai.start')}</Button>}
       >

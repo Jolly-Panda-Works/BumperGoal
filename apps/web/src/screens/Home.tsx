@@ -10,7 +10,7 @@ import { CurrencyIcon, Dialog } from '../ui/components';
 import { useLocalInventory } from '../services/localInventory';
 import { useOnline } from '../services/online';
 import { BootScreen } from '../ui/BootScreen';
-import { ArcadeIcon, type ArcadeIconName } from '../ui/ArcadeIcon';
+import { ArcadeIcon } from '../ui/ArcadeIcon';
 import { DailyRewardContent } from './Rewards';
 import { popupState } from '../app/popupRoutes';
 import HomeCar from '../ui/HomeCar';
@@ -20,7 +20,6 @@ export function HomeScreen() {
   const { t } = useTranslation();
   const location = useLocation();
   const profile = useLocalProfile();
-  const [friendly, setFriendly] = useState(false);
   const [daily, setDaily] = useState(false);
   const inventory = useLocalInventory();
   const server = useOnline();
@@ -38,10 +37,6 @@ export function HomeScreen() {
     const timer = window.setTimeout(() => setShown(model), 180);
     return () => window.clearTimeout(timer);
   }, [model, progress]);
-  const friendlyModes: { to: string; icon: ArcadeIconName; title: string; desc: string }[] = [
-    { to: '/play/local', icon: 'friendly', title: t('friends.sameDevice'), desc: t('home.local2pDesc') },
-    { to: '/play/local?tab=invite', icon: 'invite', title: t('friends.invite'), desc: t('home.inviteDesc') },
-  ];
   return (
     <div className="screen home stadium-home toy-menu arcade-lobby">
       {loading && <BootScreen stage="lobby" progress={progress} />}
@@ -102,15 +97,15 @@ export function HomeScreen() {
         <nav className="toy-menu__bottom" aria-label={t('nav.main')}>
           <div className="arcade-lobby__primary-actions">
             <div className="arcade-lobby__quick-modes">
-              <button
+              <Link
                 className="toy-control arcade-lobby__quick-mode"
-                type="button"
+                to="/play/local"
+                state={popupState(location)}
                 aria-label={t('home.friendlyMode')}
                 aria-haspopup="dialog"
-                onClick={() => setFriendly(true)}
               >
                 <ArcadeIcon name="friendly" />
-              </button>
+              </Link>
               <Link
                 className="toy-control arcade-lobby__quick-mode"
                 to="/play/ai"
@@ -124,6 +119,8 @@ export function HomeScreen() {
             <Link
               className="toy-control toy-play"
               to={restrictedDebugModes ? '/play/local' : '/league'}
+              state={restrictedDebugModes ? popupState(location) : undefined}
+              aria-haspopup={restrictedDebugModes ? 'dialog' : undefined}
               aria-label={t('home.startMatch')}
             >
               <ArcadeIcon name="lobby-play" />
@@ -168,30 +165,8 @@ export function HomeScreen() {
         </nav>
       </div>
       <Dialog
-        open={friendly}
-        title={t('friends.title')}
-        closeLabel={t('common.back')}
-        className="arcade-mode-dialog"
-        onClose={() => setFriendly(false)}
-      >
-        <div className="arcade-mode-grid" data-count={friendlyModes.length}>
-          {friendlyModes.map((mode, index) => (
-            <Link
-              key={mode.to}
-              className={`arcade-mode-tile ${index === 0 ? 'arcade-mode-tile--featured' : ''}`}
-              to={mode.to}
-            >
-              <ArcadeIcon name={mode.icon} />
-              <strong>{mode.title}</strong>
-              <small>{mode.desc}</small>
-            </Link>
-          ))}
-        </div>
-      </Dialog>
-      <Dialog
         open={daily}
         title={t('rewards.daily')}
-        closeLabel={t('common.back')}
         className="arcade-daily-dialog daily-calendar-dialog"
         onClose={() => setDaily(false)}
       >

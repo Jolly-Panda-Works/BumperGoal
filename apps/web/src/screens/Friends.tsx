@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { usePopupReturn } from '../app/popupRoutes';
 import { LocalSetupScreen } from './LocalSetup';
 import { Button, Card, Dialog, PanelScreen, ScreenHeader, Segmented } from '../ui/components';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
@@ -16,19 +17,40 @@ import { useLocalProfile } from '../services/localProfile';
 export function FriendsScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { close, overPage } = usePopupReturn('/home');
   const [params, setParams] = useSearchParams();
   const mode = params.get('tab') === 'invite' ? 'invite' : 'local';
   const controls = (
     <Segmented
       label={t('friends.title')}
       value={mode}
-      onChange={(next) => setParams(next === 'invite' ? { tab: 'invite' } : {}, { replace: true })}
+      onChange={(next) =>
+        setParams(next === 'invite' ? { tab: 'invite' } : {}, { replace: true, state: location.state })
+      }
       options={[
         { value: 'local', label: t('friends.sameDevice') },
         { value: 'invite', label: t('friends.invite') },
       ]}
     />
   );
+  if (!rakhtkan) {
+    return (
+      <>
+        {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
+        <Dialog open title={t('friends.title')} className="arcade-friendly-dialog" onClose={close}>
+          {controls}
+          {mode === 'local' ? (
+            <LocalSetupScreen embedded />
+          ) : (
+            <div className="arcade-friendly-invite">
+              <InviteLobby />
+            </div>
+          )}
+        </Dialog>
+      </>
+    );
+  }
   return mode === 'local' ? (
     <LocalSetupScreen controls={controls} />
   ) : (
@@ -249,7 +271,6 @@ function InviteLobby() {
           open={!!invitation}
           title={t('friends.invite')}
           className="arcade-invite-dialog"
-          closeLabel={t('common.cancel')}
           onClose={() => void cancelInvitation()}
         >
           <div className="arcade-invite-layout">

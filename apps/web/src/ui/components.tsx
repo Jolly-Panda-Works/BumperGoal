@@ -302,7 +302,6 @@ export function Dialog({
   dismissible = true,
   messageTone,
   className = '',
-  closeLabel,
 }: {
   open: boolean;
   title: string;
@@ -312,7 +311,6 @@ export function Dialog({
   dismissible?: boolean;
   messageTone?: MessageTone;
   className?: string;
-  closeLabel?: string;
 }) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -389,16 +387,11 @@ export function Dialog({
       <div className={`dialog ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref}>
         <div className="dialog__header">
           <h2 id={titleId}>{shown.title}</h2>
-          {dismissible &&
-            (closeLabel ? (
-              <Button variant="secondary" onClick={() => closeRef.current()}>
-                {closeLabel}
-              </Button>
-            ) : (
-              <IconButton label={t('common.close')} onClick={() => closeRef.current()}>
-                <IconClose />
-              </IconButton>
-            ))}
+          {dismissible && (
+            <IconButton label={t('common.close')} onClick={() => closeRef.current()}>
+              <IconClose />
+            </IconButton>
+          )}
         </div>
         {shown.children && <div className="dialog__body">{shown.children}</div>}
         {shown.actions && <div className="dialog__actions">{shown.actions}</div>}

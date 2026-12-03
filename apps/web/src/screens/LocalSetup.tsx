@@ -12,7 +12,7 @@ import { TeamSwatch } from '../ui/components';
 import { Button, Card, ScreenHeader } from '../ui/components';
 
 /** F-18: pass-and-play on one device. */
-export function LocalSetupScreen({ controls }: { controls?: ReactNode } = {}) {
+export function LocalSetupScreen({ controls, embedded = false }: { controls?: ReactNode; embedded?: boolean } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const profile = useLocalProfile();
@@ -36,10 +36,8 @@ export function LocalSetupScreen({ controls }: { controls?: ReactNode } = {}) {
     navigate('/match');
   };
 
-  return (
-    <PanelScreen className="local-setup">
-      <ScreenHeader title={t(rakhtkan ? 'friends.title' : 'local.title')} onBack={() => navigate('/home')} />
-      {controls}
+  const fields = (
+    <>
       <Card className="form-card">
         {([1, 0] as const).map((i) => (
           <div className="field" key={i}>
@@ -82,6 +80,14 @@ export function LocalSetupScreen({ controls }: { controls?: ReactNode } = {}) {
       <Button size="lg" onClick={start} disabled={!valid}>
         {t('local.start')}
       </Button>
+    </>
+  );
+  if (embedded) return <div className="local-setup arcade-friendly-setup">{fields}</div>;
+  return (
+    <PanelScreen className="local-setup">
+      <ScreenHeader title={t(rakhtkan ? 'friends.title' : 'local.title')} onBack={() => navigate('/home')} />
+      {controls}
+      {fields}
     </PanelScreen>
   );
 }

@@ -417,120 +417,6 @@
   block-size: clamp(21px, 5vh, 38px);
 }
 
-.bumper-panels .catalog-art .catalog-viewport.arcade-catalog-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
-  align-items: start;
-  gap: clamp(8px, 1.6vw, 20px);
-}
-
-.arcade-catalog-feature {
-  display: grid;
-  align-content: end;
-  min-inline-size: 0;
-  min-block-size: clamp(152px, 46vh, 380px);
-  padding: 9px;
-  border: 8px solid transparent;
-  border-image: var(--arcade-frame) 9% stretch;
-  background:
-    linear-gradient(0deg, #0c174be5, transparent 75%),
-    var(--arcade-showroom) center / cover;
-}
-
-.arcade-catalog-feature__art {
-  display: grid;
-  place-items: center;
-  block-size: clamp(94px, 34vh, 275px);
-}
-
-.bumper-panels .arcade-catalog-feature__art > * {
-  inline-size: 94% !important;
-  block-size: 100% !important;
-  object-fit: contain;
-  max-inline-size: 340px;
-}
-
-.bumper-panels .arcade-catalog-feature__art .team-car-preview img {
-  transform: none;
-  max-block-size: 100%;
-}
-
-.arcade-catalog-feature__label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  padding: 4px;
-  color: #eef4ff;
-  overflow-wrap: anywhere;
-}
-
-.arcade-catalog-feature__label .team-attributes {
-  flex-basis: 100%;
-}
-
-.bumper-panels .shell--catalog-art .arcade-catalog-layout .shop-products {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: auto;
-  gap: clamp(6px, 1vw, 13px);
-  padding: 0;
-  direction: inherit;
-}
-
-.bumper-panels .shell--catalog-art .arcade-catalog-layout .shop-product.card {
-  grid-template-rows: clamp(56px, 17vh, 145px) auto auto auto;
-  gap: 2px;
-  padding: clamp(3px, 0.9vh, 8px);
-}
-
-.arcade-catalog-select {
-  display: grid;
-  place-items: center;
-  grid-column: 1/-1;
-  inline-size: 100%;
-  block-size: 100%;
-  min-block-size: 44px;
-  padding: 0;
-  border: 1px solid #8099ed45;
-  border-radius: 3px;
-  background: #12306665;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.arcade-catalog-select[aria-pressed='true'] {
-  border-color: #ffce70;
-  background: #405ca790;
-}
-
-.bumper-panels .arcade-catalog-select > * {
-  inline-size: 100% !important;
-  block-size: 100% !important;
-  max-inline-size: 100%;
-  object-fit: contain;
-}
-
-.bumper-panels .arcade-catalog-select .team-car-preview img {
-  transform: none;
-}
-
-.bumper-panels .arcade-catalog-layout .shop-product :is(.btn, .badge) {
-  min-block-size: 44px;
-}
-
-.bumper-panels .arcade-catalog-layout .shop-product > strong {
-  font-size: clamp(0.74rem, 1.5vw, 1rem);
-  min-block-size: 0;
-}
-
-.bumper-panels .arcade-catalog-layout .shop-product > strong,
-.bumper-panels .arcade-catalog-layout .shop-product > .price {
-  color: #eef4ff;
-  background: #203769;
-  border-color: #829ce050;
-}
-
 .bumper-panels .profile-art > .screen-header {
   margin-block-end: 8px;
 }
@@ -2045,4 +1931,62 @@
 
 .bumper-panels .locker-screen .catalog-viewport {
   margin-inline: 0;
+}
+
+.bumper-panels .arcade-friendly-dialog {
+  width: min(680px, calc(100vw - 24px));
+}
+
+.arcade-friendly-setup {
+  display: grid;
+  gap: 8px;
+}
+
+.arcade-friendly-setup .form-card,
+.arcade-friendly-invite {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.arcade-friendly-invite > :not(.friend-invitation) {
+  grid-column: 1 / -1;
+}
+
+.arcade-friendly-dialog .segmented {
+  margin-block-end: 8px;
+}
+
+@media (orientation: landscape) {
+  .bumper-panels .shell--catalog-art .screen.arcade-shop-rail {
+    display: grid;
+    grid-template-columns: clamp(94px, 14vw, 220px) minmax(0, 1fr);
+    grid-template-areas: 'tabs items';
+    direction: ltr;
+  }
+
+  .bumper-panels [dir='rtl'] .screen.arcade-shop-rail > * {
+    direction: rtl;
+  }
+
+  .bumper-panels .shell--catalog-art .arcade-shop-rail > .shop-heading {
+    grid-area: tabs;
+    min-inline-size: 0;
+  }
+
+  .bumper-panels .shell--catalog-art .arcade-shop-rail > :is(.catalog-viewport, .shop-packs) {
+    grid-area: items;
+    min-inline-size: 0;
+  }
+
+  .bumper-panels .shell--catalog-art .arcade-shop-rail .shop-heading .tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 430px) and (orientation: portrait) {
+  .arcade-friendly-setup .form-card,
+  .arcade-friendly-invite {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

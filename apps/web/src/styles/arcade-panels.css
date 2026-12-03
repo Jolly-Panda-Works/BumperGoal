@@ -47,7 +47,7 @@
 
 .bumper-panels body :is(.btn, .icon-btn, .cartoon-button),
 .bumper-panels body :is(.segmented, .tabs, .avatar-choices, .local-team, .settings-layout__nav) > button,
-.bumper-panels body :is(.voice-reason, .voice-unlock, .arcade-catalog-select),
+.bumper-panels body :is(.voice-reason, .voice-unlock),
 .bumper-panels body :is(.admin, .dash) button,
 .bumper-panels body .toy-menu :is(.toy-control, .toy-profile) {
   background: var(--arcade-button) !important;

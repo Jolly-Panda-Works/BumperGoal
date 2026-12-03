@@ -191,6 +191,7 @@ export function App() {
               </FirstRunGate>
             }
           >
+            <Route path="/play/local" element={<FriendsScreen />} />
             <Route path="/play/ai" element={<PlayAIScreen />} />
             <Route path="/play/online" element={unrestrictedMode(<OnlineScreen />)} />
             <Route path="/play/online/search" element={unrestrictedMode(<MatchmakingScreen />)} />
@@ -211,6 +212,16 @@ export function App() {
           />
         )}
         <Route path="/admin" element={<Suspense fallback={<Spinner />}>{fullOnly(<AdminScreen />)}</Suspense>} />
+        {!rakhtkan && (
+          <Route
+            path="/play/local"
+            element={
+              <FirstRunGate>
+                <FriendsScreen />
+              </FirstRunGate>
+            }
+          />
+        )}
         <Route path="/welcome" element={<WelcomeScreen />} />
         <Route path="/tutorial" element={fullOnly(unrestrictedMode(<TutorialScreen />))} />
         <Route path="/match" element={<MatchRoute />} />
@@ -232,7 +243,7 @@ export function App() {
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={rakhtkan ? <RakhtkanHome /> : <HomeScreen />} />
           <Route path="/play/ai" element={fullOnly(<PlayAIScreen />)} />
-          <Route path="/play/local" element={<FriendsScreen />} />
+          {rakhtkan && <Route path="/play/local" element={<FriendsScreen />} />}
           <Route path="/play/online" element={unrestrictedMode(<OnlineScreen />)} />
           <Route path="/play/online/search" element={unrestrictedMode(<MatchmakingScreen />)} />
           <Route path="/profile" element={fullOnly(<ProfileScreen />)} />

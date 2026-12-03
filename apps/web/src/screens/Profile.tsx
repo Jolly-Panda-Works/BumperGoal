@@ -1,7 +1,7 @@
 import { popupState } from '../app/popupRoutes';
 import { FormationArt } from '../ui/FormationArt';
-import { useCatalogMotion } from '../ui/useCatalogMotion';
-import { CatalogPager } from '../ui/CatalogPager';
+import { useDragScroll } from '../ui/useDragScroll';
+import { assetUrl } from '../game/art';
 import { ShieldAvatar } from '../ui/ShieldAvatar';
 import { useCollectibleReaction } from '../ui/collectibleReaction';
 import { TeamAttributes } from '../ui/TeamAttributes';
@@ -10,12 +10,13 @@ import { LevelStar } from '../ui/LevelStar';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router';
-import { cosmetics, progressionConfig, isFreeItem, DAILY_REWARD_CAR_ID } from '@flickkick/config';
+import { carModelForTeam, cosmetics, progressionConfig, isFreeItem, DAILY_REWARD_CAR_ID } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
 import { isValidDisplayName, profileStore, useLocalProfile } from '../services/localProfile';
 import { connect, getOnline, linkEmail, refreshProfile, rpc, updateProfile, useOnline } from '../services/online';
 import {
+  ArtImage,
   Avatar,
   Dialog,
   BallPreview,
@@ -33,7 +34,7 @@ import { IconCheck, IconEdit, IconUsers, IconHistory } from '../ui/icons';
 import { localOnlineEnabled } from '../services/localRanked';
 import { ownsLocal, useLocalInventory } from '../services/localInventory';
 import { toast } from '../ui/toast';
-import { ArcadeCatalogFeature, ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
+import { ArcadeCatalogIcon } from '../ui/ArcadeCatalogFeature';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
 const ProfileModel = lazy(() => import('../ui/HomeCar'));
 
@@ -320,25 +321,17 @@ export function LockerScreen() {
   const requestedTab = params.get('tab');
   const tab: 'teams' | 'balls' | 'avatars' | 'formations' =
     (['teams', 'balls', 'avatars', 'formations'] as const).find((value) => value === requestedTab) ?? 'teams';
-  const motion = useCatalogMotion();
+  const { ref: catalogRef, ...dragEvents } = useDragScroll('vertical');
   const setTab = (value: string) => {
-    if (value === tab) return;
-    void motion.switchCategory(() =>
-      setParams((current) => {
-        current.set('tab', value);
-        return current;
-      }),
-    );
+    setParams({ tab: value });
+    catalogRef.current?.scrollTo({ top: 0 });
   };
   useLocalInventory();
   useOnline();
-  const [catalogPage, setCatalogPage] = useState({ key: '', index: 0 });
   const ownedItems = cosmetics[tab].filter((item) => ownsLocal(tab, item.id));
   if (tab === 'teams') {
     ownedItems.sort((a, b) => Number(b.id === DAILY_REWARD_CAR_ID) - Number(a.id === DAILY_REWARD_CAR_ID));
   }
-  const pages = Math.max(1, ownedItems.length - motion.visibleCount + 1);
-  const page = Math.min(catalogPage.key === tab ? catalogPage.index : 0, pages - 1);
   const current =
     tab === 'teams'
       ? profile.teamId
@@ -347,14 +340,8 @@ export function LockerScreen() {
         : tab === 'avatars'
           ? profile.avatarId
           : profile.formationId;
-  const [previewId, setPreviewId] = useState('');
-  const visibleItems = ownedItems.slice(page, page + motion.visibleCount);
-  const featured =
-    visibleItems.find((item) => item.id === previewId) ??
-    visibleItems.find((item) => item.id === current) ??
-    visibleItems[0];
   return (
-    <div className="screen shop-screen locker-screen catalog-art">
+    <div className="screen shop-screen locker-screen catalog-art arcade-shop-rail">
       <div className="shop-heading">
         <div className="section-heading">
           <ScreenHeader title={t('nav.inventory')} arcadeIcon="garage" onBack={() => navigate('/home')} />
@@ -374,38 +361,25 @@ export function LockerScreen() {
           }))}
         />
       </div>
-      <div className={`catalog-viewport ${featured ? 'arcade-catalog-layout' : ''}`}>
-        {featured && (
-          <ArcadeCatalogFeature
-            name={t(`${tab}.${featured.id}`)}
-            details={
-              <>
-                {featured.id === current && <Badge tone="success">{t('locker.equipped')}</Badge>}
-                {tab === 'teams' && <TeamAttributes id={featured.id} />}
-              </>
-            }
-          >
-            <ItemPreview kind={tab} id={featured.id} />
-          </ArcadeCatalogFeature>
-        )}
-        <div className="shop-products" ref={motion.listRef}>
-          {visibleItems.map((item) => (
+      <div className="catalog-viewport">
+        <div
+          {...dragEvents}
+          className="shop-products shop-catalog-grid"
+          ref={catalogRef}
+          tabIndex={0}
+          role="region"
+          aria-label={t(`shop.tabs.${tab}`)}
+        >
+          {ownedItems.map((item) => (
             <Card
               key={item.id}
               data-catalog-id={item.id}
-              className={`shop-product is-owned ${tab === 'teams' ? 'shop-product--team' : ''} ${current === item.id ? 'is-equipped' : ''}`}
+              className={`shop-product shop-catalog-card is-owned ${tab === 'teams' ? 'shop-product--team' : ''} ${current === item.id ? 'is-equipped' : ''}`}
             >
               {reaction.render(item.id)}
-              <button
-                className="arcade-catalog-select"
-                type="button"
-                aria-pressed={featured?.id === item.id}
-                aria-label={t(`${tab}.${item.id}`)}
-                onClick={() => setPreviewId(item.id)}
-              >
-                <ItemPreview kind={tab} id={item.id} />
-              </button>
               <strong>{t(`${tab}.${item.id}`)}</strong>
+              <CatalogItemArt kind={tab} id={item.id} />
+              {tab === 'teams' && <TeamAttributes id={item.id} />}
               {current === item.id ? (
                 <Badge tone="success">
                   <IconCheck size={14} /> {t('locker.equipped')}
@@ -413,6 +387,7 @@ export function LockerScreen() {
               ) : (
                 <Button
                   size="sm"
+                  className="shop-buy-button"
                   onClick={() => {
                     reaction.play(item.id);
                     if (tab === 'formations') {
@@ -438,12 +413,6 @@ export function LockerScreen() {
           ))}
         </div>
       </div>
-      <CatalogPager
-        offset={page}
-        total={ownedItems.length}
-        visibleCount={motion.visibleCount}
-        onChange={(index) => void motion.moveWindow(() => setCatalogPage({ key: tab, index }), index - page)}
-      />
     </div>
   );
 }
@@ -559,5 +528,24 @@ function FormationPreview({ id }: { id: string }) {
       positions={cosmetics.formations.find((formation) => formation.id === id)?.positions ?? []}
       label={t(`formations.${id}`)}
     />
+  );
+}
+
+export function CatalogItemArt({ kind, id }: { kind: 'teams' | 'balls' | 'avatars' | 'formations'; id: string }) {
+  return (
+    <div className={`shop-catalog-art shop-catalog-art--${kind}`}>
+      {kind === 'teams' ? (
+        <ArtImage
+          src={assetUrl(`arcade/catalog/${carModelForTeam(id)}.webp`)}
+          fallback={<ItemPreview kind={kind} id={id} />}
+        />
+      ) : kind === 'balls' ? (
+        <ArtImage src={assetUrl(`arcade/catalog/${id}.webp`)} fallback={<BallPreview ballId={id} size={160} />} />
+      ) : kind === 'avatars' ? (
+        <Avatar id={id} size={160} />
+      ) : (
+        <ItemPreview kind={kind} id={id} />
+      )}
+    </div>
   );
 }

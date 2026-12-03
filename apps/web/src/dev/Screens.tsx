@@ -151,7 +151,6 @@ function SearchPreview({ found = false }: { found?: boolean }) {
         open
         title={t(found ? 'mm.foundBot' : 'mm.title')}
         className="arcade-matchmaking-dialog"
-        closeLabel={t('common.back')}
         onClose={() => navigate('/dev')}
       >
         {!found && <ArcadeIcon className="arcade-search-clock" name="clock" />}

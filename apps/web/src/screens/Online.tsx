@@ -95,7 +95,6 @@ export function OnlineScreen() {
           open
           title={t('online.title')}
           className="arcade-mode-dialog arcade-arenas"
-          closeLabel={t('common.back')}
           onClose={close}
           actions={
             <Button
