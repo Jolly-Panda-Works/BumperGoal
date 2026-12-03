@@ -844,9 +844,10 @@
   inline-size: 52px;
   border-radius: 6px;
 }
-.ad-item__thumb--pitch {
-  background: #1f6b3a;
-  fill: var(--a-accent);
+.ad-item__thumb--pitch .formation-preview {
+  inline-size: auto;
+  block-size: 100%;
+  margin-inline: auto;
 }
 .ad-row--block {
   grid-template-columns: 1fr auto;

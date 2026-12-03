@@ -1,3 +1,6 @@
+import { ArcadeIcon, type ArcadeIconName } from '../ui/ArcadeIcon';
+import { FormationArt } from '../ui/FormationArt';
+import { IconGlobe, IconRobot } from '../ui/icons';
 // Operator balancing panel (/admin). Signs in with the server's ADMIN_USERNAME /
 // ADMIN_PASSWORD and edits balance overrides; the Nakama server validates,
 // stores and applies them. Internal tool: English only, loaded as its own chunk.
@@ -36,43 +39,19 @@ const TOKEN_KEY = 'flickkick.admin.v1';
 
 type Page = ConfigFile | 'formations' | 'languages' | 'history' | 'reports' | 'settings';
 
-const PAGES: Record<Page, { icon: string }> = {
-  economy: {
-    icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 14.5V19h-2v-1.5c-1.6-.3-2.8-1.3-3-2.8l2-.4c.2.9 1 1.5 2.2 1.5 1.1 0 1.8-.5 1.8-1.2 0-.6-.4-1-2-1.4-2.1-.5-3.6-1.2-3.6-3 0-1.4 1.1-2.5 2.6-2.8V6h2v1.5c1.4.3 2.4 1.2 2.6 2.5l-2 .4c-.2-.7-.8-1.2-1.8-1.2s-1.6.5-1.6 1.1c0 .6.6.9 2.1 1.3 2.2.5 3.5 1.3 3.5 3.1 0 1.5-1.1 2.6-2.8 2.8z',
-  },
-  cosmetics: {
-    icon: 'M4 7h16l-1.5 12.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 7zm4 0V6a4 4 0 0 1 8 0v1h-2V6a2 2 0 0 0-4 0v1H8z',
-  },
-  formations: {
-    icon: 'M3 5h18v14H3V5zm2 2v10h6V7H5zm8 0v10h6V7h-6zM7 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm10 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z',
-  },
-  arenas: {
-    icon: 'M3 20V9l9-5 9 5v11h-6v-6H9v6H3z',
-  },
-  progression: {
-    icon: 'M4 20h4V10H4v10zm6 0h4V4h-4v16zm6 0h4v-7h-4v7z',
-  },
-  rules: {
-    icon: 'M6 2h12v4l-4 4 4 4v4H6v-4l4-4-4-4V2zm2 2v1.2l4 4 4-4V4H8z',
-  },
-  physics: {
-    icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4 2.5 1.8-1 3h-3l-1-3L12 6zm-6.2 5.3 2.4.8.9 2.9-1.7 2.3a8 8 0 0 1-1.6-6zm12.4 0a8 8 0 0 1-1.6 6l-1.7-2.3.9-2.9 2.4-.8z',
-  },
-  'ai-profiles': {
-    icon: 'M9 2h6v2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm0 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-6 5v2h6v-2H9z',
-  },
-  languages: {
-    icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h3c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.4-3.6C8.9 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h3a8 8 0 0 1-4.4 3.6zM16.3 14a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z',
-  },
-  history: {
-    icon: 'M13 3a9 9 0 1 0 8.9 10.3l-2-.3A7 7 0 1 1 13 5a7 7 0 0 1 5 2.1L15 10h7V3l-2.6 2.6A9 9 0 0 0 13 3zm-1 5v5.4l4.3 2.6 1-1.7-3.3-2V8h-2z',
-  },
-  reports: {
-    icon: 'M5 3h2v18H5V3zm3 1h11l-2.5 4.5L19 13H8V4z',
-  },
-  settings: {
-    icon: 'M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.8zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z',
-  },
+const PAGES: Record<Page, ArcadeIconName | 'globe' | 'robot'> = {
+  economy: 'coins',
+  cosmetics: 'shop',
+  formations: 'target',
+  arenas: 'stadium',
+  progression: 'xp',
+  rules: 'clock',
+  physics: 'ball',
+  'ai-profiles': 'robot',
+  languages: 'globe',
+  history: 'standings',
+  reports: 'friendly',
+  settings: 'settings',
 };
 
 const pageLabel = (p: Page) => tr(`page.${p}` as AdminKey);
@@ -157,12 +136,10 @@ function timeAgo(unix: number): string {
   return new Date(unix * 1000).toLocaleDateString();
 }
 
-function Icon({ d }: { d: string }) {
-  return (
-    <svg className="dash__icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
+function DashboardIcon({ name }: { name: (typeof PAGES)[Page] }) {
+  if (name === 'globe') return <IconGlobe size={19} className="dash__icon" />;
+  if (name === 'robot') return <IconRobot size={19} className="dash__icon" />;
+  return <ArcadeIcon name={name} className="dash__icon" />;
 }
 
 export function AdminScreen() {
@@ -382,7 +359,7 @@ function Dashboard({ token, data, onSaved, onSignOut }: DashboardProps) {
               aria-current={page === p ? 'page' : undefined}
               onClick={() => setPage(p)}
             >
-              <Icon d={PAGES[p].icon} />
+              <DashboardIcon name={PAGES[p]} />
               <span>{pageLabel(p)}</span>
               {count(p) > 0 && <span className="dash__badge">{count(p)}</span>}
             </button>
@@ -777,15 +754,9 @@ function ItemHeader({ value, path, ctx }: { value: Record<string, unknown>; path
       (p, i) => (ctx.draft[`${path}/positions/${i}`] as Point | undefined) ?? p,
     );
     thumb = (
-      <svg
-        className="ad-item__thumb ad-item__thumb--wide ad-item__thumb--pitch"
-        viewBox="-7.5 -4.5 7.5 9"
-        aria-hidden="true"
-      >
-        {pts.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={-y} r={0.55} />
-        ))}
-      </svg>
+      <span className="ad-item__thumb ad-item__thumb--wide ad-item__thumb--pitch">
+        <FormationArt positions={pts} />
+      </span>
     );
   } else if (AI_PATH.test(path)) {
     const id = AI_PATH.exec(path)![1]!;

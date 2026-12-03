@@ -54,11 +54,10 @@
 .bumper-panels .ad-switch > input + span {
   appearance: none;
   padding: 0;
-  border: 1px solid var(--arcade-trim);
+  border: 0;
   border-radius: 0;
-  background: transparent;
+  background: url('/assets/arcade/controls/switch-frame-off.webp') center / 100% 100% no-repeat;
   box-shadow: none;
-  clip-path: var(--control-cut);
 }
 
 .bumper-panels .ad-switch {
@@ -82,49 +81,34 @@
   inset-inline-start: calc(var(--switch-inset) - 1px);
   inline-size: var(--switch-thumb);
   block-size: var(--switch-thumb);
-  display: grid;
-  place-items: center;
   border-radius: 0;
-  background: var(--control-silver);
-  color: #132752;
-  clip-path: var(--control-cut);
-  font: 900 0.85rem / 1 var(--font);
+  background: url('/assets/arcade/controls/switch-thumb-off.webp') center / contain no-repeat;
   transition: inset-inline-start var(--dur);
 }
 
-.bumper-panels .toggle > span::before,
 .bumper-panels .ad-switch > input + span::after {
-  content: '−';
+  content: '';
 }
 
 .bumper-panels .toggle[aria-checked='true'],
 .bumper-panels .ad-switch > input:checked + span {
-  border-color: #ffe294;
-  background: var(--arcade-primary);
+  background-image: url('/assets/arcade/controls/switch-frame-on.webp');
 }
 
 .bumper-panels .toggle[aria-checked='true'] > span,
 .bumper-panels .ad-switch > input:checked + span::after {
   inset-inline-start: calc(100% - var(--switch-thumb) - var(--switch-inset) + 1px);
   transform: none;
-  background: var(--arcade-button);
-  color: #fff2c3;
-}
-
-.bumper-panels .toggle[aria-checked='true'] > span::before,
-.bumper-panels .ad-switch > input:checked + span::after {
-  content: '✓';
+  background-image: url('/assets/arcade/controls/switch-thumb-on.webp');
 }
 
 .bumper-panels body input.arcade-range {
-  --track-direction: to right;
-  --track-size: 9px;
-  --thumb-size: 22px;
-  --range-track: linear-gradient(
-    var(--track-direction),
-    #ffce70 0 var(--range-progress),
-    #152552 var(--range-progress) 100%
-  );
+  --track-start: left;
+  --track-size: 12px;
+  --thumb-size: 25px;
+  --range-track:
+    url('/assets/arcade/controls/slider-fill.webp') var(--track-start) center / var(--range-progress) 100% no-repeat,
+    url('/assets/arcade/controls/slider-rail.webp') center / 100% 100% no-repeat;
   appearance: none;
   inline-size: 100%;
   min-inline-size: 0;
@@ -138,20 +122,18 @@
 }
 
 .bumper-panels body input.arcade-range:dir(rtl) {
-  --track-direction: to left;
+  --track-start: right;
 }
 
 .bumper-panels body input.arcade-range::-webkit-slider-runnable-track {
   block-size: var(--track-size);
-  border: 1px solid var(--arcade-trim);
-  border-radius: 3px;
+  border: 0;
   background: var(--range-track);
 }
 
 .bumper-panels body input.arcade-range::-moz-range-track {
   block-size: var(--track-size);
-  border: 1px solid var(--arcade-trim);
-  border-radius: 3px;
+  border: 0;
   background: var(--range-track);
 }
 
@@ -159,25 +141,17 @@
   appearance: none;
   inline-size: var(--thumb-size);
   block-size: var(--thumb-size);
-  margin-block-start: calc((var(--track-size) - var(--thumb-size)) / 2 - 1px);
-  border: 2px solid #ffe294;
-  border-radius: 6px 3px;
-  background: var(--arcade-button);
-  box-shadow:
-    inset 0 1px #bdd4ff,
-    0 2px 3px #071337;
+  margin-block-start: calc((var(--track-size) - var(--thumb-size)) / 2);
+  border: 0;
+  background: url('/assets/arcade/controls/slider-thumb.webp') center / contain no-repeat;
 }
 
 .bumper-panels body input.arcade-range::-moz-range-thumb {
   box-sizing: border-box;
   inline-size: var(--thumb-size);
   block-size: var(--thumb-size);
-  border: 2px solid #ffe294;
-  border-radius: 6px 3px;
-  background: var(--arcade-button);
-  box-shadow:
-    inset 0 1px #bdd4ff,
-    0 2px 3px #071337;
+  border: 0;
+  background: url('/assets/arcade/controls/slider-thumb.webp') center / contain no-repeat;
 }
 
 .bumper-panels body input.arcade-range:focus-visible {

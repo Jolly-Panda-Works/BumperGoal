@@ -1082,7 +1082,7 @@ html[dir='rtl'] {
   overflow: visible;
   isolation: isolate;
 }
-.stadium-profile__level svg {
+.stadium-profile__level .level-star__art {
   position: absolute;
   inset: -12%;
   width: 124%;

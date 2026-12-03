@@ -18,7 +18,7 @@ import { assetUrl, avatarUrl, ballUrl, currencyPackFile, uiUrl } from '../game/a
 import { formatNumber } from '../i18n';
 import { connect, useOnline } from '../services/online';
 import { useSettings } from '../services/settings';
-import { IconClose, IconCoin, IconGem, IconInfo, IconOffline, IconTrophy } from './icons';
+import { IconBack, IconClose, IconCoin, IconGem, IconInfo, IconOffline, IconTrophy } from './icons';
 import { RetryImage } from './RetryImage';
 import { ArcadeIcon, type ArcadeIconName } from './ArcadeIcon';
 import { rakhtkan } from '../services/gameVariant';
@@ -200,15 +200,8 @@ export function rankForLevel(level: number): Rank {
 export function RankBadge({ rank, size = 40, label = true }: { rank: Rank; size?: number; label?: boolean }) {
   const { t } = useTranslation();
   return (
-    <span className="rank-badge" title={t(`ranks.${rank}`)}>
-      <IconTrophy
-        size={size}
-        style={{
-          color: (
-            { bronze: '#d99b55', silver: '#c4dae8', gold: '#ffd34d', platinum: '#60dcda', legend: '#d390ff' } as const
-          )[rank],
-        }}
-      />
+    <span className="rank-badge" data-rank={rank} title={t(`ranks.${rank}`)}>
+      <IconTrophy size={size} />
       {label && <span>{t(`ranks.${rank}`)}</span>}
     </span>
   );
@@ -268,61 +261,15 @@ export function Badge({
   return <span className={`badge badge--${tone}`}>{children}</span>;
 }
 
-const AVATAR_COLORS: Record<string, [string, string]> = {
-  avatar_fox: ['#FF9F1C', '#FFF3E0'],
-  avatar_owl: ['#7B6CF6', '#EDEBFF'],
-  avatar_bear: ['#A86B3C', '#F6E7DA'],
-  avatar_tiger: ['#FF7A00', '#1B1B1B'],
-  bot: ['#5B6B9A', '#C6FF3D'],
-};
-
 export function Avatar({ id, size = 48, frame }: { id: string; size?: number; frame?: 'level' | 'bot' }) {
   return (
     <span className={`avatar ${frame ? `avatar--${frame}` : ''}`} style={{ inlineSize: size, blockSize: size }}>
-      <ArtImage src={avatarUrl(id)} size={size} fallback={<PlaceholderAvatar id={id} size={size} />} />
+      <ArtImage
+        src={avatarUrl(id)}
+        size={size}
+        fallback={<img src={assetUrl('avatars/unknown.webp')} width={size} height={size} alt="" />}
+      />
     </span>
-  );
-}
-
-/** Fallback when the avatar art is missing: original geometric faces. */
-function PlaceholderAvatar({ id, size }: { id: string; size: number }) {
-  const [main, accent] = AVATAR_COLORS[id] ?? AVATAR_COLORS.avatar_fox!;
-  const isBot = id === 'bot';
-  return (
-    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
-      <rect width="48" height="48" rx="12" fill="#18234A" />
-      {isBot ? (
-        <>
-          <rect x="11" y="14" width="26" height="22" rx="6" fill={main} />
-          <circle cx="19" cy="25" r="3" fill={accent} />
-          <circle cx="29" cy="25" r="3" fill={accent} />
-          <path d="M24 8v6" stroke={main} strokeWidth="3" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          {id === 'avatar_fox' && <path d="M10 12l8 8h12l8-8-2 18-12 10-12-10z" fill={main} />}
-          {id === 'avatar_owl' && <ellipse cx="24" cy="27" rx="14" ry="15" fill={main} />}
-          {id === 'avatar_bear' && (
-            <>
-              <circle cx="13" cy="14" r="5" fill={main} />
-              <circle cx="35" cy="14" r="5" fill={main} />
-              <circle cx="24" cy="27" r="14" fill={main} />
-            </>
-          )}
-          {id === 'avatar_tiger' && (
-            <>
-              <circle cx="24" cy="26" r="15" fill={main} />
-              <path d="M12 20h6M30 20h6M14 30h5M29 30h5" stroke={accent} strokeWidth="2.5" />
-            </>
-          )}
-          <circle cx="19" cy="25" r="3.4" fill={accent} />
-          <circle cx="29" cy="25" r="3.4" fill={accent} />
-          <circle cx="19" cy="25" r="1.5" fill="#111" />
-          <circle cx="29" cy="25" r="1.5" fill="#111" />
-          <path d="M22 31h4l-2 2z" fill="#111" />
-        </>
-      )}
-    </svg>
   );
 }
 
@@ -788,17 +735,7 @@ export function ScreenHeader({
     <header className="screen-header">
       {onBack && (
         <IconButton label={t('common.back')} onClick={onBack} className="flip-rtl">
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            aria-hidden="true"
-          >
-            <path d="M15 5 8 12l7 7" />
-          </svg>
+          <IconBack />
         </IconButton>
       )}
       <h1>

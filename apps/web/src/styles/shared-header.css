@@ -225,13 +225,34 @@ body .stadium-wallet.stadium-wallet--shared .stadium-wallet__plus {
     align-items: flex-start;
   }
 }
-/* A single SVG defines both the portrait mask and its exact shield border. */
+/* The portrait fits inside the rendered shield. */
 .shield-avatar {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
+.shield-avatar__frame,
+.shield-avatar__photo {
+  position: absolute;
+  display: block;
+}
+
+.shield-avatar__frame {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.shield-avatar__photo {
+  inset: 12% 15% 15%;
+  inline-size: 70%;
+  block-size: 73%;
+  object-fit: cover;
+  clip-path: polygon(0 7%, 14% 0, 86% 0, 100% 7%, 100% 73%, 50% 100%, 0 73%);
+}
+
 .stadium-profile__portrait:has(> .shield-avatar)::before,
 .stadium-profile__portrait:has(> .shield-avatar)::after {
   display: none;

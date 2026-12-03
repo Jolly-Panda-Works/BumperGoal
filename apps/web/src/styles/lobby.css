@@ -1636,12 +1636,31 @@ html[dir='ltr'] .topbar__right {
 }
 
 .formation-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
   inline-size: min(100%, 128px);
   block-size: auto;
   aspect-ratio: 6 / 7;
   flex-shrink: 0;
   filter: drop-shadow(0 5px 6px #0004);
 }
+.formation-preview__pitch {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: fill;
+}
+
+.formation-preview__marker {
+  position: absolute;
+  inline-size: 14%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url('/assets/arcade/icons/car.webp') center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px #071c30);
+}
+
 .shop-heading .tabs {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }

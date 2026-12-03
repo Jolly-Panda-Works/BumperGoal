@@ -1486,7 +1486,8 @@
 
 .shop-catalog-art .formation-preview {
   block-size: 90%;
-  inline-size: min(94%, 230px);
+  inline-size: auto;
+  max-inline-size: 94%;
 }
 
 .shop-catalog-card > .team-attributes {

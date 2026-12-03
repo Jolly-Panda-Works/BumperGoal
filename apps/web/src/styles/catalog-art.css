@@ -394,7 +394,7 @@
   height: 50px;
   border-radius: 15px;
 }
-.catalog-pager__next svg {
+.catalog-pager__next .game-art-icon {
   transform: rotate(180deg);
 }
 .catalog-pager .icon-btn:disabled {
@@ -565,7 +565,7 @@
     0 5px #115c0b,
     0 0 28px #baff4388;
 }
-.locker-screen.catalog-art .collectible-reaction__check svg {
+.locker-screen.catalog-art .collectible-reaction__check .game-art-icon {
   width: 52px;
   height: 52px;
   filter: drop-shadow(0 3px #23730a);

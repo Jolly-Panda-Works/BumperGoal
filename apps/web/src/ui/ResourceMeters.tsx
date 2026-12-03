@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useLocalInventory } from '../services/localInventory';
 import { useOnline } from '../services/online';
 import { CurrencyIcon } from './components';
+import { IconPlus } from './icons';
 import { assetUrl, currencyPackFile } from '../game/art';
 import { formatNumber } from '../i18n';
 
@@ -25,9 +26,7 @@ export function ResourceMeters({ illustrated = false }: { illustrated?: boolean 
           <bdi>{formatNumber(wallet?.coins ?? 0)}</bdi>
         </span>
         <b className="stadium-wallet__plus" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z" />
-          </svg>
+          <IconPlus size={14} />
         </b>
       </Link>
       <Link to="/shop?tab=currency&group=gems" aria-label={t('common.gems')}>
@@ -40,9 +39,7 @@ export function ResourceMeters({ illustrated = false }: { illustrated?: boolean 
           <bdi>{formatNumber(wallet?.gems ?? 0)}</bdi>
         </span>
         <b className="stadium-wallet__plus" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z" />
-          </svg>
+          <IconPlus size={14} />
         </b>
       </Link>
     </div>,

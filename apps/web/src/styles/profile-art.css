@@ -241,7 +241,7 @@
   isolation: isolate;
   filter: drop-shadow(0 4px 3px #001e4888);
 }
-.profile-art__level svg {
+.profile-art__level .level-star__art {
   position: absolute;
   inset: -8%;
   width: 116%;

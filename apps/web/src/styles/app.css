@@ -85,7 +85,7 @@ a {
   gap: var(--sp-3);
 }
 
-[dir='rtl'] .flip-rtl svg {
+[dir='rtl'] .flip-rtl .game-art-icon {
   transform: scaleX(-1);
 }
 
@@ -1439,31 +1439,17 @@ input[type='range'] {
 }
 
 .turn-timer {
+  --turn-color: #ffd46b;
   position: absolute;
-  inset: -6px;
-  inline-size: calc(100% + 12px);
-  block-size: calc(100% + 12px);
-  transform: rotate(-90deg);
+  inset: -5px;
   pointer-events: none;
+  border-radius: 50%;
+  background: conic-gradient(var(--turn-color) var(--turn-progress), #9bbdf945 0);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
 }
 
-.turn-timer circle {
-  fill: none;
-  stroke-width: 4;
-}
-
-.turn-timer__track {
-  stroke: rgba(255, 255, 255, 0.12);
-}
-
-.turn-timer__fill {
-  stroke: var(--c-lime);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 200ms linear;
-}
-
-.turn-timer.is-urgent .turn-timer__fill {
-  stroke: var(--c-coral);
+.turn-timer.is-urgent {
+  --turn-color: var(--c-coral);
 }
 
 .match__status {
@@ -1987,6 +1973,19 @@ input[type='range'] {
   font-weight: 700;
   color: var(--c-gold);
   vertical-align: middle;
+}
+
+.rank-badge[data-rank='bronze'] {
+  color: #d99b55;
+}
+.rank-badge[data-rank='silver'] {
+  color: #c4dae8;
+}
+.rank-badge[data-rank='platinum'] {
+  color: #60dcda;
+}
+.rank-badge[data-rank='legend'] {
+  color: #d390ff;
 }
 
 .arena__title {

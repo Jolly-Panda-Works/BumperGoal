@@ -170,7 +170,7 @@ body
     .stadium-hero__ball,
     .team-car-preview img,
     .collectible-reaction i,
-    .collectible-reaction__check svg
+    .collectible-reaction__check .game-art-icon
   ) {
   filter: none !important;
 }
@@ -184,7 +184,7 @@ body
   width: 100%;
   height: 100%;
 }
-.game-art-icon > svg {
+.game-art-icon > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -233,7 +233,7 @@ body
   width: 60px;
   height: 60px;
 }
-body .profile-art__avatar .profile-art__avatar-edit svg {
+body .profile-art__avatar .profile-art__avatar-edit .game-art-icon {
   width: 26px;
   height: 26px;
 }

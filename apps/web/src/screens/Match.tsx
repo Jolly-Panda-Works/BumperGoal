@@ -396,9 +396,7 @@ function MatchView({
   const turnSide = state.turn.side;
   const humanTurn = controller.isHuman(turnSide);
   const turnStatus =
-    humanTurn && setup.mode !== 'local_pvp'
-      ? t('match.yourTurn')
-      : t('match.turnOf', { name: nameOf(turnSide) });
+    humanTurn && setup.mode !== 'local_pvp' ? t('match.yourTurn') : t('match.turnOf', { name: nameOf(turnSide) });
   const [turnNotice, setTurnNotice] = useState('');
   const announcedTurn = useRef<number | null>(null);
   useEffect(() => {
@@ -641,23 +639,12 @@ function TurnTimer({ endsAt, paused, duration }: { endsAt: number | null; paused
   if (endsAt === null) return null;
   const remaining = Math.max(0, endsAt - now);
   const fraction = Math.min(1, remaining / duration);
-  const r = 25;
-  const c = 2 * Math.PI * r;
   return (
-    <svg
+    <span
       className={`turn-timer ${remaining < 5000 ? 'is-urgent' : ''}`}
-      viewBox="0 0 56 56"
+      role="img"
       aria-label={`${Math.ceil(remaining / 1000)}s`}
-    >
-      <circle cx="28" cy="28" r={r} className="turn-timer__track" />
-      <circle
-        cx="28"
-        cy="28"
-        r={r}
-        className="turn-timer__fill"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - fraction)}
-      />
-    </svg>
+      style={{ '--turn-progress': `${fraction * 100}%` } as React.CSSProperties}
+    />
   );
 }

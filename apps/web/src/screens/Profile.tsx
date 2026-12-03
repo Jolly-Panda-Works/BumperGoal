@@ -1,3 +1,4 @@
+import { FormationArt } from '../ui/FormationArt';
 import { useCatalogMotion } from '../ui/useCatalogMotion';
 import { CatalogPager } from '../ui/CatalogPager';
 import { ShieldAvatar } from '../ui/ShieldAvatar';
@@ -8,7 +9,7 @@ import { LevelStar } from '../ui/LevelStar';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { cosmetics, progressionConfig, physicsConfig, isFreeItem, DAILY_REWARD_CAR_ID } from '@flickkick/config';
+import { cosmetics, progressionConfig, isFreeItem, DAILY_REWARD_CAR_ID } from '@flickkick/config';
 import { levelProgress } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
 import { isValidDisplayName, profileStore, useLocalProfile } from '../services/localProfile';
@@ -574,36 +575,12 @@ export function LinkEmailCard() {
   );
 }
 
-/** Portrait half-pitch: own goal at the bottom, attacking direction upwards. */
 function FormationPreview({ id }: { id: string }) {
   const { t } = useTranslation();
-  const formation = cosmetics.formations.find((f) => f.id === id);
   return (
-    <svg className="formation-preview" viewBox="0 0 120 140" role="img" aria-label={t(`formations.${id}`)}>
-      <rect x="1" y="1" width="118" height="138" rx="10" fill="#12634c" />
-      {[0, 2, 4].map((i) => (
-        <rect key={i} x="3" y={3 + i * 22} width="114" height="22" fill="#197657" />
-      ))}
-      <path
-        d="M6 8H114V134H6ZM36 134V110H84V134M49 134V126H71V134M36 8a24 24 0 0 0 48 0"
-        fill="none"
-        stroke="#b9e8cd"
-        strokeWidth="1.5"
-        opacity=".75"
-      />
-      {formation?.positions.map(([x, y], i) => (
-        <g key={i}>
-          <circle cx={60 + y * 13} cy={12 - (x / physicsConfig.arena.halfWidth) * 118} r="8" fill="#051d3b" />
-          <circle
-            cx={60 + y * 13}
-            cy={11 - (x / physicsConfig.arena.halfWidth) * 118}
-            r="6.5"
-            fill="#c6ff3d"
-            stroke="#ecffad"
-            strokeWidth="1.5"
-          />
-        </g>
-      ))}
-    </svg>
+    <FormationArt
+      positions={cosmetics.formations.find((formation) => formation.id === id)?.positions ?? []}
+      label={t(`formations.${id}`)}
+    />
   );
 }
