@@ -1,4 +1,4 @@
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -45,4 +45,12 @@ for (const [density, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xx
     .removeAlpha()
     .png()
     .toFile(iconPath);
+}
+
+// The full-resolution roster PNGs are art-production masters; the game uses the WebP avatar set.
+const roster = new URL('src/main/assets/public/assets/avatars/roster/', android);
+if (existsSync(roster)) {
+  for (const entry of readdirSync(roster, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith('.png')) rmSync(new URL(entry.name, roster));
+  }
 }

@@ -7,6 +7,7 @@ import { collisionContact } from './collisionContact';
 import { kickoffCarHeading, resetKickoffViews } from './kickoffPresentation';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { Entity } from 'koota';
 import { physicsConfig, teamPhysics, carModelForTeam } from '@flickkick/config';
 import { audio } from '../services/audio';
@@ -540,7 +541,7 @@ export class ThreeArena {
         );
         this.box(0.72, 0.22, 0.58, 0x233b48, 0, 0.45, -0.05, fallback);
         modelRoot.add(fallback);
-        new GLTFLoader().load(
+        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
           assetUrl(`cars/${carModelForTeam(this.init.controller.playerOf(entity.get(Team)!.side).teamId)}.glb`),
           (gltf) => {
             if (this.disposed) {

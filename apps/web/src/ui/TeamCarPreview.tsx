@@ -18,7 +18,7 @@ export function TeamCarPreview({ teamId, size }: { teamId: string; size?: number
       style={{ '--team-color': team.primary, ...(size ? { inlineSize: size, blockSize: size } : {}) } as CSSProperties}
     >
       <img
-        src={assetUrl(`cars/${model}-preview.png`)}
+        src={assetUrl(`cars/${model}-preview.webp`)}
         alt={t(`teams.${team.id}`)}
         width={512}
         height={512}

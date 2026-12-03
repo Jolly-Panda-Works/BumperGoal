@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { assetUrl } from '../game/art';
 import { cosmetics } from '@flickkick/config';
 
@@ -164,7 +165,7 @@ export default function HomeCar({
       scene.add(ball);
       render();
     } else
-      new GLTFLoader().load(
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
         assetUrl(`cars/${model}.glb`),
         (gltf) => {
           if (disposed || settled) {

@@ -12,7 +12,7 @@ it('uses the fifteen Super Cars models and the exclusive variant with matching g
   expect(new Set(cosmetics.teams.map((team) => team.carModel)).size).toBe(16);
   for (const team of cosmetics.teams) {
     expect(carModelForTeam(team.id)).toBe(team.carModel);
-    for (const ext of ['.glb', '.png', '-preview.png'])
+    for (const ext of ['.glb', '.webp', '-preview.webp'])
       expect(existsSync(new URL(`../public/assets/cars/${team.carModel}${ext}`, import.meta.url))).toBe(true);
   }
 });

@@ -1,7 +1,7 @@
 # Spectator art
 
 - Generator: built-in image_gen; alpha-transparent 1254 × 1254 PNG.
-- Asset: `apps/web/public/assets/crowd/fans-atlas.png`.
+- Asset: `apps/web/public/assets/crowd/fans-atlas.webp`.
 - Prompt: Original FlickKick premium stylized 3D toy-like adult football fans, exactly eight separate full-body characters in an aligned 4-column × 2-row sprite atlas. Diverse men and women, different skin tones and hairstyles, colorful plain blue/green/red/yellow jerseys, happy faces, both arms raised cheering. Compact readable sculpted forms, soft upper-left light. Transparent gutters, no floor, shadows, text, logos or watermark.
 - Runtime: eight upper-body atlas regions, 18 spectators on each sideline (12 in battery saver). Counter-rotated to the portrait camera. Idle cheering increases after goals; reduced-motion disables movement. Spectators remain outside the playable pitch and do not affect physics.
 

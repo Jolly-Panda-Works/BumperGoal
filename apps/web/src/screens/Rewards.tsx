@@ -55,7 +55,7 @@ export function DailyRewardContent() {
   const avatarName = t(`avatars.${DAILY_REWARD_AVATAR_ID}`);
   const avatarArt = avatarUrl(DAILY_REWARD_AVATAR_ID);
   const carName = t(`teams.${DAILY_REWARD_CAR_ID}`);
-  const carArt = assetUrl(`cars/${carModelForTeam(DAILY_REWARD_CAR_ID)}-preview.png`);
+  const carArt = assetUrl(`cars/${carModelForTeam(DAILY_REWARD_CAR_ID)}-preview.webp`);
   const claim = async () => {
     if (claimedToday || claiming) return;
     setClaiming(true);

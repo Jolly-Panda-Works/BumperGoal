@@ -254,7 +254,7 @@ function InviteLobby() {
         >
           <div className="arcade-invite-layout">
             <div className="arcade-invite-scene">
-              <img src={assetUrl(`cars/${model}-preview.png`)} alt="" />
+              <img src={assetUrl(`cars/${model}-preview.webp`)} alt="" />
             </div>
             {invitationTicket}
           </div>

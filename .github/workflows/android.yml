@@ -111,11 +111,9 @@ jobs:
             apk="BumperGoal-$BUMPER_VERSION-debug.apk"
             test -f "$apk"
             assets+=("$apk")
-            flags+=(--prerelease)
             notes+=" This APK uses a CI debug key. It is for testing and its signature may differ between runs."
-          elif [[ "$GITHUB_REF_NAME" != 'main' ]]; then
-            flags+=(--prerelease)
           fi
+          if [[ "$GITHUB_REF_NAME" != 'main' ]]; then flags+=(--prerelease); fi
           sha256sum "${assets[@]}" > SHA256SUMS.txt
           assets+=(SHA256SUMS.txt)
 

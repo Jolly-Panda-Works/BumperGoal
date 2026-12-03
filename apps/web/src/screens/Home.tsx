@@ -94,7 +94,7 @@ export function HomeScreen() {
         </header>
         <div className="toy-menu__hero" aria-hidden="true">
           <div className="toy-menu__car">
-            <img className="stadium-hero__fallback" src={assetUrl(`cars/${model}-preview.png`)} alt="" />
+            <img className="stadium-hero__fallback" src={assetUrl(`cars/${model}-preview.webp`)} alt="" />
             <HomeCar model={model} onReady={setCarReady} lobbyLighting />
           </div>
         </div>

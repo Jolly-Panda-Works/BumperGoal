@@ -84,6 +84,8 @@ def render_car(asset_name, height):
     scene.render.resolution_y = 384
     scene.render.resolution_percentage = 100
     scene.render.film_transparent = True
+    scene.render.image_settings.file_format = 'WEBP'
+    scene.render.image_settings.quality = 100
     scene.render.image_settings.color_mode = 'RGBA'
     scene.view_settings.view_transform = 'Standard'
     target = Vector((0, 0, height / 2))
@@ -99,11 +101,11 @@ def render_car(asset_name, height):
     camera.data.ortho_scale = 1.73
     camera.rotation_euler = (target - camera.location).to_track_quat('-Z', 'Y').to_euler()
     scene.camera = camera
-    scene.render.filepath = str(OUTPUT / f'{asset_name}-preview.png')
+    scene.render.filepath = str(OUTPUT / f'{asset_name}-preview.webp')
     bpy.ops.render.render(write_still=True)
     camera.location = (0, 0, 4)
     camera.rotation_euler = (0, 0, 3.14159265)
-    scene.render.filepath = str(OUTPUT / f'{asset_name}.png')
+    scene.render.filepath = str(OUTPUT / f'{asset_name}.webp')
     bpy.ops.render.render(write_still=True)
 
 

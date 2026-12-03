@@ -93,10 +93,10 @@ export class MatchScene extends Phaser.Scene {
       load(`turf-${this.setup.theme}`, theme.turf.file);
       load(`frame-${this.setup.theme}`, theme.frame.file);
     }
-    load('crowd-fans', 'crowd/fans-atlas.png');
+    load('crowd-fans', 'crowd/fans-atlas.webp');
     load(`goal-${this.setup.theme}`, goalArt(this.setup.theme)?.file);
     for (const { carModel: model } of this.teams) {
-      load(`car-${model}`, `cars/${model}.png`);
+      load(`car-${model}`, `cars/${model}.webp`);
     }
     const ballKey = ballTextureKey(this.setup.ballId);
     const ballSrc = ballUrl(this.setup.ballId);

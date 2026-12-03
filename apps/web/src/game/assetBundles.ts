@@ -77,7 +77,7 @@ export function matchBundle(theme: string, teamIds: string[], ballId: string, av
     board?.turf.file,
     board?.frame.file,
     goalArt()?.file,
-    'crowd/fans-atlas.png',
+    'crowd/fans-atlas.webp',
     ...teamIds.map((id) => discArt(id)?.file),
     ballArt(ballId)?.file,
     ballRollArt(ballId)?.file,
@@ -113,5 +113,5 @@ export function screenBundle(pathname: string): string[] {
 
 /** Fills the cache after the first screen is up, except music and avatars. */
 export function idleBundle(): string[] {
-  return ['lobby/shop_shelf.webp', 'crowd/fans-atlas.png', ...streamableArt()];
+  return ['lobby/shop_shelf.webp', 'crowd/fans-atlas.webp', ...streamableArt()];
 }

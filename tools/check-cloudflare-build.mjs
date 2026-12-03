@@ -15,7 +15,7 @@ const { balls, teams } = JSON.parse(
   await readFile(new URL('../packages/config/data/cosmetics.json', import.meta.url), 'utf8'),
 );
 const carAssets = [...new Set(teams.map((team) => team.carModel))].flatMap((model) =>
-  ['.glb', '.png', '-preview.png'].map((suffix) => `assets/cars/${model}${suffix}`),
+  ['.glb', '.webp', '-preview.webp'].map((suffix) => `assets/cars/${model}${suffix}`),
 );
 if (files.length > 20_000) throw new Error(`Pages file limit exceeded: ${files.length}`);
 for (const file of files) {
