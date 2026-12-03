@@ -32,27 +32,22 @@ export function fullPowerNitro(ix: number, iy: number, maxImpulse: number): bool
 
 export class CarDriveEffects {
   private smoke: { sprite: THREE.Sprite; born: number; active: boolean; velocity: THREE.Vector3 }[] = [];
-  private texture: THREE.DataTexture;
+  private fallbackSmoke?: THREE.DataTexture;
   private lastPuff = new Map<number, number>();
   private cursor = 0;
   smokeCount = 0;
   nitroCount = 0;
   wheelTurns = 0;
 
-  constructor(private scene: THREE.Scene) {
-    const pixels = new Uint8Array(32 * 32 * 4);
-    for (let y = 0; y < 32; y++)
-      for (let x = 0; x < 32; x++) {
-        const offset = (y * 32 + x) * 4;
-        const alpha = Math.max(0, 1 - Math.hypot(x - 15.5, y - 15.5) / 15.5);
-        pixels.set([220, 230, 240, Math.round(alpha * alpha * 255)], offset);
-      }
-    this.texture = new THREE.DataTexture(pixels, 32, 32);
-    this.texture.needsUpdate = true;
+  constructor(
+    private scene: THREE.Scene,
+    private art?: { smoke: THREE.Texture; nitro: THREE.Texture },
+  ) {
+    const texture = art?.smoke ?? (this.fallbackSmoke = this.makeSmokeTexture());
     for (let i = 0; i < 64; i++) {
       const sprite = new THREE.Sprite(
         new THREE.SpriteMaterial({
-          map: this.texture,
+          map: texture,
           transparent: true,
           depthWrite: false,
           opacity: 0,
@@ -65,25 +60,54 @@ export class CarDriveEffects {
     }
   }
 
+  private makeSmokeTexture(): THREE.DataTexture {
+    const pixels = new Uint8Array(32 * 32 * 4);
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        const offset = (y * 32 + x) * 4;
+        const alpha = Math.max(0, 1 - Math.hypot(x - 15.5, y - 15.5) / 15.5);
+        pixels.set([220, 230, 240, Math.round(alpha * alpha * 255)], offset);
+      }
+    const texture = new THREE.DataTexture(pixels, 32, 32);
+    texture.needsUpdate = true;
+    return texture;
+  }
+
   rig(root: THREE.Group): CarDriveRig {
     const flame = new THREE.Group();
     flame.name = 'nitro-exhaust';
-    for (const x of [-0.22, 0.22]) {
-      for (const core of [false, true]) {
-        const mesh = new THREE.Mesh(
-          new THREE.ConeGeometry(core ? 0.055 : 0.13, 1, 10),
-          new THREE.MeshBasicMaterial({
-            color: core ? 0xeaffff : 0x20baff,
-            transparent: true,
-            opacity: core ? 1 : 0.85,
-            depthWrite: false,
-            toneMapped: false,
-          }),
-        );
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.position.set(x, 0.19, core ? -0.88 : -0.99);
-        mesh.scale.y = core ? 0.3 : 0.55;
-        flame.add(mesh);
+    if (this.art) {
+      const material = new THREE.MeshBasicMaterial({
+        map: this.art.nitro,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      });
+      const geometry = new THREE.PlaneGeometry(0.29, 0.83);
+      for (const x of [-0.22, 0.22]) {
+        const jet = new THREE.Mesh(geometry, material);
+        jet.rotation.x = -Math.PI / 2;
+        jet.position.set(x, 0.16, -1.15);
+        flame.add(jet);
+      }
+    } else {
+      for (const x of [-0.22, 0.22]) {
+        for (const core of [false, true]) {
+          const mesh = new THREE.Mesh(
+            new THREE.ConeGeometry(core ? 0.055 : 0.13, 1, 10),
+            new THREE.MeshBasicMaterial({
+              color: core ? 0xeaffff : 0x20baff,
+              transparent: true,
+              opacity: core ? 1 : 0.85,
+              depthWrite: false,
+              toneMapped: false,
+            }),
+          );
+          mesh.rotation.x = -Math.PI / 2;
+          mesh.position.set(x, 0.19, core ? -0.88 : -0.99);
+          mesh.scale.y = core ? 0.3 : 0.55;
+          flame.add(mesh);
+        }
       }
     }
     flame.visible = false;
@@ -140,7 +164,8 @@ export class CarDriveEffects {
         continue;
       }
       puff.sprite.position.addScaledVector(puff.velocity, delta / 1000);
-      puff.sprite.scale.setScalar(0.18 + age * 0.8);
+      const size = 0.18 + age * 0.8;
+      puff.sprite.scale.set(size, this.art ? size / 1.5 : size, 1);
       puff.sprite.material.opacity = 0.65 * (1 - age / 0.7);
     }
   }
@@ -157,6 +182,6 @@ export class CarDriveEffects {
       this.scene.remove(puff.sprite);
       puff.sprite.material.dispose();
     }
-    this.texture.dispose();
+    this.fallbackSmoke?.dispose();
   }
 }

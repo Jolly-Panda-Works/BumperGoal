@@ -12,9 +12,11 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     const errors: string[] = [];
     const models = new Set<string>();
+    const effects = new Set<string>();
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('response', (response) => {
       if (response.url().endsWith('.glb') && response.ok()) models.add(response.url().split('/').at(-1)!);
+      if (response.url().includes('/arcade/vfx/') && response.ok()) effects.add(response.url().split('/').at(-1)!);
     });
     await page.goto('/');
     await page.getByLabel('Your player name').fill('3D Driver');
@@ -23,6 +25,7 @@ for (const viewport of [
     await page.getByRole('button', { name: 'Kick off' }).click();
     await expect(page.getByLabel('Bumper Goal 3D football arena')).toBeVisible();
     await expect.poll(() => models.size).toBe(2);
+    await expect.poll(() => [...effects].sort()).toEqual(['goal.webp', 'impact.webp', 'nitro.webp', 'smoke.webp']);
     await expect(page.getByLabel('Bumper Goal 3D football arena')).toHaveAttribute('data-models-ready', '6');
     const canvas = await page.getByLabel('Bumper Goal 3D football arena').boundingBox();
     expect(canvas).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height });

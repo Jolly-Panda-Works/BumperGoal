@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { Group, PerspectiveCamera, Scene, Sprite, Texture, Vector3 } from 'three';
 import { ImpactEffects } from '../src/game/ImpactEffects';
 import { collisionContact } from '../src/game/collisionContact';
 
@@ -38,6 +38,27 @@ describe('collision feedback', () => {
     expect(fx.cameraOffset(500, camera).length()).toBe(0);
     fx.dispose();
     expect(scene.children).toHaveLength(0);
+  });
+
+  it('places the rendered goal celebration at the net and fades it out', () => {
+    const scene = new Scene();
+    const camera = new PerspectiveCamera();
+    const art = { impact: new Texture(), goal: new Texture() };
+    const effects = new ImpactEffects(scene, art);
+    const burst = scene.getObjectByName('goal-burst') as Sprite;
+    effects.celebrateGoal(new Vector3(0, 0, 8), 1000, true);
+    expect(burst.visible).toBe(false);
+    effects.celebrateGoal(new Vector3(0, 0, 8), 1000, false);
+    effects.update(1200, camera, false);
+    expect(burst.visible).toBe(true);
+    expect(burst.material.map).toBe(art.goal);
+    expect(burst.position.z).toBe(8);
+    expect(burst.material.opacity).toBeGreaterThan(0);
+    effects.update(1900, camera, false);
+    expect(burst.visible).toBe(false);
+    effects.dispose();
+    art.impact.dispose();
+    art.goal.dispose();
   });
 
   it('bounds particle pools on both graphics settings', () => {

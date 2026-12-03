@@ -69,6 +69,7 @@ export class ThreeArena {
   private impactCount = 0;
   private impactEffects: ImpactEffects;
   private driveEffects: CarDriveEffects;
+  private effectTextures: THREE.Texture[] = [];
   private signals: CarSignals;
   private night: boolean;
   private stadiumLighting?: StadiumLighting;
@@ -126,8 +127,21 @@ export class ThreeArena {
         depthWrite: false,
       });
     }
-    this.impactEffects = new ImpactEffects(this.scene);
-    this.driveEffects = new CarDriveEffects(this.scene);
+    const loader = new THREE.TextureLoader();
+    const effectTexture = (name: string) => {
+      const texture = loader.load(assetUrl(`arcade/vfx/${name}.webp`));
+      texture.colorSpace = THREE.SRGBColorSpace;
+      this.effectTextures.push(texture);
+      return texture;
+    };
+    this.impactEffects = new ImpactEffects(
+      this.scene,
+      rakhtkan ? undefined : { impact: effectTexture('impact'), goal: effectTexture('goal') },
+    );
+    this.driveEffects = new CarDriveEffects(
+      this.scene,
+      rakhtkan ? undefined : { smoke: effectTexture('smoke'), nitro: effectTexture('nitro') },
+    );
     this.renderer.domElement.dataset.impactCount = '0';
     this.tracksCanvas.width = 512;
     this.tracksCanvas.height = 1024;
@@ -175,6 +189,8 @@ export class ThreeArena {
             this.goalFlashUntil = this.clock + 900;
             const scored = event.scorer === (init.bottomSide ?? 'L');
             this.goalFlashColor = scored ? 0xffe36b : 0xa73943;
+            const goalX = (event.scorer === 'L' ? 1 : -1) * (physicsConfig.arena.halfWidth - 0.3);
+            this.impactEffects.celebrateGoal(this.toWorld(goalX, 0), this.clock, settingsStore.get().reducedMotion);
             audio.play('goal');
             audio.play(scored ? 'wow' : 'oh');
             audio.excite(scored ? 1 : 0.3, 2.6);
@@ -869,10 +885,10 @@ export class ThreeArena {
     this.tracksTexture.needsUpdate = true;
   }
 
-  private disposeTree(root: THREE.Object3D) {
+  private disposeTree(root: THREE.Object3D, extraTextures: readonly THREE.Texture[] = []) {
     const geometries = new Set<THREE.BufferGeometry>(),
       materials = new Set<THREE.Material>(),
-      textures = new Set<THREE.Texture>();
+      textures = new Set(extraTextures);
     root.traverse((object) => {
       if (object instanceof THREE.Mesh || object instanceof THREE.Line) {
         geometries.add(object.geometry);
@@ -905,7 +921,7 @@ export class ThreeArena {
     this.impactEffects.dispose();
     this.driveEffects.dispose();
     this.stadiumLighting?.dispose();
-    this.disposeTree(this.scene);
+    this.disposeTree(this.scene, this.effectTextures);
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     canvas.remove();

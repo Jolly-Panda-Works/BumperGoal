@@ -7,7 +7,7 @@ export interface ImpactStyle {
 }
 interface Burst {
   group: THREE.Group;
-  flash: THREE.Mesh<THREE.ShapeGeometry, THREE.MeshBasicMaterial>;
+  flash: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   dust: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
   sparks: THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>[];
@@ -26,7 +26,23 @@ export class ImpactEffects {
   private shakeStrength = 0;
   private offset = new THREE.Vector3();
 
-  constructor(scene: THREE.Scene) {
+  private goal?: THREE.Sprite;
+  private goalStart = 0;
+
+  constructor(scene: THREE.Scene, art?: { impact: THREE.Texture; goal: THREE.Texture }) {
+    if (art) {
+      this.goal = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: art.goal,
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        toneMapped: false,
+      }));
+      this.goal.name = 'goal-burst';
+      this.goal.renderOrder = 29;
+      this.goal.visible = false;
+      this.root.add(this.goal);
+    }
     const shape = new THREE.Shape();
     for (let i = 0; i <= 16; i++) {
       const angle = (i / 16) * Math.PI * 2;
@@ -34,7 +50,7 @@ export class ImpactEffects {
       if (i === 0) shape.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
       else shape.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
     }
-    const star = new THREE.ShapeGeometry(shape);
+    const star = art ? new THREE.PlaneGeometry(1, 1) : new THREE.ShapeGeometry(shape);
     const ring = new THREE.RingGeometry(0.87, 1, 32);
     const chip = new THREE.BoxGeometry(0.15, 0.035, 0.035);
     const dust = new THREE.SphereGeometry(0.26, 8, 6);
@@ -43,7 +59,9 @@ export class ImpactEffects {
       group.visible = false;
       const light = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
       const flashMaterial = light();
-      flashMaterial.blending = THREE.AdditiveBlending;
+      flashMaterial.map = art?.impact ?? null;
+      flashMaterial.blending = art ? THREE.NormalBlending : THREE.AdditiveBlending;
+      flashMaterial.toneMapped = !art;
       flashMaterial.depthTest = false;
       const flash = new THREE.Mesh(star, flashMaterial);
       flash.renderOrder = 30;
@@ -102,7 +120,7 @@ export class ImpactEffects {
     burst.phase = ((now % 100) / 100) * Math.PI;
     const color = kind === 'ball' ? 0x73e8ff : kind === 'wall' ? 0xff9048 : 0xffd34b;
     burst.ring.material.color.setHex(color);
-    burst.flash.material.color.setHex(0xfff4c7);
+    burst.flash.material.color.setHex(burst.flash.material.map ? 0xffffff : 0xfff4c7);
     burst.sparks[0]!.material.color.setHex(color);
     burst.dust.material.color.setHex(kind === 'wall' ? 0xe1c59c : 0xc7d89c);
     burst.dust.visible = style.quality === 'high';
@@ -114,10 +132,26 @@ export class ImpactEffects {
     return true;
   }
 
+  celebrateGoal(point: THREE.Vector3, now: number, reducedMotion: boolean): void {
+    if (!this.goal || reducedMotion) return;
+    this.goal.position.copy(point);
+    this.goal.position.y = 0.65;
+    this.goal.scale.setScalar(0.8);
+    this.goal.material.opacity = 0;
+    this.goalStart = now;
+    this.goal.visible = true;
+  }
+
   update(now: number, camera: THREE.Camera, reducedMotion: boolean): void {
     if (reducedMotion) {
       this.clear();
       return;
+    }
+    if (this.goal?.visible) {
+      const time = Math.min(1, (now - this.goalStart) / 900);
+      this.goal.visible = time < 1;
+      this.goal.scale.setScalar(0.8 + 2.1 * (1 - Math.pow(1 - time, 3)));
+      this.goal.material.opacity = Math.min(1, time * 14, (1 - time) * 2.8);
     }
     for (const burst of this.bursts) {
       if (!burst.group.visible) continue;
@@ -128,8 +162,9 @@ export class ImpactEffects {
       }
       const fade = Math.max(0, 1 - age / 0.44);
       burst.flash.quaternion.copy(camera.quaternion);
-      burst.flash.scale.setScalar((0.65 + burst.strength * 0.8) * Math.max(0, 1 - age / 0.095));
-      burst.flash.material.opacity = Math.max(0, 1 - age / 0.095);
+      const flashLife = burst.flash.material.map ? 0.19 : 0.095;
+      burst.flash.scale.setScalar((0.65 + burst.strength * 0.8) * (1 + Math.min(age / flashLife, 1) * 0.18));
+      burst.flash.material.opacity = Math.max(0, 1 - age / flashLife);
       burst.ring.scale.setScalar(0.16 + age * (2 + burst.strength * 2.4));
       burst.ring.material.opacity = Math.max(0, 0.8 - age * 2.7);
       burst.dust.scale.setScalar(0.45 + age * (2.2 + burst.strength));
@@ -179,6 +214,7 @@ export class ImpactEffects {
       burst.group.visible = false;
       burst.start = -Infinity;
     });
+    if (this.goal) this.goal.visible = false;
     this.jolts.clear();
     this.shakeStrength = 0;
   }
@@ -195,6 +231,7 @@ export class ImpactEffects {
     });
     geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
+    this.goal?.material.dispose();
     this.clear();
   }
 }
