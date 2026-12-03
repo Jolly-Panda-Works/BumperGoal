@@ -102,7 +102,7 @@ export function HomeScreen() {
         <div className="toy-menu__hero" aria-hidden="true">
           <div className="toy-menu__car">
             <img className="stadium-hero__fallback" src={assetUrl(`cars/${model}-preview.png`)} alt="" />
-            <HomeCar model={model} onReady={setCarReady} />
+            <HomeCar model={model} onReady={setCarReady} lobbyLighting />
           </div>
         </div>
         <nav className="toy-menu__bottom" aria-label={t('nav.main')}>

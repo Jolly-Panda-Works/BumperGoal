@@ -2,7 +2,6 @@
 .bumper-panels .arcade-lobby .toy-menu__stage {
   direction: inherit;
   --arcade-header-height: clamp(42px, 12.5dvh, 68px);
-  --lobby-status-blue: linear-gradient(180deg, #324f9c, #14295e 53%, #101e43);
 }
 
 .bumper-panels .arcade-lobby .toy-menu__header {
@@ -14,12 +13,11 @@
 .bumper-panels body .arcade-lobby .toy-menu__header :is(.toy-profile, .arcade-lobby-wallet__meter) {
   display: flex;
   align-items: center;
-  border: 1px solid #8da7e0 !important;
-  border-radius: clamp(12px, 4dvh, 24px);
-  background: var(--lobby-status-blue) !important;
-  box-shadow:
-    inset 0 1px #b1c8fe70,
-    0 3px 6px #101f45a0 !important;
+  border: 1px solid transparent !important;
+  border-image: url('/assets/arcade/lobby-status-frame.webp') 32% 8% fill / clamp(7px, 2.6dvh, 15px) stretch !important;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none !important;
   clip-path: none;
   color: #fff !important;
   text-shadow: 0 2px 3px #0a1539 !important;
@@ -33,14 +31,14 @@
   max-inline-size: 46%;
   gap: clamp(5px, 1vw, 12px);
   padding: 3px clamp(7px, 1.2vw, 14px) 3px 4px;
-  padding-inline: 4px clamp(7px, 1.2vw, 14px);
+  padding-inline: 7px clamp(9px, 1.2vw, 14px);
 }
 
 .bumper-panels .arcade-lobby .toy-profile__portrait {
   position: relative;
   flex: none;
   aspect-ratio: 1;
-  inline-size: calc(var(--arcade-header-height) - 8px);
+  inline-size: calc(var(--arcade-header-height) - 14px);
 }
 
 .bumper-panels .arcade-lobby .toy-profile__portrait > img,
@@ -127,8 +125,8 @@
   justify-content: flex-start;
   min-inline-size: clamp(76px, 10.5vw, 144px);
   gap: clamp(3px, 0.6vw, 9px);
-  padding: 2px;
-  padding-inline-end: clamp(6px, 1vw, 14px);
+  padding: 2px 6px;
+  padding-inline-end: clamp(8px, 1vw, 14px);
   font-size: clamp(0.66rem, 2vw, 1.3rem);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -143,7 +141,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: clamp(24px, 8dvh, 46px);
+  inline-size: clamp(24px, 7.5dvh, 42px);
 }
 
 .bumper-panels .arcade-lobby .arcade-lobby-wallet__icon .currency-icon {

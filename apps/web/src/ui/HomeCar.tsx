@@ -5,7 +5,15 @@ import { assetUrl } from '../game/art';
 import { cosmetics } from '@flickkick/config';
 
 /** Static showroom rendering of the equipped model; its camera preserves proportions. */
-export default function HomeCar({ model, onReady }: { model: string; onReady?: (model: string) => void }) {
+export default function HomeCar({
+  model,
+  onReady,
+  lobbyLighting = false,
+}: {
+  model: string;
+  onReady?: (model: string) => void;
+  lobbyLighting?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = ref.current!;
@@ -20,18 +28,23 @@ export default function HomeCar({ model, onReady }: { model: string; onReady?: (
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = lobbyLighting ? 1.25 : 1.1;
     renderer.setClearColor(0, 0);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(29, 1, 0.01, 50);
     // Match the warm sunlight and softer sky fill of the lobby stadium.
-    scene.add(new THREE.HemisphereLight(0xe4eeff, 0x928254, 1.55));
-    const sun = new THREE.DirectionalLight(0xffdfb0, 2.4);
+    scene.add(new THREE.HemisphereLight(0xe4eeff, lobbyLighting ? 0xc4c9d4 : 0x928254, lobbyLighting ? 2.35 : 1.55));
+    const sun = new THREE.DirectionalLight(lobbyLighting ? 0xffedda : 0xffdfb0, 2.4);
     sun.position.set(-3, 5, 2);
     scene.add(sun);
     const skyBounce = new THREE.DirectionalLight(0xdbe7ff, 0.45);
     skyBounce.position.set(3, 2, -3);
     scene.add(skyBounce);
+    if (lobbyLighting) {
+      const frontFill = new THREE.DirectionalLight(0xeaf5ff, 1.25);
+      frontFill.position.set(-2, 1.1, 4);
+      scene.add(frontFill);
+    }
     let root: THREE.Object3D | undefined;
     let settled = false;
     const finish = (rendered: boolean) => {
@@ -179,6 +192,6 @@ export default function HomeCar({ model, onReady }: { model: string; onReady?: (
       renderer.domElement.remove();
       delete host.dataset.ready;
     };
-  }, [model, onReady]);
+  }, [model, onReady, lobbyLighting]);
   return <div className="home-car-render" ref={ref} aria-hidden="true" />;
 }
