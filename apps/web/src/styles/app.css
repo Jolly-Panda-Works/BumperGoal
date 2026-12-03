@@ -2107,11 +2107,11 @@ input[type='range'] {
 
 .studio-intro img {
   display: block;
-  inline-size: min(49vw, 61dvh, 460px);
-  max-block-size: 72dvh;
+  inline-size: min(54vw, 82dvh, 550px);
+  max-block-size: 82dvh;
   object-fit: contain;
   clip-path: inset(0 0.5%);
-  filter: invert(1) contrast(1.08);
+  filter: contrast(1.08);
   opacity: 0;
 }
 

@@ -63,7 +63,7 @@ export function StudioIntro({ onDone }: { onDone: () => void }) {
     <div className="studio-intro">
       <img
         className={loaded ? 'is-loaded' : undefined}
-        src={assetUrl('brand/jolly-panda-studio.png')}
+        src={assetUrl('brand/jolly-panda-studio.jpg')}
         alt="Jolly Panda Studio"
         fetchPriority="high"
         onLoad={() => setLoaded(true)}
