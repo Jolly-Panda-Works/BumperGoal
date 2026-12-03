@@ -3,6 +3,7 @@
   --shop-tab: url('/assets/arcade/shop/tab.webp');
   --shop-button: url('/assets/arcade/shop/button.webp');
   --shop-frame: url('/assets/arcade/shop/card.webp');
+  --shop-plaque: url('/assets/arcade/shop/plaque.webp');
 }
 
 .bumper-panels body :is(.arcade-shop-rail .shop-heading .tabs > button, .shop-purchase-dialog .btn, .shell:has(.arcade-shop-rail) > .unified-topbar :is(.btn, .icon-btn)) {
@@ -58,9 +59,10 @@
   margin: 0;
   padding: 2px 4px;
   color: #f5f8ff;
-  background: #10274d;
-  border: 0;
-  border-radius: 4px;
+  background: none !important;
+  border: 4px solid transparent !important;
+  border-image: var(--shop-plaque) 26% 8% fill stretch !important;
+  border-radius: 0;
   clip-path: none;
   text-align: center;
   z-index: 1;
@@ -87,13 +89,21 @@
   justify-content: space-between;
   align-items: center;
   gap: 5px;
-  padding-inline: clamp(4px, 0.65vw, 12px);
+  padding-inline: clamp(3px, 0.5vw, 8px);
+  background: none !important;
+  border: 3px solid transparent !important;
+  border-image: var(--shop-plaque) 26% 8% fill stretch !important;
+  border-radius: 0;
   text-align: start;
 }
 
 .arcade-shop-rail .team-attribute dd {
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+.arcade-shop-rail .team-attribute dd > bdi {
+  color: #ffe294;
 }
 
 .bumper-panels body .shell--catalog-art .arcade-shop-rail .shop-buy-button > .shop-buy-button__label {
@@ -238,7 +248,7 @@
     align-content: start;
   }
 
-  .bumper-panels body .shell--catalog-art .arcade-shop-rail .shop-catalog-grid:has(> .shop-catalog-card:last-child:nth-child(-n + 3)) > .shop-catalog-card > .shop-catalog-art {
+  .bumper-panels body .shell--catalog-art .arcade-shop-rail .shop-catalog-grid:has(> .shop-catalog-card:last-child:nth-child(-n + 3)) > .shop-catalog-card > .shop-catalog-art:not(.shop-catalog-art--balls) {
     block-size: clamp(100px, 35dvh, 157px);
   }
 }
@@ -288,4 +298,42 @@
   min-block-size: clamp(44px, 6.4dvh, 54px);
   padding: 0 5px;
   font-size: clamp(0.9rem, 3dvh, 1.25rem);
+}
+
+/* Catalog paintings are square. Let their aspect ratio define the card's image row. */
+.bumper-panels body .shell--catalog-art .arcade-shop-rail .shop-catalog-grid .shop-catalog-card > :is(.shop-catalog-art--teams, .shop-catalog-art--balls) {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-self: start;
+  padding: 0;
+  border: 0;
+}
+
+.arcade-shop-rail .shop-catalog-card > :is(.shop-catalog-art--teams, .shop-catalog-art--balls) > img {
+  object-fit: cover;
+}
+
+.bumper-panels body .shell--catalog-art .arcade-shop-rail .catalog-viewport .shop-catalog-grid:has(.shop-catalog-art--balls) {
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+
+.bumper-panels body .shell--catalog-art .arcade-shop-rail .shop-catalog-grid:has(.shop-catalog-art--balls) > .shop-catalog-card {
+  grid-template-rows: auto auto auto auto;
+}
+
+.bumper-panels body .shell--catalog-art .arcade-shop-rail .shop-catalog-card > :is(.shop-catalog-art--avatars, .shop-catalog-art--formations) {
+  background: url('/assets/arcade/catalog/stadium-art.webp') center / cover;
+}
+
+.bumper-panels body .dialog.shop-purchase-dialog :is(.dialog__header h2, .purchase-preview h3) {
+  border-image-source: var(--shop-plaque) !important;
+}
+
+@media (min-width: 760px) {
+  .bumper-panels body .shell--catalog-art .arcade-shop-rail .catalog-viewport .shop-catalog-grid:has(.shop-product--team) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
