@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -9,7 +9,7 @@ const activity = /<activity\b[^>]*android:name="\.MainActivity"[^>]*>/;
 if (!activity.test(xml)) throw new Error('Capacitor MainActivity declaration was not found');
 writeFileSync(
   manifest,
-  xml.replace(activity, (tag) => {
+  xml.replace(/\s+android:roundIcon="@mipmap\/ic_launcher_round"/, '').replace(activity, (tag) => {
     const attributes = tag.replace(/\s+android:screenOrientation="[^"]*"/g, '');
     return attributes.replace(/>$/, ' android:screenOrientation="sensorLandscape">');
   }),
@@ -30,29 +30,19 @@ writeFileSync(
 
 const mark = fileURLToPath(new URL('../web/public/assets/brand/bumper-goal-mark.png', import.meta.url));
 const background = '#0e1630';
-writeFileSync(
-  new URL('src/main/res/values/ic_launcher_background.xml', android),
-  `<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="ic_launcher_background">${background}</color>
-</resources>
-`,
-);
 
+// Capacitor supplies adaptive resources with these names by default. Use the
+// opaque square bitmap at every API level instead of selecting an adaptive mask.
+for (const name of ['ic_launcher', 'ic_launcher_round']) {
+  rmSync(new URL(`src/main/res/mipmap-anydpi-v26/${name}.xml`, android), { force: true });
+}
 for (const [density, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
-  const iconPath = (name) => fileURLToPath(new URL(`src/main/res/mipmap-${density}/${name}.png`, android));
-  for (const name of ['ic_launcher', 'ic_launcher_round']) {
-    await sharp(mark).resize(size, size).png().toFile(iconPath(name));
-  }
-
-  // The 108 dp adaptive layer is masked to 72 dp and can shift in the launcher.
-  // Leave the badge inside the central 66 dp safe area.
-  const layer = (size * 108) / 48;
-  const inner = Math.round((size * 66) / 48);
-  const pad = Math.floor((layer - inner) / 2);
-  await sharp(mark)
-    .resize(inner, inner)
-    .extend({ top: pad, bottom: layer - inner - pad, left: pad, right: layer - inner - pad, background: '#0000' })
+  const iconPath = fileURLToPath(new URL(`src/main/res/mipmap-${density}/ic_launcher.png`, android));
+  const inner = Math.round(size * 0.86);
+  const badge = await sharp(mark).resize(inner, inner, { fit: 'inside' }).png().toBuffer();
+  await sharp({ create: { width: size, height: size, channels: 3, background } })
+    .composite([{ input: badge, gravity: 'centre' }])
+    .removeAlpha()
     .png()
-    .toFile(iconPath('ic_launcher_foreground'));
+    .toFile(iconPath);
 }
