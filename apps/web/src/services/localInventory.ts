@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import {
   cosmetics,
+  DAILY_REWARD_AVATAR_DAY,
+  DAILY_REWARD_AVATAR_ID,
   DAILY_REWARD_CAR_ID,
   DAILY_REWARD_DAYS,
   economyConfig,
@@ -124,16 +126,16 @@ export function claimLocalDaily(now = new Date()): boolean {
   if (state.lastDaily === today) return false;
   const index = (state.dailyIndex ?? 0) % DAILY_REWARD_DAYS;
   const reward = dailyRewardAt(index);
+  const owned = new Set(state.owned);
+  if (index + 1 >= DAILY_REWARD_AVATAR_DAY || owned.has(DAILY_REWARD_CAR_ID)) owned.add(DAILY_REWARD_AVATAR_ID);
+  if (index + 1 === DAILY_REWARD_DAYS) owned.add(DAILY_REWARD_CAR_ID);
   localInventory.set({
     ...state,
     coins: state.coins + (reward.coins ?? 0),
     gems: state.gems + (reward.gems ?? 0),
     lastDaily: today,
     dailyIndex: index + 1,
-    owned:
-      index + 1 === DAILY_REWARD_DAYS && !state.owned.includes(DAILY_REWARD_CAR_ID)
-        ? [...state.owned, DAILY_REWARD_CAR_ID]
-        : state.owned,
+    owned: [...owned],
   });
   return true;
 }

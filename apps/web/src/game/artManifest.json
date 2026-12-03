@@ -605,6 +605,11 @@
       "w": 256,
       "h": 256
     },
+    "avatar_daily_racer": {
+      "file": "avatars/daily_racer.webp",
+      "w": 256,
+      "h": 256
+    },
     "avatar_owl": {
       "file": "avatars/owl.webp",
       "w": 256,

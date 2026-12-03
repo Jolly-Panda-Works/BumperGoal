@@ -10,9 +10,11 @@ import (
 )
 
 const (
-	keyDaily         = "daily" // server-owned: last claimed day and position in the reward cycle
-	dailyRewardDays  = 14
-	dailyRewardCarID = "team_daily_gold"
+	keyDaily             = "daily" // server-owned: last claimed day and position in the reward cycle
+	dailyRewardDays      = 14
+	dailyRewardCarID     = "team_daily_gold"
+	dailyRewardAvatarDay = 7
+	dailyRewardAvatarID  = "avatar_daily_racer"
 )
 
 // The reward day turns over at midnight Iran time (no daylight saving since 2022).
@@ -90,12 +92,22 @@ func claimDailyReward(ctx context.Context, nk runtime.NakamaModule, uid string, 
 			changes[currency] = amount
 		}
 	}
-	if index+1 == dailyRewardDays && !ownsItem(ctx, nk, uid, "teams", dailyRewardCarID) {
-		item, _ := json.Marshal(map[string]string{"id": dailyRewardCarID})
+	grant := func(kind, id string) {
+		if ownsItem(ctx, nk, uid, kind, id) {
+			return
+		}
+		item, _ := json.Marshal(map[string]string{"id": id})
 		writes = append(writes, &runtime.StorageWrite{
-			Collection: collectionLedger, Key: ledgerPrefix["teams"] + dailyRewardCarID, UserID: uid, Value: string(item),
+			Collection: collectionLedger, Key: ledgerPrefix[kind] + id, UserID: uid, Value: string(item),
 			Version: "*", PermissionRead: permOwnerRead, PermissionWrite: permNoWrite,
 		})
+	}
+	// Players already past the milestone receive the avatar on their next claim.
+	if index+1 >= dailyRewardAvatarDay || ownsItem(ctx, nk, uid, "teams", dailyRewardCarID) {
+		grant("avatars", dailyRewardAvatarID)
+	}
+	if index+1 == dailyRewardDays {
+		grant("teams", dailyRewardCarID)
 	}
 	var wallets []*runtime.WalletUpdate
 	if len(changes) > 0 {

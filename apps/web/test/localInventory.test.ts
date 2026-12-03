@@ -8,7 +8,13 @@ import {
   ownsLocal,
   purchaseLocal,
 } from '../src/services/localInventory';
-import { cosmetics, DAILY_REWARD_CAR_ID, DAILY_REWARD_DAYS } from '@flickkick/config';
+import {
+  cosmetics,
+  DAILY_REWARD_AVATAR_DAY,
+  DAILY_REWARD_AVATAR_ID,
+  DAILY_REWARD_CAR_ID,
+  DAILY_REWARD_DAYS,
+} from '@flickkick/config';
 import type { ServerProfile } from '../src/services/online';
 describe('device-only shop inventory', () => {
   beforeEach(() =>
@@ -32,15 +38,18 @@ describe('device-only shop inventory', () => {
     expect(claimLocalDaily(new Date(2026, 10, 1))).toBe(true);
     expect(localInventory.get().dailyIndex).toBe(2);
   });
-  it('unlocks the exclusive car after fourteen distinct claims and keeps it in the next cycle', () => {
+  it('unlocks the avatar on day seven and the car on day fourteen and keeps both', () => {
     const id = DAILY_REWARD_CAR_ID;
     expect(ownsLocal('teams', id)).toBe(false);
     expect(purchaseLocal('teams', id)).toBe(false);
+    expect(ownsLocal('avatars', DAILY_REWARD_AVATAR_ID)).toBe(false);
+    expect(purchaseLocal('avatars', DAILY_REWARD_AVATAR_ID)).toBe(false);
     for (let day = 1; day < DAILY_REWARD_DAYS; day++) {
       const now = new Date(2026, 10, day);
       expect(claimLocalDaily(now)).toBe(true);
       expect(claimLocalDaily(now)).toBe(false);
       expect(ownsLocal('teams', id)).toBe(false);
+      expect(ownsLocal('avatars', DAILY_REWARD_AVATAR_ID)).toBe(day >= DAILY_REWARD_AVATAR_DAY);
     }
     const finalDay = new Date(2026, 10, DAILY_REWARD_DAYS);
     expect(claimLocalDaily(finalDay)).toBe(true);
@@ -50,7 +59,7 @@ describe('device-only shop inventory', () => {
     expect(claimLocalDaily(finalDay)).toBe(false);
     expect(dailyClaimedCount(new Date(2026, 11, 1))).toBe(0);
     expect(claimLocalDaily(new Date(2026, 11, 1))).toBe(true);
-    expect(localInventory.get().owned).toEqual([id]);
+    expect(localInventory.get().owned).toEqual([DAILY_REWARD_AVATAR_ID, id]);
   });
   it('grants the selected pack currency and rejects unknown pack IDs', () => {
     expect(claimLocalPack('pack_coins_1')).toBe(true);

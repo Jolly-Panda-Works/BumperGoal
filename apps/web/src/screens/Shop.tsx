@@ -107,7 +107,9 @@ export function ShopScreen() {
       ? []
       : tab === 'avatars'
         ? Array.from({ length: 30 }, (_, i) => [
-            cosmetics.avatars.filter((a) => !a.id.startsWith('avatar_animal_') && !a.id.startsWith('avatar_human_'))[i],
+            cosmetics.avatars.filter(
+              (a) => !a.dailyReward && !a.id.startsWith('avatar_animal_') && !a.id.startsWith('avatar_human_'),
+            )[i],
             cosmetics.avatars.filter((a) => a.id.startsWith('avatar_animal_'))[i],
             cosmetics.avatars.filter((a) => a.id.startsWith('avatar_human_'))[i],
           ])

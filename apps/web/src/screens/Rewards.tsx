@@ -3,10 +3,17 @@ import { useEffect, useState } from 'react';
 import { useLocalProfile, acknowledgeLevelUp } from '../services/localProfile';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { carModelForTeam, DAILY_REWARD_CAR_ID, DAILY_REWARD_DAYS, progressionConfig } from '@flickkick/config';
+import {
+  carModelForTeam,
+  DAILY_REWARD_AVATAR_DAY,
+  DAILY_REWARD_AVATAR_ID,
+  DAILY_REWARD_CAR_ID,
+  DAILY_REWARD_DAYS,
+  progressionConfig,
+} from '@flickkick/config';
 import { levelUpRewards } from '@flickkick/rules';
 import { formatNumber } from '../i18n';
-import { assetUrl, currencyPackFile, dailyPackTier, uiUrl } from '../game/art';
+import { assetUrl, avatarUrl, currencyPackFile, dailyPackTier, uiUrl } from '../game/art';
 import { ArtImage, Button, Dialog, PriceTag, ScreenHeader } from '../ui/components';
 import { IconCheck } from '../ui/icons';
 import {
@@ -40,10 +47,13 @@ export function DailyRewardContent() {
   const navigate = useNavigate();
   const inventory = useLocalInventory();
   const [claiming, setClaiming] = useState(false);
-  const [reveal, setReveal] = useState<'crate' | 'car' | null>(null);
+  const [reveal, setReveal] = useState<'crate' | 'car' | 'avatar' | null>(null);
   const claimed = dailyClaimedCount();
   const claimedToday = inventory.lastDaily === new Date().toDateString();
   const ownsCar = ownsLocal('teams', DAILY_REWARD_CAR_ID);
+  const ownsAvatar = ownsLocal('avatars', DAILY_REWARD_AVATAR_ID);
+  const avatarName = t(`avatars.${DAILY_REWARD_AVATAR_ID}`);
+  const avatarArt = avatarUrl(DAILY_REWARD_AVATAR_ID);
   const carName = t(`teams.${DAILY_REWARD_CAR_ID}`);
   const carArt = assetUrl(`cars/${carModelForTeam(DAILY_REWARD_CAR_ID)}-preview.png`);
   const claim = async () => {
@@ -53,12 +63,27 @@ export function DailyRewardContent() {
       if (getOnline().status === 'online') await claimDaily();
       else if (!claimLocalDaily()) return;
       if (!ownsCar && ownsLocal('teams', DAILY_REWARD_CAR_ID)) setReveal('crate');
+      else if (!ownsAvatar && ownsLocal('avatars', DAILY_REWARD_AVATAR_ID)) setReveal('avatar');
     } catch {
       toast(t('rewards.claimFailed'), 'error');
     } finally {
       setClaiming(false);
     }
   };
+
+  if (reveal === 'avatar') {
+    return (
+      <section className="daily-reveal">
+        <h2>{avatarName}</h2>
+        <div className="daily-reveal__art">
+          <RiveMotion motion="reveal" className="daily-reveal__effect" />
+          <ArtImage className="daily-reveal__car" src={avatarArt} size={180} />
+        </div>
+        <p>{t('rewards.avatarUnlocked')}</p>
+        <Button onClick={() => setReveal(null)}>{t('common.continue')}</Button>
+      </section>
+    );
+  }
 
   if (reveal) {
     return (
@@ -102,13 +127,15 @@ export function DailyRewardContent() {
           const current = day === claimed + 1 && !claimedToday;
           const reward = dailyRewardAt(index);
           const dayLabel = t('rewards.day', { n: formatNumber(day) });
+          const avatarDay = day === DAILY_REWARD_AVATAR_DAY;
           const showCar = finalDay && !ownsCar;
+          const prizeName = avatarDay ? avatarName : showCar ? carName : null;
           const currency = reward.gems ? 'gems' : 'coins';
           const amount = reward[currency] ?? 0;
           const currencyArt = assetUrl(currencyPackFile(currency, dailyPackTier(currency, amount)));
           const label = [
             dayLabel,
-            showCar && carName,
+            prizeName,
             `${formatNumber(amount)} ${t(`common.${currency}`)}`,
             received && t('rewards.received'),
           ]
@@ -117,13 +144,13 @@ export function DailyRewardContent() {
           return (
             <li
               key={day}
-              className={`daily-calendar__day ${finalDay ? 'is-prize' : ''} ${received ? 'is-claimed' : ''} ${current ? 'is-current' : ''}`}
+              className={`daily-calendar__day ${finalDay || avatarDay ? 'is-prize' : ''} ${received ? 'is-claimed' : ''} ${current ? 'is-current' : ''}`}
               aria-label={label}
               aria-current={current ? 'step' : undefined}
             >
               <div className="daily-calendar__day-head">
                 <span title={dayLabel}>{formatNumber(day)}</span>
-                {showCar && (
+                {prizeName && (
                   <span className="daily-calendar__extra">
                     <ArtImage src={currencyArt} size={16} />
                     {formatNumber(amount)}
@@ -131,16 +158,23 @@ export function DailyRewardContent() {
                 )}
                 {received && <IconCheck className="daily-calendar__check" size={14} />}
               </div>
-              <ArtImage className="daily-calendar__art" src={showCar ? carArt : currencyArt} size={64} />
+              <ArtImage
+                className="daily-calendar__art"
+                src={avatarDay ? avatarArt : showCar ? carArt : currencyArt}
+                size={64}
+              />
               <div className="daily-calendar__amount">
-                {showCar ? <strong>{carName}</strong> : <PriceTag price={reward} />}
+                {prizeName ? <strong>{prizeName}</strong> : <PriceTag price={reward} />}
               </div>
             </li>
           );
         })}
       </ol>
       <div className="daily-calendar__footer">
-        <p>{t(ownsCar ? 'rewards.carUnlocked' : 'rewards.exclusiveCar', { n: formatNumber(DAILY_REWARD_DAYS) })}</p>
+        <p>
+          {!ownsAvatar && t('rewards.exclusiveAvatar', { n: formatNumber(DAILY_REWARD_AVATAR_DAY) }) + ' '}
+          {t(ownsCar ? 'rewards.carUnlocked' : 'rewards.exclusiveCar', { n: formatNumber(DAILY_REWARD_DAYS) })}
+        </p>
         <Button disabled={claimedToday || claiming} onClick={() => void claim()}>
           {t(claimedToday ? 'rewards.received' : 'rewards.claim')}
         </Button>

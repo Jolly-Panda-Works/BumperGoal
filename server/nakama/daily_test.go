@@ -44,12 +44,15 @@ func (s *dailyTestStore) MultiUpdate(_ context.Context, _ []*runtime.AccountUpda
 	return nil, nil, nil
 }
 
-func TestDailyExclusiveCar(t *testing.T) {
+func TestDailyExclusiveItems(t *testing.T) {
 	useDefaultData(t)
 	ctx := context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "player")
 	store := &dailyTestStore{identityStorage{values: map[string]string{}}}
 	if _, err := purchaseItem(ctx, store, "teams", dailyRewardCarID); err == nil {
 		t.Fatal("reward-only car was purchasable")
+	}
+	if _, err := purchaseItem(ctx, store, "avatars", dailyRewardAvatarID); err == nil {
+		t.Fatal("reward-only avatar was purchasable")
 	}
 	start := time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC)
 	for day := 0; day < dailyRewardDays*2; day++ {
@@ -59,6 +62,9 @@ func TestDailyExclusiveCar(t *testing.T) {
 		}
 		if err := claimDailyReward(ctx, store, "player", now); err == nil {
 			t.Fatalf("duplicate claim on day %d", day+1)
+		}
+		if got := ownsItem(ctx, store, "player", "avatars", dailyRewardAvatarID); got != (day+1 >= dailyRewardAvatarDay) {
+			t.Fatalf("day %d avatar ownership = %t", day+1, got)
 		}
 		if got := ownsItem(ctx, store, "player", "teams", dailyRewardCarID); got != (day+1 >= dailyRewardDays) {
 			t.Fatalf("day %d ownership = %t", day+1, got)

@@ -302,6 +302,11 @@
       "default": true
     },
     {
+      "id": "avatar_daily_racer",
+      "price": null,
+      "dailyReward": true
+    },
+    {
       "id": "avatar_owl",
       "price": null,
       "default": true

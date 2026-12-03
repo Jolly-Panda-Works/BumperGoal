@@ -310,6 +310,8 @@
     "openPrize": "Open reward",
     "carUnlocked": "Golden Volt is in your garage.",
     "calendarProgress": "{{done}} of {{total}} daily rewards claimed",
+    "avatarUnlocked": "Turbo Panda is unlocked. You can equip it from your profile.",
+    "exclusiveAvatar": "Day {{n}} also unlocks Turbo Panda.",
     "exclusiveCar": "Claim on {{n}} different days to unlock Golden Volt. It is exclusive to this calendar.",
     "title": "Rewards",
     "daily": "Daily reward",
@@ -476,6 +478,7 @@
     "ball_gold": "Gold"
   },
   "avatars": {
+    "avatar_daily_racer": "Turbo Panda",
     "avatar_fox": "Fox",
     "avatar_owl": "Owl",
     "avatar_bear": "Bear",

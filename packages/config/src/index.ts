@@ -155,6 +155,7 @@ export interface BallDef {
 }
 
 export interface AvatarDef {
+  dailyReward?: boolean;
   id: string;
   price: Price | null;
   default?: boolean;
@@ -195,6 +196,8 @@ export const progressionConfig = progressionJson as ProgressionConfig;
 export const arenasConfig = arenasJson as { houseCut: number; arenas: ArenaDef[] };
 export const economyConfig = economyJson as EconomyConfig;
 export const DAILY_REWARD_DAYS = 14;
+export const DAILY_REWARD_AVATAR_DAY = 7;
+export const DAILY_REWARD_AVATAR_ID = 'avatar_daily_racer';
 export const DAILY_REWARD_CAR_ID = 'team_daily_gold';
 export const isFreeItem = (item: { price: Price | null; dailyReward?: boolean }) =>
   item.price === null && !item.dailyReward;
