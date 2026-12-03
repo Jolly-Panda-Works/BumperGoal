@@ -8,6 +8,11 @@ type LockableOrientation = ScreenOrientation & {
   unlock?: () => void;
 };
 
+function isNativeAndroid(): boolean {
+  const platform = (globalThis as typeof globalThis & { Capacitor?: { getPlatform?: () => string } }).Capacitor;
+  return platform?.getPlatform?.() === 'android';
+}
+
 /** A touch phone (not a tablet or a desktop with a touch screen). */
 export function isPhone(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -15,7 +20,7 @@ export function isPhone(): boolean {
 }
 
 export async function enterMatchMode(): Promise<void> {
-  if (screenPreview || !isPhone()) return;
+  if (screenPreview || isNativeAndroid() || !isPhone()) return;
   try {
     const root = document.documentElement;
     if (!document.fullscreenElement && root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' });
@@ -27,7 +32,7 @@ export async function enterMatchMode(): Promise<void> {
 
 export function leaveMatchMode(): void {
   // Keep phone menus in landscape while the game remains in immersive mode.
-  if (isPhone() && document.fullscreenElement) return;
+  if (isNativeAndroid() || (isPhone() && document.fullscreenElement)) return;
   try {
     (screen.orientation as LockableOrientation | undefined)?.unlock?.();
   } catch {
@@ -37,6 +42,7 @@ export function leaveMatchMode(): void {
 
 /** Fullscreen requires a real user gesture; retry after leaving fullscreen. */
 export function enableImmersiveMode(): () => void {
+  if (isNativeAndroid()) return () => undefined;
   const enter = () => {
     // The operator panel is a normal web page, not the game.
     if (screenPreview) return;

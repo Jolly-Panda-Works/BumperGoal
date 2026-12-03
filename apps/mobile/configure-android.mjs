@@ -1,8 +1,18 @@
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const android = new URL('./android/app/', import.meta.url);
+const { appId } = JSON.parse(readFileSync(new URL('./capacitor.config.json', import.meta.url), 'utf8'));
+const nativeActivity = new URL(`src/main/java/${appId.replaceAll('.', '/')}/MainActivity.java`, android);
+copyFileSync(new URL('./native/android/MainActivity.java', import.meta.url), nativeActivity);
+
+const theme = new URL('src/main/res/values/styles.xml', android);
+const styles = readFileSync(theme, 'utf8');
+if (!styles.includes('name="android:windowFullscreen"')) {
+  writeFileSync(theme, styles.replace(/(<style name="AppTheme.NoActionBarLaunch"[^>]*>)/, '$1\n        <item name="android:windowFullscreen">true</item>'));
+}
+
 const manifest = new URL('src/main/AndroidManifest.xml', android);
 const xml = readFileSync(manifest, 'utf8');
 const activity = /<activity\b[^>]*android:name="\.MainActivity"[^>]*>/;
