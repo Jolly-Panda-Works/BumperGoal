@@ -51,7 +51,7 @@ export function RenderedMatchmaking({ player, opponent, arena, fee, prize, statu
 
         <div className="rendered-matchmaking__versus">
           <article className="rendered-matchmaking__card">
-            <img className="rendered-matchmaking__card-art" src={art('red')} alt="" />
+            <img className="rendered-matchmaking__card-art rendered-matchmaking__card-art--self" src={art('blue')} alt="" />
             <h2>You</h2>
             <img className="rendered-matchmaking__vehicle"
               src={assetUrl(`cars/${carModelForTeam(player.teamId)}-preview.webp`)} alt="" />
