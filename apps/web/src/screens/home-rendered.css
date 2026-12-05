@@ -1,0 +1,151 @@
+.screen.rendered-home {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #101f46;
+  font-family: Arial, sans-serif;
+}
+
+.rendered-home__frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(100%, 200dvh);
+  aspect-ratio: 2;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.rendered-home__stadium {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+
+.rendered-home__frame :is(a, button, .rendered-home__plate, .rendered-home__logo, .rendered-home__car) {
+  position: absolute;
+}
+.rendered-home__sprite { display: block; width: 100%; height: auto; pointer-events: none; }
+.rendered-home__frame a, .rendered-home__frame button { color: #fff; text-decoration: none; }
+.rendered-home__frame :is(a, button):hover { filter: brightness(1.09); }
+.rendered-home__frame :is(a, button):active { filter: brightness(.9); }
+.rendered-home__frame :is(a, button):focus-visible { z-index: 3; outline: 2px solid #53eaff; outline-offset: 2px; border-radius: 6px; }
+
+.rendered-home__logo { left: 2.26%; top: 1.36%; width: 28.73%; }
+.rendered-home__coins { left: 59.50%; top: 2.04%; width: 15.84%; }
+.rendered-home__gems { left: 76.13%; top: 2.04%; width: 16.18%; }
+.rendered-home__settings { left: 93.44%; top: 2.04%; width: 5.66%; }
+.rendered-home__wallet bdi {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  left: 30%;
+  width: 42%;
+  text-align: center;
+  font-size: 1.85cqw;
+  line-height: 1;
+  font-weight: 900;
+  font-style: italic;
+  text-shadow: 0 1px #0e2540;
+}
+.rendered-home__car {
+  left: calc(12.6% + var(--car-offset-x, 0%));
+  bottom: calc(24% - var(--car-offset-y, 0%));
+  width: 38%;
+  height: 39%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 3px #162030a0);
+}
+.rendered-home__plate { left: 7.13%; top: 69.68%; width: 24.43%; }
+.rendered-home__daily {
+  inset: 10% auto 13% 6%;
+  width: 31%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.rendered-home__reward-dot { position: absolute; inset: 12% 8% auto auto; width: 11%; aspect-ratio: 1; background: #ffd44f; border-radius: 50%; }
+.rendered-home__driver { inset: 11% 13% 15% 41%; display: grid; align-content: space-around; font-weight: 900; line-height: 1; }
+.rendered-home__driver > b { font-style: italic; font-size: 1.55cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rendered-home__xp { display: flex; align-items: center; gap: .55cqw; }
+.rendered-home__xp b { color: #77f0ff; font-size: 1.35cqw; }
+.rendered-home__xp progress { width: 84%; height: .75cqw; accent-color: #51e3f8; }
+.rendered-home__change { left: 36.20%; top: 73.76%; width: 16.97%; }
+.rendered-home__primary { left: 57.47%; top: 36.20%; width: 37.22%; }
+.rendered-home__practice { left: 58.94%; top: 52.04%; width: 35.75%; }
+.rendered-home__local { left: 58.94%; top: 66.97%; width: 36.54%; }
+.rendered-home__frame nav {
+  position: absolute;
+  inset: auto 2.7% 1.7% 2.7%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 7%;
+}
+.rendered-home .rendered-home__frame nav a { position: relative; }
+.rendered-home__frame nav .rendered-home__sprite {
+  position: absolute;
+  inset: auto auto 0 50%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: translateX(-50%);
+}
+.rendered-home__frame nav a[aria-disabled='true'] { opacity: .63; cursor: default; }
+
+
+.rendered-home__frame::before {
+  content: '';
+  position: absolute;
+  left: calc(23% + var(--car-offset-x, 0%));
+  top: calc(69% + var(--car-offset-y, 0%));
+  width: 17%;
+  height: 6%;
+  border-radius: 50%;
+  background: #10192799;
+  filter: blur(.65cqw);
+  pointer-events: none;
+}
+.rendered-home__car > img, .rendered-home__car .home-car-render {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rendered-home__car .home-car-render canvas { display: block; width: 100%; height: 100%; }
+.rendered-home__car:has(.home-car-render[data-ready]) > img { visibility: hidden; }
+.rendered-home__camera-editor {
+  position: absolute;
+  z-index: 4;
+  top: 24%;
+  left: 3%;
+  display: grid;
+  gap: .45rem;
+  width: min(250px, 26%);
+  padding: .65rem;
+  border: 1px solid #53eaff;
+  border-radius: 8px;
+  background: #101f46f5;
+  color: #fff;
+  font: 14px/1.2 Arial, sans-serif;
+}
+.rendered-home__camera-editor label { display: grid; gap: .15rem; }
+.rendered-home__camera-editor label span { display: flex; justify-content: space-between; }
+.rendered-home__camera-editor input { width: 100%; accent-color: #51e3f8; }
+.rendered-home__camera-editor > div { display: flex; gap: .5rem; }
+.rendered-home__frame .rendered-home__camera-editor button {
+  position: static;
+  background: #204b8c;
+  border: 1px solid #72baf5;
+  border-radius: 5px;
+  padding: .25rem .4rem;
+  cursor: pointer;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { assetUrl } from '../game/art';
 import { cosmetics } from '@flickkick/config';
 
@@ -10,12 +11,20 @@ export default function HomeCar({
   model,
   onReady,
   lobbyLighting = false,
+  angle,
 }: {
   model: string;
   onReady?: (model: string) => void;
   lobbyLighting?: boolean;
+  angle?: { yaw: number; pitch: number };
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const angleRef = useRef(angle);
+  const redrawRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    angleRef.current = angle;
+    redrawRef.current();
+  }, [angle]);
   useEffect(() => {
     const host = ref.current!;
     let disposed = false;
@@ -29,20 +38,30 @@ export default function HomeCar({
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = lobbyLighting ? 1.25 : 1.1;
+    renderer.toneMappingExposure = lobbyLighting ? 1.04 : 1.1;
     renderer.setClearColor(0, 0);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(29, 1, 0.01, 50);
+    const camera = new THREE.PerspectiveCamera(lobbyLighting ? 25 : 29, 1, 0.01, 50);
+    const reflections = lobbyLighting ? new THREE.PMREMGenerator(renderer) : undefined;
+    const showroom = reflections ? new RoomEnvironment() : undefined;
+    const environmentMap = showroom && reflections?.fromScene(showroom, 0.08);
+    if (environmentMap) {
+      scene.environment = environmentMap.texture;
+      scene.environmentIntensity = 0.48;
+    }
+    showroom?.dispose();
+    reflections?.dispose();
     // Match the warm sunlight and softer sky fill of the lobby stadium.
-    scene.add(new THREE.HemisphereLight(0xe4eeff, lobbyLighting ? 0xc4c9d4 : 0x928254, lobbyLighting ? 2.35 : 1.55));
-    const sun = new THREE.DirectionalLight(lobbyLighting ? 0xffedda : 0xffdfb0, 2.4);
-    sun.position.set(-3, 5, 2);
+    scene.add(new THREE.HemisphereLight(0xe4eeff, lobbyLighting ? 0x947046 : 0x928254, lobbyLighting ? 0.94 : 1.55));
+    const sun = new THREE.DirectionalLight(lobbyLighting ? 0xffd5a3 : 0xffdfb0, lobbyLighting ? 3.2 : 2.4);
+    if (lobbyLighting) sun.position.set(1, 5, 3);
+    else sun.position.set(-3, 5, 2);
     scene.add(sun);
     const skyBounce = new THREE.DirectionalLight(0xdbe7ff, 0.45);
     skyBounce.position.set(3, 2, -3);
     scene.add(skyBounce);
     if (lobbyLighting) {
-      const frontFill = new THREE.DirectionalLight(0xeaf5ff, 1.25);
+      const frontFill = new THREE.DirectionalLight(0xb6dfff, 0.85);
       frontFill.position.set(-2, 1.1, 4);
       scene.add(frontFill);
     }
@@ -76,7 +95,14 @@ export default function HomeCar({
       renderer.setSize(w, h);
       camera.aspect = w / h;
       // The stadium horizon is near mid-frame: view the car almost at pitch level.
-      const direction = new THREE.Vector3(-1.5, 0.35, 2.2).normalize();
+      const view = angleRef.current;
+      const direction = view
+        ? new THREE.Vector3().setFromSphericalCoords(
+            1,
+            THREE.MathUtils.degToRad(90 - view.pitch),
+            THREE.MathUtils.degToRad(view.yaw),
+          )
+        : (lobbyLighting ? new THREE.Vector3(-3.2, 0.68, 2.3) : new THREE.Vector3(-1.5, 0.35, 2.2)).normalize();
       camera.position.copy(direction);
       camera.lookAt(0, 0, 0);
       // Fit all eight model bounds in camera space, leaving a 10% safe border.
@@ -97,6 +123,7 @@ export default function HomeCar({
       renderer.render(scene, camera);
       finish(true);
     };
+    redrawRef.current = render;
     host.appendChild(renderer.domElement);
     const observer = new ResizeObserver(render);
     observer.observe(host);
@@ -173,6 +200,35 @@ export default function HomeCar({
             return;
           }
           root = gltf.scene;
+          if (lobbyLighting) {
+            const finishedPaint = new Map<THREE.MeshStandardMaterial, THREE.MeshPhysicalMaterial>();
+            const enamel = (material: THREE.Material) => {
+              if (!(material instanceof THREE.MeshStandardMaterial) || material instanceof THREE.MeshPhysicalMaterial) {
+                return material;
+              }
+              const existing = finishedPaint.get(material);
+              if (existing) return existing;
+              const paint = new THREE.MeshPhysicalMaterial({
+                map: material.map,
+                color: material.color,
+                normalMap: material.normalMap,
+                side: material.side,
+                vertexColors: material.vertexColors,
+                roughness: 0.43,
+                metalness: 0.09,
+                clearcoat: 0.55,
+                clearcoatRoughness: 0.32,
+              });
+              finishedPaint.set(material, paint);
+              return paint;
+            };
+            root.traverse((part) => {
+              if (part instanceof THREE.Mesh) {
+                part.material = Array.isArray(part.material) ? part.material.map(enamel) : enamel(part.material);
+              }
+            });
+            for (const material of finishedPaint.keys()) material.dispose();
+          }
           const box = new THREE.Box3().setFromObject(root);
           const center = box.getCenter(new THREE.Vector3());
           const scale = 2 / box.getSize(new THREE.Vector3()).length();
@@ -188,7 +244,9 @@ export default function HomeCar({
       disposed = true;
       clearTimeout(timeout);
       observer.disconnect();
+      redrawRef.current = () => {};
       if (root) disposeTree(root);
+      environmentMap?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
       delete host.dataset.ready;
