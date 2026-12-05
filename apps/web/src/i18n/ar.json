@@ -1,4 +1,11 @@
 {
+  "carSelect": {
+    "title": "اختر سيارتك",
+    "seconds": "تبقّى {{count}} ثانية",
+    "opponent": "الخصم",
+    "locked": "مقفلة",
+    "failed": "تعذّر حفظ السيارة."
+  },
   "app": {
     "name": "Bumper Goal",
     "tagline": "اسحب. ارتد. سجّل."

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { usePopupReturn } from '../app/popupRoutes';
+import { CarSelect } from './CarSelect';
+import { activateEquipment } from '../services/equipment';
 import { LocalSetupScreen } from './LocalSetup';
 import { Button, Card, Dialog, PanelScreen, ScreenHeader, Segmented } from '../ui/components';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
@@ -66,7 +68,9 @@ function InviteLobby() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const online = useOnline();
-  const model = carModelForTeam(useLocalProfile().teamId);
+  const profile = useLocalProfile();
+  const model = carModelForTeam(profile.teamId);
+  const [selectFor, setSelectFor] = useState<'create' | 'join' | null>(null);
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -178,6 +182,11 @@ function InviteLobby() {
       if (mounted.current) setBusy(false);
     }
   };
+  const chooseCar = (join: boolean) => {
+    if (rakhtkan) void request(join);
+    else setSelectFor(join ? 'join' : 'create');
+  };
+
   const cancelInvitation = async () => {
     if (!invitation || cancelling.current) return;
     cancelling.current = true;
@@ -227,6 +236,17 @@ function InviteLobby() {
   );
   return (
     <>
+      {selectFor && (
+        <CarSelect
+          onClose={() => setSelectFor(null)}
+          onConfirm={async ([team]) => {
+            if (team !== profile.teamId) await activateEquipment('teams', team);
+            if (!mounted.current) return;
+            setSelectFor(null);
+            void request(selectFor === 'join');
+          }}
+        />
+      )}
       {!localFriendsAvailable && online.status !== 'online' && (
         <Notice text={t('friends.needsConnection')} tone="warning" />
       )}
@@ -237,7 +257,7 @@ function InviteLobby() {
           <Card className="friend-invitation">
             <h2>{t('friends.invite')}</h2>
             <p>{t('friends.createHint')}</p>
-            <Button disabled={busy} onClick={() => void request(false)}>
+            <Button disabled={busy} onClick={() => chooseCar(false)}>
               {t('friends.create')}
             </Button>
           </Card>
@@ -245,7 +265,7 @@ function InviteLobby() {
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                void request(true);
+                chooseCar(true);
               }}
             >
               <label className="field">

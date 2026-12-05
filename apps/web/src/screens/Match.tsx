@@ -7,6 +7,7 @@ import { profileById, type MatchEvent, type MatchState, type PlayerInfo, type Si
 import { createAIClient } from '../game/aiClient';
 import { assetUrl, themeOf } from '../game/art';
 import { GameHost } from '../game/GameHost';
+import { CarSelect } from './CarSelect';
 import { GoalFeedback } from '../ui/GoalFeedback';
 import { MatchController } from '../game/MatchController';
 import { OnlineMatchController } from '../game/OnlineMatchController';
@@ -97,9 +98,31 @@ function buildController(setup: MatchSetup, sim: Awaited<ReturnType<typeof creat
 
 /** F-07: the match. React renders the HUD; Phaser renders the board. */
 export function MatchScreen({ initialSetup }: { initialSetup?: MatchSetup }) {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const setup = initialSetup ?? matchSession.getSetup();
+  const [picked, setPicked] = useState<MatchSetup | null>(null);
+  if (!setup) return <Navigate to="/home" replace />;
+  if (!rakhtkan && !picked && (setup.mode === 'local_pvp' || setup.mode === 'local_ai')) {
+    return (
+      <CarSelect
+        initial={setup.teams}
+        twoPlayers={setup.mode === 'local_pvp'}
+        opponent={setup.mode === 'local_ai' ? setup.teams?.[1] : undefined}
+        onClose={() => navigate(setup.mode === 'local_pvp' ? '/play/local' : '/play/ai', { replace: true })}
+        onConfirm={(teams) => {
+          const selected = { ...setup, teams };
+          matchSession.setSetup(selected);
+          setPicked(selected);
+        }}
+      />
+    );
+  }
+  return <ActiveMatch setup={picked ?? setup} />;
+}
+
+function ActiveMatch({ setup }: { setup: MatchSetup }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const ballId = useLocalProfile().ballId;
   const [controller, setController] = useState<MatchDriver | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +135,6 @@ export function MatchScreen({ initialSetup }: { initialSetup?: MatchSetup }) {
   }, []);
 
   useEffect(() => {
-    if (!setup) return;
     let disposed = false;
     let created: MatchDriver | null = null;
     setError(null);
@@ -150,7 +172,6 @@ export function MatchScreen({ initialSetup }: { initialSetup?: MatchSetup }) {
     };
   }, [setup, attempt, navigate, t]);
 
-  if (!setup) return <Navigate to="/home" replace />;
   if (error)
     return (
       <div className="match match--center">

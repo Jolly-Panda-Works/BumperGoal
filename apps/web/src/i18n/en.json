@@ -1,4 +1,11 @@
 {
+  "carSelect": {
+    "title": "Choose your car",
+    "seconds": "{{count}} seconds left",
+    "opponent": "Opponent",
+    "locked": "Locked",
+    "failed": "Could not save your car."
+  },
   "app": {
     "name": "Bumper Goal",
     "tagline": "Flick. Bounce. Score."

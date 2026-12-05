@@ -1,3 +1,5 @@
+import { CarSelect } from './CarSelect';
+import { activateEquipment } from '../services/equipment';
 import { Notice } from '../ui/toast';
 import { BOT_SEARCH_MS, localOnlineEnabled } from '../services/localRanked';
 import { localInventory } from '../services/localInventory';
@@ -49,6 +51,22 @@ const COUNTDOWN_MS = { human: 3000, bot: 3000, resume: 600 };
  * the server (mm_start arms the timer); this screen only shows what happens.
  */
 export function MatchmakingScreen() {
+  const { close } = usePopupReturn('/play/online');
+  const profile = useLocalProfile();
+  const [ready, setReady] = useState(false);
+  if (rakhtkan || ready) return <ActiveMatchmaking />;
+  return (
+    <CarSelect
+      onClose={close}
+      onConfirm={async ([team]) => {
+        if (team !== profile.teamId) await activateEquipment('teams', team);
+        setReady(true);
+      }}
+    />
+  );
+}
+
+function ActiveMatchmaking() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { overPage, close } = usePopupReturn('/play/online');

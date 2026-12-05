@@ -2059,117 +2059,6 @@
   pointer-events: auto;
 }
 
-.bumper-panels body .dialog-backdrop .arcade-friendly-catalog {
-  inline-size: min(940px, calc(100vw - 20px));
-  padding: clamp(8px, 1.8dvh, 18px);
-}
-
-.arcade-friendly-catalog .arcade-friendly-setup {
-  grid-template-rows: auto auto;
-  gap: 4px;
-}
-
-.bumper-panels body .arcade-friendly-catalog .form-card {
-  padding: 0;
-  background: none;
-  border: 0 !important;
-  border-image: none !important;
-}
-
-.arcade-friendly-catalog > .dialog__body > .field,
-.arcade-friendly-catalog .form-card .field {
-  margin: 0;
-}
-
-.arcade-friendly-catalog .form-card .field {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-}
-
-.arcade-friendly-catalog .field__error {
-  grid-column: 1 / -1;
-}
-
-.arcade-friendly-catalog .input {
-  min-block-size: 30px;
-  padding-block: 1px;
-}
-
-.friendly-car-grid {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.friendly-car-card {
-  position: relative;
-  display: grid;
-  min-inline-size: 0;
-  padding: 2px;
-  border: 1px solid #526fae;
-  border-radius: 5px;
-  background: #0c2350;
-  color: #fff;
-  text-align: center;
-  cursor: pointer;
-}
-
-.friendly-car-card > .shop-catalog-art {
-  block-size: clamp(25px, 9.5dvh, 74px);
-  aspect-ratio: auto;
-  min-block-size: 0;
-}
-
-.friendly-car-card > strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: clamp(0.55rem, 1.3vw, 0.8rem);
-  line-height: 1.25;
-}
-
-.friendly-car-card[aria-checked='true'] {
-  border-color: #ffce70;
-  box-shadow: inset 0 0 0 1px #ffce70;
-}
-
-.friendly-car-card:disabled {
-  cursor: default;
-}
-
-.friendly-car-card__player {
-  position: absolute;
-  inset-block-start: 2px;
-  inset-inline-end: 2px;
-  padding-inline: 5px;
-  border-radius: 6px;
-  background: #ffc549;
-  color: #172342;
-  font-weight: 800;
-}
-
-@media (orientation: portrait) {
-  .friendly-car-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (orientation: landscape) and (max-height: 430px) {
-  .arcade-friendly-catalog .segmented {
-    margin-block-end: 2px;
-    padding-block: 0;
-  }
-
-  .arcade-friendly-catalog .dialog__actions {
-    margin-block-start: 4px;
-  }
-
-  .arcade-friendly-catalog :is(.segmented button, .form-card .btn) {
-    min-block-size: 32px;
-    padding-block: 2px;
-  }
-}
-
 .bumper-panels body .dialog-backdrop .arcade-bot-dialog {
   inline-size: min(680px, calc(100vw - 24px));
   padding: clamp(8px, 2dvh, 18px);
@@ -2229,4 +2118,159 @@
   color: #fff;
   text-align: center;
   font-weight: 750;
+}
+
+.car-select {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  margin: 0;
+  border: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: clamp(4px, 1.4dvh, 12px);
+  padding: clamp(6px, 2dvh, 18px) clamp(10px, 4vw, 64px);
+  overflow: hidden;
+  color: #fff3da;
+  background:
+    linear-gradient(180deg, #070f2da8, #050b20ee),
+    url('/assets/arcade/lobby-art.webp') center / cover no-repeat;
+}
+
+.car-select__header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.car-select h1 {
+  margin: 0;
+  font-size: clamp(1rem, 3.8dvh, 2rem);
+}
+
+.car-select__timer {
+  color: #ffce70;
+  font-size: clamp(1.45rem, 6dvh, 3rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bumper-panels body .car-select__header > .icon-btn {
+  justify-self: end;
+  background: url('/assets/arcade/surfaces/button-red.webp') center / 100% 100% no-repeat !important;
+}
+
+.car-select__duel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-self: center;
+  inline-size: min(100%, 980px);
+  min-block-size: 0;
+  gap: clamp(6px, 4vw, 52px);
+}
+
+.car-select__preview {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  min-block-size: 0;
+  text-align: center;
+}
+
+.car-select__preview > .shop-catalog-art {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  aspect-ratio: auto;
+  background: none;
+  border: 0;
+}
+
+.car-select__preview > .shop-catalog-art > img {
+  object-fit: contain;
+}
+
+.car-select__unknown {
+  font-size: clamp(2rem, 16dvh, 8rem);
+  color: #9db8e0;
+}
+
+.car-select__roster {
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  justify-self: center;
+  inline-size: min(100%, 920px);
+  gap: clamp(2px, 0.65vw, 7px);
+}
+
+.car-select__roster > button {
+  position: relative;
+  min-inline-size: 0;
+  border: 2px solid #6f8aba;
+  border-radius: 4px;
+  padding: 0;
+  overflow: hidden;
+  background: #10214a;
+  cursor: pointer;
+}
+
+.car-select__roster > button[aria-checked='true'] {
+  border-color: #ffce70;
+}
+
+.car-select__roster > button[data-locked='true'] {
+  cursor: default;
+}
+
+.car-select__roster .shop-catalog-art {
+  aspect-ratio: auto;
+  block-size: clamp(30px, 11dvh, 88px);
+}
+
+.car-select__roster > button[data-locked='true'] .shop-catalog-art {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.car-select__lock,
+.car-select__badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: #101725e8;
+  border-radius: 4px;
+}
+
+.car-select__lock {
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  min-inline-size: 24px;
+  min-block-size: 24px;
+}
+
+.car-select__badge {
+  inset: 2px 2px auto auto;
+  padding-inline: 5px;
+  color: #132044;
+  background: #ffce70;
+  font-weight: 800;
+}
+
+.car-select__error {
+  text-align: center;
+}
+
+@media (orientation: portrait) {
+  .car-select__roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .car-select__roster .shop-catalog-art {
+    block-size: clamp(28px, 8dvh, 66px);
+  }
 }
