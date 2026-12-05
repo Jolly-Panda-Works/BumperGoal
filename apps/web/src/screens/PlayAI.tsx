@@ -3,12 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { aiProfiles, type AIProfile } from '@flickkick/config';
 import { profileForLevel } from '@flickkick/rules';
-import { formatNumber } from '../i18n';
 import { matchSession } from '../services/matchSession';
 import { useLocalProfile } from '../services/localProfile';
-import { botPortraitUrl } from '../game/art';
-import { ArtImage, Button, Dialog } from '../ui/components';
+import { Button, Dialog } from '../ui/components';
 import { usePopupReturn } from '../app/popupRoutes';
+import { CatalogItemArt } from './Profile';
+
+const opponentCars: Record<AIProfile['id'], string> = {
+  rookie: 'team_ocean',
+  amateur: 'team_tiny_1',
+  pro: 'team_tiny_3',
+  elite: 'team_tiny_6',
+};
+const difficulties = [...aiProfiles].sort((a, b) => a.minLevel - b.minLevel);
 
 /** F-08: local match vs AI. Difficulty follows the player's level by default. */
 export function PlayAIScreen() {
@@ -18,9 +25,16 @@ export function PlayAIScreen() {
   const profile = useLocalProfile();
   const matched = profileForLevel(profile.knownLevel);
   const [choice, setChoice] = useState<AIProfile['id']>(matched.id);
+  const preferred = opponentCars[choice];
+  const opponent = preferred === profile.teamId ? 'team_tiny_7' : preferred;
 
   const start = () => {
-    matchSession.setSetup({ mode: 'local_ai', aiProfileId: choice, levelMatched: choice === matched.id });
+    matchSession.setSetup({
+      mode: 'local_ai',
+      aiProfileId: choice,
+      levelMatched: choice === matched.id,
+      teams: [profile.teamId, opponent],
+    });
     navigate('/match');
   };
 
@@ -30,27 +44,29 @@ export function PlayAIScreen() {
       <Dialog
         open
         title={t('ai.title')}
-        className="arcade-mode-dialog arcade-arenas"
+        className="arcade-mode-dialog arcade-bot-dialog"
         onClose={close}
         actions={<Button onClick={start}>{t('ai.start')}</Button>}
       >
-        <div className="arcade-arena-strip difficulty-grid" role="radiogroup" aria-label={t('ai.override')}>
-          {[...aiProfiles]
-            .sort((a, b) => a.minLevel - b.minLevel)
-            .map((p) => (
-              <button
-                key={p.id}
+        <div className="arcade-bot-layout">
+          <div className="arcade-bot-options" role="radiogroup" aria-label={t('ai.override')}>
+            {difficulties.map((difficulty) => (
+              <Button
+                key={difficulty.id}
                 type="button"
                 role="radio"
-                aria-checked={choice === p.id}
-                className={`arcade-mode-tile ${choice === p.id ? 'arcade-mode-tile--featured' : ''}`}
-                onClick={() => setChoice(p.id)}
+                variant={choice === difficulty.id ? 'primary' : 'secondary'}
+                aria-checked={choice === difficulty.id}
+                onClick={() => setChoice(difficulty.id)}
               >
-                <ArtImage className="bot-portrait" src={botPortraitUrl(p.id)} size={112} />
-                <strong>{t(`ai.profiles.${p.id}`)}</strong>
-                {p.id === matched.id && <em>{t('common.levelLong', { level: formatNumber(profile.knownLevel) })}</em>}
-              </button>
+                {t(`ai.profiles.${difficulty.id}`)}
+              </Button>
             ))}
+          </div>
+          <figure className="arcade-bot-preview">
+            <CatalogItemArt kind="teams" id={opponent} />
+            <figcaption aria-live="polite">{t(`teams.${opponent}`)}</figcaption>
+          </figure>
         </div>
       </Dialog>
     </>

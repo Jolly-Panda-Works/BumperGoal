@@ -2169,3 +2169,64 @@
     padding-block: 2px;
   }
 }
+
+.bumper-panels body .dialog-backdrop .arcade-bot-dialog {
+  inline-size: min(680px, calc(100vw - 24px));
+  padding: clamp(8px, 2dvh, 18px);
+}
+
+.bumper-panels .arcade-bot-dialog > .dialog__body {
+  margin-block: 4px;
+  mask-image: none;
+}
+
+.arcade-bot-layout {
+  display: grid;
+  grid-template-columns: minmax(105px, 1fr) minmax(0, 1.65fr);
+  gap: clamp(6px, 1.5vw, 14px);
+}
+
+.arcade-bot-options {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.bumper-panels body .arcade-bot-options > .btn {
+  min-block-size: clamp(32px, 9.5dvh, 54px);
+  padding-block: 2px;
+  background: none !important;
+  border-image: url('/assets/arcade/surfaces/button-blue.webp') 43 70 fill / 9px 13px stretch !important;
+}
+
+.bumper-panels body .arcade-bot-options > .btn[aria-checked='true'] {
+  border-image-source: url('/assets/arcade/surfaces/button-gold.webp') !important;
+}
+
+.arcade-bot-preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid #6794d28c;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0c2350;
+}
+
+.arcade-bot-preview > .shop-catalog-art {
+  aspect-ratio: auto;
+  min-block-size: 0;
+  block-size: clamp(100px, 34dvh, 220px);
+}
+
+.arcade-bot-preview > .shop-catalog-art > img {
+  object-fit: contain;
+}
+
+.arcade-bot-preview figcaption {
+  padding: 2px 6px;
+  color: #fff;
+  text-align: center;
+  font-weight: 750;
+}
