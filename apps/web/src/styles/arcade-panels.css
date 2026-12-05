@@ -46,6 +46,10 @@
 }
 
 .bumper-panels body :is(.btn, .icon-btn, .cartoon-button),
+.bumper-panels .segmented {
+  background: transparent;
+}
+
 .bumper-panels body :is(.segmented, .tabs, .avatar-choices, .local-team, .settings-layout__nav) > button,
 .bumper-panels body :is(.voice-reason, .voice-unlock),
 .bumper-panels body :is(.admin, .dash) button,
