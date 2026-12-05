@@ -2058,3 +2058,114 @@
   min-block-size: 44px;
   pointer-events: auto;
 }
+
+.bumper-panels body .dialog-backdrop .arcade-friendly-catalog {
+  inline-size: min(940px, calc(100vw - 20px));
+  padding: clamp(8px, 1.8dvh, 18px);
+}
+
+.arcade-friendly-catalog .arcade-friendly-setup {
+  grid-template-rows: auto auto;
+  gap: 4px;
+}
+
+.bumper-panels body .arcade-friendly-catalog .form-card {
+  padding: 0;
+  background: none;
+  border: 0 !important;
+  border-image: none !important;
+}
+
+.arcade-friendly-catalog > .dialog__body > .field,
+.arcade-friendly-catalog .form-card .field {
+  margin: 0;
+}
+
+.arcade-friendly-catalog .form-card .field {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.arcade-friendly-catalog .field__error {
+  grid-column: 1 / -1;
+}
+
+.arcade-friendly-catalog .input {
+  min-block-size: 30px;
+  padding-block: 1px;
+}
+
+.friendly-car-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.friendly-car-card {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  padding: 2px;
+  border: 1px solid #526fae;
+  border-radius: 5px;
+  background: #0c2350;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+}
+
+.friendly-car-card > .shop-catalog-art {
+  block-size: clamp(25px, 9.5dvh, 74px);
+  aspect-ratio: auto;
+  min-block-size: 0;
+}
+
+.friendly-car-card > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(0.55rem, 1.3vw, 0.8rem);
+  line-height: 1.25;
+}
+
+.friendly-car-card[aria-checked='true'] {
+  border-color: #ffce70;
+  box-shadow: inset 0 0 0 1px #ffce70;
+}
+
+.friendly-car-card:disabled {
+  cursor: default;
+}
+
+.friendly-car-card__player {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  background: #ffc549;
+  color: #172342;
+  font-weight: 800;
+}
+
+@media (orientation: portrait) {
+  .friendly-car-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  .arcade-friendly-catalog .segmented {
+    margin-block-end: 2px;
+    padding-block: 0;
+  }
+
+  .arcade-friendly-catalog .dialog__actions {
+    margin-block-start: 4px;
+  }
+
+  .arcade-friendly-catalog :is(.segmented button, .form-card .btn) {
+    min-block-size: 32px;
+    padding-block: 2px;
+  }
+}
