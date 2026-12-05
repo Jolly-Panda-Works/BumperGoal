@@ -4,14 +4,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rakhtkan } from '../services/gameVariant';
 
 const arcadePaint: Partial<Record<number, number>> = {
-  0x349e40: 0x263e52,
-  0x819fc1: 0x465784,
+  0x349e40: 0x608647,
+  0x819fc1: 0xc3a777,
   0x089deb: 0x2d61aa,
   0x67e5ff: 0x598ac9,
-  0x507caa: 0x294577,
-  0x78a9d1: 0x435f94,
-  0xc3e3f7: 0x8c9bc2,
-  0xa9cbe9: 0x6276a5,
+  0x507caa: 0xb98a5a,
+  0x78a9d1: 0xcda36e,
+  0xc3e3f7: 0xe9c999,
+  0xa9cbe9: 0xd8ae78,
   0x106ce0: 0x29499a,
   0x218bfa: 0x3758af,
 };
@@ -105,6 +105,22 @@ export function cartoonSurroundings() {
     }
     block(2.95, 0.32, 0.65, 0x558fc2, 0, 0.35, end * (10.05 + extension));
     block(2.95, 0.14, 0.78, 0xffd464, 0, 0.6, end * (10.05 + extension));
+  }
+  if (!rakhtkan) {
+    // The far terrace stays behind the field, leaving the view from the near side clear.
+    for (let section = -3; section <= 3; section++) {
+      const z = section * 2.8;
+      for (let row = 0; row < 3; row++) {
+        const x = 7.1 + row * 0.62;
+        const y = 0.34 + row * 0.36;
+        block(0.65, 0.42, 2.64, row % 2 ? 0xd8aa72 : 0xe6bf8c, x, y, z);
+        for (let seat = 0; seat < 6; seat++) {
+          const color = (seat + section + row + 12) % 4 === 0 ? 0xe6ac30 : 0x2868b4;
+          block(0.27, 0.14, 0.30, color, x, y + 0.27, z - 1.05 + seat * 0.42);
+        }
+      }
+      block(0.44, 1.55, 0.15, 0xdab684, 7.63, 0.64, z + 1.36);
+    }
   }
   // Batch static scenery by paint color so the phone renders dozens of draws, not hundreds.
   group.updateMatrixWorld(true);

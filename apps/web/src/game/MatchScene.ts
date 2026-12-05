@@ -25,6 +25,7 @@ export interface SceneInit {
   ballId: string;
   /** Board art theme (arena theme online, the default theme offline). */
   theme: string;
+  daylightPreview?: boolean;
   /** Presentation only: this side is shown at the bottom of the portrait pitch. */
   bottomSide?: Side;
   onAimStep?: (step: 1 | 2 | 3) => void;

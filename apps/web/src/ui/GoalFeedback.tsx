@@ -4,6 +4,7 @@ import type { Side } from '@flickkick/rules';
 import type { MatchDriver } from '../game/driver';
 import { useSettings } from '../services/settings';
 import { formatNumber } from '../i18n';
+import { assetUrl } from '../game/art';
 
 export interface GoalAnnouncementData {
   scored: boolean;
@@ -15,9 +16,11 @@ export interface GoalAnnouncementData {
 export function GoalAnnouncement({
   data,
   reducedMotion = false,
+  rendered = false,
 }: {
   data: GoalAnnouncementData;
   reducedMotion?: boolean;
+  rendered?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -47,7 +50,7 @@ export function GoalAnnouncement({
       )}
       <div className="goal-feedback__message">
         <span className="goal-feedback__label">{t(data.scored ? 'match.goalScored' : 'match.goalConceded')}</span>
-        <strong>{t('match.goal')}</strong>
+        {rendered ? <img className="rendered-goal-mark" src={assetUrl('redesign/match/banner.webp')} alt="Goal" /> : <strong>{t('match.goal')}</strong>}
         <span className="goal-feedback__player">
           {data.name}
           {data.ownGoal ? ` · ${t('match.ownGoal')}` : ''}
@@ -61,7 +64,7 @@ export function GoalAnnouncement({
 }
 
 /** Lives only for the goal pause; independent of simulation and turn state. */
-export function GoalFeedback({ controller, playerSide }: { controller: MatchDriver; playerSide: Side }) {
+export function GoalFeedback({ controller, playerSide, rendered }: { controller: MatchDriver; playerSide: Side; rendered?: boolean }) {
   const [goal, setGoal] = useState<(GoalAnnouncementData & { serial: number }) | null>(null);
   const settings = useSettings();
   useEffect(() => {
@@ -86,5 +89,5 @@ export function GoalFeedback({ controller, playerSide }: { controller: MatchDriv
       clearTimeout(timer);
     };
   }, [controller, playerSide]);
-  return goal ? <GoalAnnouncement key={goal.serial} data={goal} reducedMotion={settings.reducedMotion} /> : null;
+  return goal ? <GoalAnnouncement key={goal.serial} data={goal} reducedMotion={settings.reducedMotion} rendered={rendered} /> : null;
 }

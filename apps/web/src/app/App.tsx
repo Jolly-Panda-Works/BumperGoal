@@ -22,7 +22,7 @@ import { enableImmersiveMode } from '../services/device';
 import { Shell } from './Shell';
 import { popupFrom, popupState } from './popupRoutes';
 import { restrictedDebugModes, rakhtkan } from '../services/gameVariant';
-import { matchSession } from '../services/matchSession';
+import { matchSession, type MatchSetup } from '../services/matchSession';
 import { RakhtkanHome } from '../screens/RakhtkanHome';
 import { FriendsScreen } from '../screens/Friends';
 import { AnimatedRoutes } from '../ui/AnimatedRoutes';
@@ -127,7 +127,18 @@ function unrestrictedMode(content: React.ReactNode) {
   return restrictedDebugModes ? <Navigate to="/play/local" replace /> : content;
 }
 
+const matchReview: MatchSetup = {
+  mode: 'local_pvp',
+  names: ['Blue', 'Red'],
+  teams: ['team_coral', 'team_volt'],
+  arena: 'park',
+};
+
 function MatchRoute() {
+  const { search } = useLocation();
+  if (import.meta.env.DEV && new URLSearchParams(search).has('review')) {
+    return <MatchScreen initialSetup={matchReview} review />;
+  }
   const setup = matchSession.getSetup();
   if (restrictedDebugModes && setup && setup.mode !== 'local_pvp' && setup.mode !== 'local_ai' && !setup.friendMatch) {
     return <Navigate to="/play/local" replace />;

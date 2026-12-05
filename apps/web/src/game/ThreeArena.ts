@@ -101,15 +101,15 @@ export class ThreeArena {
     this.renderer.domElement.setAttribute('aria-label', 'Bumper Goal 3D football arena');
     parent.appendChild(this.renderer.domElement);
     this.night =
-      init.controller.current.mode !== 'tutorial' &&
+      !init.daylightPreview && init.controller.current.mode !== 'tutorial' &&
       nightForMatch(init.controller.current.rngSeed, init.controller.current.matchId);
     this.signals = new CarSignals(this.night);
     this.renderer.domElement.dataset.timeOfDay = this.night ? 'night' : 'day';
-    const sky = this.night ? 0x08172c : rakhtkan ? 0x31a54e : 0x263e52;
+    const sky = this.night ? 0x08172c : rakhtkan ? 0x31a54e : 0x5bb9e7;
     this.scene.background = new THREE.Color(sky);
     this.scene.fog = new THREE.Fog(sky, 80, 150);
     this.scene.add(new THREE.HemisphereLight(this.night ? 0xc3ddff : 0xe6f7ff, 0x284b65, this.night ? 0.58 : 0.9));
-    const sun = new THREE.DirectionalLight(this.night ? 0xe3efff : 0xffffff, this.night ? 1.2 : 1.6);
+    const sun = new THREE.DirectionalLight(this.night ? 0xe3efff : rakhtkan ? 0xffffff : 0xffe6bc, this.night ? 1.2 : 1.6);
     sun.position.set(-7, 15, 8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -238,7 +238,7 @@ export class ThreeArena {
     canvas.width = 768;
     canvas.height = 1280;
     const ctx = canvas.getContext('2d')!;
-    const grass = rakhtkan ? ['#169938', '#2bb445'] : ['#237049', '#2e8053'];
+    const grass = rakhtkan ? ['#169938', '#2bb445'] : this.night ? ['#237049', '#2e8053'] : ['#579333', '#71a740'];
     ctx.fillStyle = grass[0]!;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     for (let row = 0; row < 12; row++)
@@ -271,8 +271,8 @@ export class ThreeArena {
     const length = halfLength * 2;
     const goalLine = halfLength - 0.07;
     this.scene.add(cartoonSurroundings());
-    this.box(11.4, 0.65, length + 4, rakhtkan ? 0x305c88 : 0x192b60, 0, -0.46, 0);
-    this.box(10.7, 0.18, length + 3.3, rakhtkan ? 0xebcb78 : 0x405987, 0, -0.14, 0);
+    this.box(11.4, 0.65, length + 4, rakhtkan ? 0x305c88 : 0x76513a, 0, -0.46, 0);
+    this.box(10.7, 0.18, length + 3.3, rakhtkan ? 0xebcb78 : 0xe4b77a, 0, -0.14, 0);
     const turf = new THREE.Mesh(
       new THREE.PlaneGeometry(9, length),
       new THREE.MeshToonMaterial({ map: this.grassTexture() }),
@@ -854,7 +854,7 @@ export class ThreeArena {
       }
     this.drawTracks();
     (this.scene.background as THREE.Color).setHex(
-      this.clock < this.goalFlashUntil ? this.goalFlashColor : this.night ? 0x08172c : rakhtkan ? 0x31a54e : 0x263e52,
+      this.clock < this.goalFlashUntil ? this.goalFlashColor : this.night ? 0x08172c : rakhtkan ? 0x31a54e : 0x5bb9e7,
     );
     this.cameraRest.copy(this.camera.position);
     if (!settings.reducedMotion && settings.graphics === 'high')
