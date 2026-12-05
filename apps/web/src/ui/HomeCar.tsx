@@ -11,11 +11,13 @@ export default function HomeCar({
   model,
   onReady,
   lobbyLighting = false,
+  spotlight,
   angle,
 }: {
   model: string;
   onReady?: (model: string) => void;
   lobbyLighting?: boolean;
+  spotlight?: number;
   angle?: { yaw: number; pitch: number };
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -64,6 +66,12 @@ export default function HomeCar({
       const frontFill = new THREE.DirectionalLight(0xb6dfff, 0.85);
       frontFill.position.set(-2, 1.1, 4);
       scene.add(frontFill);
+    }
+    if (spotlight !== undefined) {
+      sun.intensity = 1.15;
+      const stageLight = new THREE.DirectionalLight(spotlight, 4);
+      stageLight.position.set(-1.5, 5, 2.5);
+      scene.add(stageLight);
     }
     let root: THREE.Object3D | undefined;
     let settled = false;
@@ -251,6 +259,6 @@ export default function HomeCar({
       renderer.domElement.remove();
       delete host.dataset.ready;
     };
-  }, [model, onReady, lobbyLighting]);
+  }, [model, onReady, lobbyLighting, spotlight]);
   return <div className="home-car-render" ref={ref} aria-hidden="true" />;
 }

@@ -2,7 +2,9 @@ import { Notice } from '../ui/toast';
 import { popupState } from '../app/popupRoutes';
 import { rakhtkan } from '../services/gameVariant';
 import { ResultRibbon } from '../ui/ResultRibbon';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { resultFixture } from '../dev/fixtures';
+import { RenderedResult } from './RenderedResult';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { formatNumber } from '../i18n';
@@ -19,14 +21,18 @@ export function ResultScreen({ outcome: suppliedOutcome }: { outcome?: MatchOutc
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const outcome = suppliedOutcome ?? matchSession.getOutcome();
+  const requestedReview = import.meta.env.DEV ? new URLSearchParams(location.search).get('review') : null;
+  const review = useMemo(() => requestedReview === 'win' || requestedReview === 'loss'
+    ? resultFixture(requestedReview === 'win', true)
+    : undefined, [requestedReview]);
+  const outcome = suppliedOutcome ?? review ?? matchSession.getOutcome();
   const avatarId = useLocalProfile().avatarId;
   const won = outcome ? outcome.state.result?.winner === outcome.side : false;
   const pvp = outcome?.setup.mode === 'local_pvp';
 
   useEffect(() => {
-    if (outcome && !pvp) audio.play(won ? 'win' : 'lose');
-  }, [outcome, pvp, won]);
+    if (outcome && !review && !pvp) audio.play(won ? 'win' : 'lose');
+  }, [outcome, pvp, won, review]);
 
   if (!outcome || !outcome.state.result) return <Navigate to="/home" replace />;
   const { state, setup } = outcome;
@@ -34,6 +40,10 @@ export function ResultScreen({ outcome: suppliedOutcome }: { outcome?: MatchOutc
   const [left, right] = state.players;
   const statsUrl = `/profile/history/${setup.mode === 'online' ? 'online' : 'practice'}/${encodeURIComponent(state.matchId)}`;
   const playAgain = () => {
+    if (review) {
+      navigate('/match?review');
+      return;
+    }
     if (setup.friendMatch) {
       navigate('/play/local');
       return;
@@ -76,33 +86,11 @@ export function ResultScreen({ outcome: suppliedOutcome }: { outcome?: MatchOutc
     ));
 
   if (!rakhtkan) {
-    const winnerName = result.winner === 'L' ? left.displayName : right.displayName;
     return (
-      <main className="arcade-result">
-        <header className="arcade-result__header">
-          <strong className="arcade-result__brand">{t('app.name')}</strong>
-          {homeButton}
-        </header>
-        <section className="arcade-result__ceremony">
-          <ArcadeIcon name={won || pvp ? 'league' : 'match'} />
-          <h1>{pvp && result.winner ? winnerName : t(won ? 'result.win' : 'result.lose')}</h1>
-          <bdi className="arcade-result__score">
-            {formatNumber(state.score.L)} – {formatNumber(state.score.R)}
-          </bdi>
-          <div className="arcade-result__names" dir="ltr">
-            <bdi>{left.displayName}</bdi>
-            <bdi>{right.displayName}</bdi>
-          </div>
-          {result.reason.startsWith('forfeit') && (
-            <small>{t(`result.reasons.${result.reason}${!won ? '_self' : ''}`)}</small>
-          )}
-          {resultRewards}
-          <div className="button-row">
-            <Button onClick={playAgain}>{t('result.playAgain')}</Button>
-            {statsLink}
-          </div>
-        </section>
-      </main>
+      <RenderedResult outcome={outcome} statsUrl={statsUrl} review={Boolean(review)}
+        reason={result.reason.startsWith('forfeit')
+          ? t(`result.reasons.${result.reason}${!won ? '_self' : ''}`, { lng: 'en' }) : undefined}
+        onRematch={playAgain} />
     );
   }
 
