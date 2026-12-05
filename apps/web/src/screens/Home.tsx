@@ -11,6 +11,7 @@ import { useOnline } from '../services/online';
 import HomeCar from '../ui/HomeCar';
 import { Dialog } from '../ui/components';
 import { DailyRewardContent } from './Rewards';
+import { RenderedGameHeader } from '../ui/RenderedGameHeader';
 import './home-rendered.css';
 
 const homeArt = (name: string) => assetUrl(`redesign/home/${name}.webp`) + '?revision=3';
@@ -62,26 +63,15 @@ export function HomeScreen() {
 
   return (
     <div className="screen rendered-home" lang="en" dir="ltr">
-      <div className="rendered-home__frame" style={{
+      <div className="rendered-game-frame rendered-home__frame" style={{
         '--car-offset-x': `${editingCamera ? angle.x : initialAngle.x}%`,
         '--car-offset-y': `${editingCamera ? angle.y : initialAngle.y}%`,
       } as CSSProperties}>
         <img className="rendered-home__stadium" src={homeArt('stadium')} alt="" />
         <img className="rendered-home__logo" src={homeArt('logo')} alt="BumperGoal" />
 
-        <header aria-label="Wallet and settings">
-          {(['coins', 'gems'] as const).map((currency) => {
-            const amount = new Intl.NumberFormat('en-US', { notation: (wallet?.[currency] ?? 0) >= 1e5 ? 'compact' : 'standard' }).format(wallet?.[currency] ?? 0);
-            return (
-              <Link className={`rendered-home__wallet rendered-home__${currency}`} key={currency}
-                to={`/shop?tab=currency&group=${currency}`} aria-label={`${wallet?.[currency] ?? 0} ${currency}`}>
-                {sprite(currency)}<bdi>{amount}</bdi>
-              </Link>
-            );
-          })}
-          <Link className="rendered-home__settings" to="/settings" state={popupState(location)}
-            aria-label="Settings" aria-haspopup="dialog">{sprite('settings')}</Link>
-        </header>
+        <RenderedGameHeader coins={wallet?.coins ?? 0} gems={wallet?.gems ?? 0}
+          settingsState={popupState(location)} />
 
         <div className="rendered-home__car" role="img" aria-label={carName}>
           <img src={assetUrl(`cars/${model}-preview.webp`)} alt="" />
@@ -102,7 +92,7 @@ export function HomeScreen() {
         </div>
         <Link className="rendered-home__change" to="/locker" aria-label="Change car">{sprite('change')}</Link>
 
-        <Link className="rendered-home__primary" to={restrictedDebugModes ? '/play/local' : '/league'}
+        <Link className="rendered-home__primary" to={restrictedDebugModes ? '/play/local' : '/play/online'}
           state={restrictedDebugModes ? popupState(location) : undefined}
           aria-haspopup={restrictedDebugModes ? 'dialog' : undefined} aria-label="Play Online">{sprite('primary')}</Link>
         <Link className="rendered-home__practice" to="/play/ai" state={popupState(location)}

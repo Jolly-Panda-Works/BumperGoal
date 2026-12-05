@@ -1,0 +1,31 @@
+.rendered-game-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(100%, 200dvh);
+  aspect-ratio: 2;
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+.rendered-game-header {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.rendered-game-header a { position: absolute; pointer-events: auto; top: 2.04%; color: #fff; }
+.rendered-game-header__coins { left: 59.50%; width: 15.84%; }
+.rendered-game-header__gems { left: 76.13%; width: 16.18%; }
+.rendered-game-header__settings { left: 93.44%; width: 5.66%; }
+.rendered-game-header img { display: block; width: 100%; height: auto; }
+.rendered-game-header bdi {
+  position: absolute;
+  top: 50%;
+  left: 30%;
+  width: 42%;
+  translate: 0 -50%;
+  text-align: center;
+  font: italic 900 1.85cqw/1 Arial, sans-serif;
+  text-shadow: 0 1px #0e2540;
+}

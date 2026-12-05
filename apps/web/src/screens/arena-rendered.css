@@ -1,0 +1,156 @@
+.rendered-arena {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #f3f8ff;
+  background: radial-gradient(ellipse at 42% 100%, #165eaf 0%, #08356e 62%, #092352 100%);
+  font-family: Arial, sans-serif;
+}
+.rendered-arena__frame {
+  display: grid;
+  grid-template-rows: 12% minmax(0, 1fr) 8%;
+  gap: 1%;
+  padding: 1.1% 2%;
+}
+.rendered-arena__header {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+}
+.rendered-arena__header button, .rendered-arena__footer button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.rendered-arena__header img, .rendered-arena__footer img { width: 100%; height: auto; display: block; }
+.rendered-arena__back { width: 5.2cqw; flex: none; }
+.rendered-arena__title {
+  margin: 0 auto 0 0;
+  width: 36%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 0.9cqw solid transparent;
+  border-image: url('/assets/redesign/arena/plaque.webp') 30% 11% fill stretch;
+  font-size: 3cqw;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  text-shadow: 0 2px #101f46;
+}
+.rendered-arena__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3.2cqw) / 3);
+  gap: 1.6cqw;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: .5cqw 0;
+}
+.rendered-arena__card {
+  scroll-snap-align: start;
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 11% minmax(0, 1fr) 11% 13%;
+  padding: 1.1cqw;
+  gap: .35cqw;
+  border: max(1px, .19cqw) solid transparent;
+  border-radius: 1.65cqw;
+  background: url('/assets/redesign/arena/frame.webp') center / 100% 100% no-repeat;
+  overflow: hidden;
+}
+.rendered-arena__card[data-featured='true'] { border-color: #69eaff; box-shadow: inset 0 0 .85cqw #43d5fa; }
+.rendered-arena__card h2 {
+  width: 84%;
+  justify-self: center;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding-inline: .65cqw;
+  border-width: .68cqw 1.2cqw;
+  font-size: 2.15cqw;
+  line-height: 1;
+  font-style: italic;
+  text-align: center;
+  border: 0.9cqw solid transparent;
+  border-image: url('/assets/redesign/arena/plaque.webp') 30% 11% fill stretch;
+}
+.rendered-arena__cover { min-height: 0; position: relative; display: grid; place-items: center; background: #071d49; }
+.rendered-arena__cover > img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.rendered-arena__cover > img.rendered-arena__lock {
+  position: absolute;
+  width: 20%;
+  height: 25%;
+  object-fit: contain;
+  bottom: 7%;
+  right: 4%;
+  filter: drop-shadow(0 2px 3px #00132f);
+}
+.rendered-arena__card dl {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8cqw;
+  font-size: 1.6cqw;
+  font-weight: 700;
+  font-style: italic;
+}
+.rendered-arena__card dl div, .rendered-arena__card dd { display: flex; align-items: center; gap: .32cqw; }
+.rendered-arena__card dl div + div { border-left: 1px solid #6098c3; padding-left: .8cqw; }
+.rendered-arena__card dd { margin: 0; }
+.rendered-arena__card dd img { width: 1.5cqw; height: auto; }
+.rendered-arena__play {
+  width: 68%;
+  justify-self: center;
+  background: url('/assets/redesign/arena/play.webp') center / 100% 100% no-repeat;
+  border: 0;
+  cursor: pointer;
+  color: #141d2e;
+  font: italic 900 1.95cqw/1 Arial, sans-serif;
+  text-transform: uppercase;
+}
+.rendered-arena__play:disabled {
+  color: #fff;
+  background-image: url('/assets/redesign/arena/disabled.webp');
+  cursor: default;
+  font-size: 1.55cqw;
+}
+.rendered-arena__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  font-size: 1.6cqw;
+}
+.rendered-arena__footer p { min-width: 16cqw; text-align: center; margin: 0; }
+.rendered-arena__footer button { width: 2.9cqw; }
+.rendered-arena__footer button:last-child img { scale: -1 1; }
+.rendered-arena :is(a, button, [tabindex]):focus-visible { outline: 2px solid #fff273; outline-offset: -2px; }
+
+
+.rendered-arena__play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55cqw;
+}
+.rendered-arena__play img { width: 1.7cqw; height: auto; }
+
+.rendered-arena__card h2 span {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

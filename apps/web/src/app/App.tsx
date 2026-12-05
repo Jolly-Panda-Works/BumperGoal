@@ -96,7 +96,8 @@ function LevelUpDirector() {
 
 function SettingsRoute() {
   const location = useLocation();
-  return screenPreview || popupFrom(location)?.pathname === '/home' ? (
+  const from = popupFrom(location)?.pathname;
+  return screenPreview || from === '/home' || from === '/play/online' ? (
     <SettingsScreen />
   ) : (
     <Navigate to="/home" replace />
@@ -224,6 +225,12 @@ export function App() {
         )}
         <Route path="/welcome" element={<WelcomeScreen />} />
         <Route path="/tutorial" element={fullOnly(unrestrictedMode(<TutorialScreen />))} />
+        {!rakhtkan && (
+          <Route
+            path="/play/online"
+            element={<FirstRunGate>{unrestrictedMode(<OnlineScreen />)}</FirstRunGate>}
+          />
+        )}
         <Route path="/match" element={<MatchRoute />} />
         <Route
           path="/result"
@@ -244,7 +251,7 @@ export function App() {
           <Route path="/home" element={rakhtkan ? <RakhtkanHome /> : <HomeScreen />} />
           <Route path="/play/ai" element={fullOnly(<PlayAIScreen />)} />
           {rakhtkan && <Route path="/play/local" element={<FriendsScreen />} />}
-          <Route path="/play/online" element={unrestrictedMode(<OnlineScreen />)} />
+          {rakhtkan && <Route path="/play/online" element={unrestrictedMode(<OnlineScreen />)} />}
           <Route path="/play/online/search" element={unrestrictedMode(<MatchmakingScreen />)} />
           <Route path="/profile" element={fullOnly(<ProfileScreen />)} />
           <Route path="/profile/history/:kind/:matchId" element={<MatchStatsScreen />} />

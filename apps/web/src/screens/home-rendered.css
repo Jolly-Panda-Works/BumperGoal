@@ -8,16 +8,7 @@
   font-family: Arial, sans-serif;
 }
 
-.rendered-home__frame {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(100%, 200dvh);
-  aspect-ratio: 2;
-  container-type: inline-size;
-  isolation: isolate;
-}
+.rendered-home__frame { isolation: isolate; }
 
 .rendered-home__stadium {
   position: absolute;
@@ -38,22 +29,6 @@
 .rendered-home__frame :is(a, button):focus-visible { z-index: 3; outline: 2px solid #53eaff; outline-offset: 2px; border-radius: 6px; }
 
 .rendered-home__logo { left: 2.26%; top: 1.36%; width: 28.73%; }
-.rendered-home__coins { left: 59.50%; top: 2.04%; width: 15.84%; }
-.rendered-home__gems { left: 76.13%; top: 2.04%; width: 16.18%; }
-.rendered-home__settings { left: 93.44%; top: 2.04%; width: 5.66%; }
-.rendered-home__wallet bdi {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  left: 30%;
-  width: 42%;
-  text-align: center;
-  font-size: 1.85cqw;
-  line-height: 1;
-  font-weight: 900;
-  font-style: italic;
-  text-shadow: 0 1px #0e2540;
-}
 .rendered-home__car {
   left: calc(12.6% + var(--car-offset-x, 0%));
   bottom: calc(24% - var(--car-offset-y, 0%));
