@@ -658,6 +658,7 @@ export class ThreeArena {
     selected.entity.add(Aiming({ angle: 0, power: 0, pointerId: event.pointerId }));
     this.drag = { entity: selected.entity, pointer: event.pointerId, start: selected.object.position.clone() };
     this.renderer.domElement.setPointerCapture(event.pointerId);
+    this.init.onAimStep?.(2);
     audio.play('tap');
     event.preventDefault();
   };
@@ -669,6 +670,7 @@ export class ThreeArena {
     const { angle, power } = shotFromGround(this.drag.start, at, this.orientation, settingsStore.get().aimSensitivity);
     this.drag.entity.set(Aiming, { angle, power, pointerId: event.pointerId });
     this.arrow.visible = power > 0;
+    this.init.onAimStep?.(power > 0 ? 3 : 2);
     this.arrow.position.x = this.drag.start.x;
     this.arrow.position.z = this.drag.start.z;
     this.arrow.setDirection(
@@ -693,6 +695,7 @@ export class ThreeArena {
 
   private pointerCancel = () => this.cancelAim();
   private cancelAim() {
+    if (this.drag) this.init.onAimStep?.(1);
     this.drag = undefined;
     clearAiming(this.init.controller.world);
     this.arrow.visible = false;

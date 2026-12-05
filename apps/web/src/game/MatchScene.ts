@@ -27,6 +27,7 @@ export interface SceneInit {
   theme: string;
   /** Presentation only: this side is shown at the bottom of the portrait pitch. */
   bottomSide?: Side;
+  onAimStep?: (step: 1 | 2 | 3) => void;
   onInvalidPress?: (reason: 'not_your_disc' | 'not_your_turn') => void;
   /** Shakes the page around the board (0..1); the React side owns the DOM. */
   onScreenShake?: (strength: number) => void;

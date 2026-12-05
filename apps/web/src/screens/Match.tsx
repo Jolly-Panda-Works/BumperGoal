@@ -96,10 +96,10 @@ function buildController(setup: MatchSetup, sim: Awaited<ReturnType<typeof creat
 }
 
 /** F-07: the match. React renders the HUD; Phaser renders the board. */
-export function MatchScreen({ coach }: { coach?: React.ReactNode }) {
+export function MatchScreen({ initialSetup }: { initialSetup?: MatchSetup }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const setup = matchSession.getSetup();
+  const setup = initialSetup ?? matchSession.getSetup();
   const ballId = useLocalProfile().ballId;
   const [controller, setController] = useState<MatchDriver | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -172,22 +172,12 @@ export function MatchScreen({ coach }: { coach?: React.ReactNode }) {
     );
   return (
     <WorldProvider world={controller.world}>
-      <MatchView key={controller.current.matchId} controller={controller} setup={setup} ballId={ballId} coach={coach} />
+      <MatchView key={controller.current.matchId} controller={controller} setup={setup} ballId={ballId} />
     </WorldProvider>
   );
 }
 
-function MatchView({
-  controller,
-  setup,
-  ballId,
-  coach,
-}: {
-  controller: MatchDriver;
-  setup: MatchSetup;
-  ballId: string;
-  coach?: React.ReactNode;
-}) {
+function MatchView({ controller, setup, ballId }: { controller: MatchDriver; setup: MatchSetup; ballId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // HUD reads the ECS world traits written by the controller.
@@ -395,6 +385,18 @@ function MatchView({
 
   const turnSide = state.turn.side;
   const humanTurn = controller.isHuman(turnSide);
+  const tutorial = setup.mode === 'tutorial';
+  const [aimStep, setAimStep] = useState<1 | 2 | 3>(1);
+  const [tutorialShot, setTutorialShot] = useState(false);
+  useEffect(() => {
+    if (tutorial && humanTurn && state.phase === 'SIMULATING') setTutorialShot(true);
+  }, [tutorial, humanTurn, state.phase]);
+  const showGuide = tutorial && !tutorialShot && humanTurn && state.phase === 'AWAIT_SHOT' && !pauseOpen;
+  const skipTutorial = () => {
+    const profile = profileStore.get();
+    profileStore.set({ tutorialDone: true });
+    navigate(profile.welcomed ? '/home' : '/welcome', { replace: true });
+  };
   const turnStatus =
     humanTurn && setup.mode !== 'local_pvp' ? t('match.yourTurn') : t('match.turnOf', { name: nameOf(turnSide) });
   const [turnNotice, setTurnNotice] = useState('');
@@ -473,7 +475,7 @@ function MatchView({
       </div>
       {voiceReady && voice.audioBlocked && <AudioUnlock onUnlock={() => void voiceChat.resumeAudio()} />}
       <div className="match__board">
-        {turnNotice && !banner && (
+        {turnNotice && !banner && !showGuide && (
           <div key={`${state.turn.seq}-${turnNotice}`} className="match-turn-notice" role="status">
             <bdi>{turnNotice}</bdi>
           </div>
@@ -485,6 +487,7 @@ function MatchView({
             bottomSide: playerSide,
             theme: themeOf(setup.arena),
             onScreenShake: screenShake,
+            onAimStep: tutorial ? setAimStep : undefined,
             onInvalidPress: (reason) =>
               showBanner(t(reason === 'not_your_disc' ? 'match.notYourDisc' : 'match.notYourTurn'), 1400),
           }}
@@ -500,7 +503,14 @@ function MatchView({
             {banner.text}
           </div>
         )}
-        {coach}
+        {showGuide && (
+          <aside className="match-tutorial" aria-label={t('tutorial.title')}>
+            <span aria-live="polite">{t(`tutorial.step${aimStep}`)}</span>
+            <Button size="sm" variant="ghost" onClick={skipTutorial}>
+              {t('tutorial.skip')}
+            </Button>
+          </aside>
+        )}
       </div>
       <Dialog
         open={pauseOpen}
