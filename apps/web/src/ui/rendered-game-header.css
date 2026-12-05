@@ -1,16 +1,12 @@
 .rendered-game-frame {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(100%, 200dvh);
-  aspect-ratio: 2;
+  inset: 0;
   box-sizing: border-box;
   container-type: inline-size;
 }
 .rendered-game-header {
   position: absolute;
-  inset: 0;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   z-index: 3;
   pointer-events: none;
 }

@@ -1,15 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { popupState } from '../app/popupRoutes';
 import { RenderedGameHeader } from '../ui/RenderedGameHeader';
-import { arenaPrize, arenasConfig, rulesConfig } from '@flickkick/config';
+import { arenaPrize, arenasConfig } from '@flickkick/config';
 import { arenaCoverUrl, assetUrl } from '../game/art';
 import { arenaName } from '../i18n/arenaName';
 import './arena-rendered.css';
 
 const builtInArt = new Set(['park', 'city', 'coast', 'capital', 'legends']);
-const artwork = (name: string) => assetUrl(`redesign/arena/${name}.webp`);
+const artwork = (name: string) => assetUrl(`redesign/arena/${name}.webp`) + '?revision=3';
 const amount = new Intl.NumberFormat('en-US');
 
 type Props = {
@@ -25,6 +25,40 @@ type Props = {
 export function ArenaSelect({ coins, gems, level, online, initialArena, onBack, onPlay }: Props) {
   const { t } = useTranslation('translation', { lng: 'en' });
   const list = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ pointerId: number; x: number; scrollLeft: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  function finishDrag(event: PointerEvent<HTMLDivElement>) {
+    const start = drag.current;
+    if (start?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    if (!start.moved) return;
+
+    const row = event.currentTarget;
+    const maximum = row.scrollWidth - row.clientWidth;
+    const current = row.scrollLeft;
+    const destination = Array.from(row.children).reduce((nearest, card) => {
+      const stop = Math.min(maximum, (card as HTMLElement).offsetLeft);
+      return Math.abs(stop - current) < Math.abs(nearest - current) ? stop : nearest;
+    }, 0);
+
+    if (Math.abs(current - destination) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      row.scrollLeft = destination;
+      delete row.dataset.dragging;
+      return;
+    }
+
+    row.dataset.dragging = 'settling';
+    row.scrollTo({ left: destination, behavior: 'smooth' });
+    clearTimeout(snapTimer.current);
+    snapTimer.current = setTimeout(() => {
+      delete row.dataset.dragging;
+    }, 650);
+  }
+
+  useEffect(() => () => clearTimeout(snapTimer.current), []);
   const location = useLocation();
 
   useEffect(() => {
@@ -32,15 +66,6 @@ export function ArenaSelect({ coins, gems, level, online, initialArena, onBack, 
     const card = row?.children[initialArena] as HTMLElement | undefined;
     if (row && card) row.scrollLeft = card.offsetLeft - (row.clientWidth - card.clientWidth) / 2;
   }, [initialArena]);
-
-  function browse(direction: number) {
-    const row = list.current;
-    if (!row) return;
-    row.scrollBy({
-      left: direction * row.clientWidth / 3,
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
-  }
 
   return (
     <section className="rendered-arena" aria-labelledby="arena-select-title" lang="en" dir="ltr">
@@ -52,7 +77,61 @@ export function ArenaSelect({ coins, gems, level, online, initialArena, onBack, 
           <h1 id="arena-select-title" className="rendered-arena__title">Arena Select</h1>
         </header>
         <RenderedGameHeader coins={coins} gems={gems} settingsState={popupState(location)} />
-        <div className="rendered-arena__list" ref={list} aria-label="Arenas" tabIndex={0}>
+        <div
+          className="rendered-arena__list"
+          ref={list}
+          aria-label="Arenas"
+          tabIndex={0}
+          onDragStart={(event) => event.preventDefault()}
+          onPointerDown={(event) => {
+            suppressClick.current = false;
+            clearTimeout(snapTimer.current);
+            const row = event.currentTarget;
+            if (row.dataset.dragging === 'settling') {
+              row.scrollTo({ left: row.scrollLeft, behavior: 'instant' });
+              delete row.dataset.dragging;
+            }
+            if (event.pointerType !== 'mouse' || event.button !== 0 || !event.isPrimary) return;
+            drag.current = {
+              pointerId: event.pointerId,
+              x: event.clientX,
+              scrollLeft: event.currentTarget.scrollLeft,
+              moved: false,
+            };
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (!start || start.pointerId !== event.pointerId) return;
+            if ((event.buttons & 1) === 0) {
+              finishDrag(event);
+              return;
+            }
+            const delta = event.clientX - start.x;
+            const row = event.currentTarget;
+            if (!start.moved) {
+              if (Math.abs(delta) < 6) return;
+              start.moved = true;
+              suppressClick.current = true;
+              row.dataset.dragging = 'true';
+              row.setPointerCapture(event.pointerId);
+            }
+            row.scrollLeft = start.scrollLeft - delta;
+          }}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onLostPointerCapture={finishDrag}
+          onScrollEnd={(event) => {
+            if (event.currentTarget.dataset.dragging !== 'settling') return;
+            clearTimeout(snapTimer.current);
+            delete event.currentTarget.dataset.dragging;
+          }}
+          onClickCapture={(event) => {
+            if (!suppressClick.current || event.detail === 0) return;
+            suppressClick.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
           {arenasConfig.arenas.map((arena, index) => {
             const locked = level < arena.minLevel;
             const canPlay = !locked && online && coins >= arena.entryFee;
@@ -70,18 +149,12 @@ export function ArenaSelect({ coins, gems, level, online, initialArena, onBack, 
                 </dl>
                 <button type="button" className="rendered-arena__play" disabled={!canPlay}
                   aria-label={canPlay ? `Play ${name}` : undefined} onClick={() => onPlay(arena.id)}>
-                  {canPlay && <img src={artwork('play-icon')} alt="" />}
-                  {locked ? `Locked · Lv. ${arena.minLevel}` : !online ? 'Offline' : coins < arena.entryFee ? 'Not enough coins' : 'Play'}
+                  {locked ? `Locked · Lv. ${arena.minLevel}` : !online ? 'Offline' : coins < arena.entryFee ? 'Not enough coins' : null}
                 </button>
               </article>
             );
           })}
         </div>
-        <footer className="rendered-arena__footer">
-          <button type="button" onClick={() => browse(-1)} aria-label="Previous arenas"><img src={artwork('back')} alt="" /></button>
-          <p>{online ? `${rulesConfig.goalsToWin} goals to win` : 'Connect to play online'}</p>
-          <button type="button" onClick={() => browse(1)} aria-label="More arenas"><img src={artwork('back')} alt="" /></button>
-        </footer>
       </div>
     </section>
   );

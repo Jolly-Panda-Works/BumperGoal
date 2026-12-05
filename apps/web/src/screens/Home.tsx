@@ -92,13 +92,15 @@ export function HomeScreen() {
         </div>
         <Link className="rendered-home__change" to="/locker" aria-label="Change car">{sprite('change')}</Link>
 
-        <Link className="rendered-home__primary" to={restrictedDebugModes ? '/play/local' : '/play/online'}
-          state={restrictedDebugModes ? popupState(location) : undefined}
-          aria-haspopup={restrictedDebugModes ? 'dialog' : undefined} aria-label="Play Online">{sprite('primary')}</Link>
-        <Link className="rendered-home__practice" to="/play/ai" state={popupState(location)}
-          aria-haspopup="dialog" aria-label="Practice">{sprite('practice')}</Link>
-        <Link className="rendered-home__local" to="/play/local" state={popupState(location)}
-          aria-haspopup="dialog" aria-label="Play Local">{sprite('local')}</Link>
+        <div className="rendered-home__modes" aria-label="Play modes">
+          <Link className="rendered-home__primary" to={restrictedDebugModes ? '/play/local' : '/play/online'}
+            state={restrictedDebugModes ? popupState(location) : undefined}
+            aria-haspopup={restrictedDebugModes ? 'dialog' : undefined} aria-label="Play Online">{sprite('primary')}</Link>
+          <Link className="rendered-home__practice" to="/play/ai" state={popupState(location)}
+            aria-haspopup="dialog" aria-label="Practice">{sprite('practice')}</Link>
+          <Link className="rendered-home__local" to="/play/local" state={popupState(location)}
+            aria-haspopup="dialog" aria-label="Play Local">{sprite('local')}</Link>
+        </div>
 
         {editingCamera && (
           <section className="rendered-home__camera-editor" aria-label="Car camera editor">
