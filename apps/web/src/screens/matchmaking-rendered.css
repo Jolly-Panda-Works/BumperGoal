@@ -1,0 +1,144 @@
+.rendered-matchmaking {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #f3f8ff;
+  background: #101f46;
+  font-family: Arial, sans-serif;
+}
+.rendered-matchmaking__frame { isolation: isolate; container-type: size; }
+.rendered-matchmaking__stadium {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.70);
+  z-index: -1;
+}
+.rendered-matchmaking__header {
+  position: absolute;
+  inset: max(1.7%, env(safe-area-inset-top)) 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: .3cqh;
+}
+.rendered-matchmaking__header h1 { width: min(41cqw, 90cqh); height: 11cqh; margin: 0; }
+.rendered-matchmaking__header h1 img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rendered-matchmaking__header p { margin: 0; font-size: min(2.15cqw, 4.2cqh); font-weight: 800; text-shadow: 0 2px 3px #102749; }
+.rendered-matchmaking__versus {
+  position: absolute;
+  inset: 18% max(10%, env(safe-area-inset-right)) 25% max(10%, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12% minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+}
+.rendered-matchmaking__card {
+  width: min(100%, 69cqh);
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 15% minmax(0, 1fr) 24%;
+  place-items: center;
+  padding: 3cqh 1.5cqw;
+}
+.rendered-matchmaking__card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: -1;
+  filter: drop-shadow(0 3px 4px #0716289c);
+}
+.rendered-matchmaking__card h2 {
+  width: 90%;
+  text-align: center;
+  margin: 0;
+  font-size: min(2.15cqw, 4.1cqh);
+  line-height: 1;
+  font-style: italic;
+  text-shadow: 0 2px #081529;
+}
+.rendered-matchmaking__vehicle, .rendered-matchmaking__avatar {
+  min-height: 0;
+  width: 86%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #08172d);
+}
+.rendered-matchmaking__avatar { width: 56%; }
+.rendered-matchmaking__card:first-child .rendered-matchmaking__vehicle { scale: 1.3; }
+.rendered-matchmaking__card p {
+  width: 86%;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  line-height: 1.15;
+  font-size: min(2.2cqw, 4.4cqh);
+  font-weight: 900;
+}
+.rendered-matchmaking__card bdi { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rendered-matchmaking__card p span { font-size: .64em; font-weight: 600; color: #d6ebff; }
+.rendered-matchmaking__vs { display: block; width: 100%; height: auto; }
+.rendered-matchmaking__stakes {
+  position: absolute;
+  top: 75.5%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 1.4cqw;
+  margin: 0;
+  font-size: min(1.6cqw, 3.2cqh);
+  font-style: italic;
+  font-weight: 800;
+  white-space: nowrap;
+  text-shadow: 0 2px 3px #101f46;
+}
+.rendered-matchmaking__stakes div, .rendered-matchmaking__stakes dd { display: flex; align-items: center; gap: .4cqw; margin: 0; }
+.rendered-matchmaking__stakes img { width: min(1.65cqw, 3.3cqh); height: auto; }
+.rendered-matchmaking__status {
+  position: absolute;
+  top: 81%;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4cqw 1cqw;
+  text-align: center;
+  font-size: min(1.65cqw, 3.3cqh);
+  text-shadow: 0 2px 3px #101f46;
+}
+.rendered-matchmaking__error { color: #ffe3e3; max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rendered-matchmaking__actions {
+  position: absolute;
+  inset: auto 0 max(2%, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 1cqw;
+  height: 10cqh;
+}
+.rendered-matchmaking__actions button { padding: 0; border: 0; cursor: pointer; }
+.rendered-matchmaking__actions button:focus-visible { outline: 0; filter: drop-shadow(0 0 4px #53eaff); }
+.rendered-matchmaking__cancel { width: min(25cqw, 53cqh); background: transparent; }
+.rendered-matchmaking__cancel img { display: block; width: 100%; height: 100%; object-fit: contain; scale: 1.55; pointer-events: none; }
+.rendered-matchmaking__retry {
+  width: min(18cqw, 38cqh);
+  color: #fff;
+  background: url('/assets/redesign/arena/disabled.webp?revision=3') center / contain no-repeat;
+  font: italic 900 min(1.7cqw, 3.4cqh)/1 Arial, sans-serif;
+}
+

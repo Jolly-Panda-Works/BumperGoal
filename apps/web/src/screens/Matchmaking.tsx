@@ -1,4 +1,5 @@
 import { CarSelect } from './CarSelect';
+import { RenderedMatchmaking } from './RenderedMatchmaking';
 import { activateEquipment } from '../services/equipment';
 import { Notice } from '../ui/toast';
 import { BOT_SEARCH_MS, localOnlineEnabled } from '../services/localRanked';
@@ -14,9 +15,8 @@ import { uiUrl } from '../game/art';
 import { formatNumber } from '../i18n';
 import { matchSession } from '../services/matchSession';
 import { getOnline, getSocket, onSocket, rpc } from '../services/online';
-import { Avatar, Button, Card, Dialog, PriceTag, ScreenHeader, ArtImage } from '../ui/components';
+import { Avatar, Button, Card, PriceTag, ScreenHeader, ArtImage } from '../ui/components';
 import { ArcadeIcon } from '../ui/ArcadeIcon';
-import { RiveMotion } from '../ui/RiveMotion';
 import { rakhtkan } from '../services/gameVariant';
 import { useSettings } from '../services/settings';
 import { usePopupReturn } from '../app/popupRoutes';
@@ -52,8 +52,26 @@ const COUNTDOWN_MS = { human: 3000, bot: 3000, resume: 600 };
  */
 export function MatchmakingScreen() {
   const { close } = usePopupReturn('/play/online');
+  const [params] = useSearchParams();
+  const { t } = useTranslation('translation', { lng: 'en' });
   const profile = useLocalProfile();
   const [ready, setReady] = useState(false);
+  const review = import.meta.env.DEV && params.get('review');
+  if (review === 'searching' || review === 'found') {
+    const arena = arenasConfig.arenas.find((entry) => entry.id === params.get('arena')) ?? arenasConfig.arenas[0]!;
+    return (
+      <RenderedMatchmaking
+        player={{ name: profile.displayName, teamId: profile.teamId, level: profile.knownLevel }}
+        opponent={review === 'found' ? { name: 'Nova', avatarId: 'bot', level: profile.knownLevel, isBot: true } : undefined}
+        arena={arenaName(arena.id, t, 'en')}
+        fee={arena.entryFee}
+        prize={arenaPrize(arena)}
+        status={review === 'found' ? 'Opponent found' : 'Searching for an opponent'}
+        detail={review === 'found' ? 'Starting in 3…' : '00:04'}
+        onCancel={close}
+      />
+    );
+  }
   if (rakhtkan || ready) return <ActiveMatchmaking />;
   return (
     <CarSelect
@@ -69,7 +87,7 @@ export function MatchmakingScreen() {
 function ActiveMatchmaking() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { overPage, close } = usePopupReturn('/play/online');
+  const { close } = usePopupReturn('/play/online');
   const [params] = useSearchParams();
   const arena = arenasConfig.arenas.find((a) => a.id === params.get('arena')) ?? arenasConfig.arenas[0]!;
   const profile = useLocalProfile();
@@ -235,11 +253,42 @@ function ActiveMatchmaking() {
     close();
   };
 
+  if (!rakhtkan) {
+    const preview = phase.kind === 'found' ? phase.preview : undefined;
+    const status = {
+      starting: 'Connecting…',
+      searching: 'Searching for an opponent',
+      resolving: 'Loading opponent…',
+      found: preview?.started ? 'Rejoining match' : 'Opponent found',
+      error: 'Could not start matchmaking',
+    }[phase.kind];
+    const elapsed = phase.kind === 'searching' ? Math.max(0, Math.floor((now - phase.startedAt) / 1000)) : undefined;
+    const detail = phase.kind === 'found'
+      ? `Starting in ${Math.max(0, Math.ceil((COUNTDOWN_MS[phase.opponent] - (now - phase.at)) / 1000))}…`
+      : elapsed === undefined
+        ? undefined
+        : `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+    return (
+      <RenderedMatchmaking
+        player={{ name: profile.displayName, teamId: profile.teamId, level: profile.knownLevel }}
+        opponent={preview?.opponent}
+        arena={arenaName(arena.id, t, 'en')}
+        fee={preview?.entryFee ?? arena.entryFee}
+        prize={preview?.prize ?? arenaPrize(arena)}
+        status={status}
+        detail={detail}
+        error={phase.kind === 'error' ? phase.message : undefined}
+        onRetry={phase.kind === 'error' ? () => {
+          setPhase({ kind: 'starting' });
+          setAttempt((a) => a + 1);
+        } : undefined}
+        onCancel={cancel}
+      />
+    );
+  }
+
   const stage = (
     <Card className="mm-card mm-showdown">
-      {!rakhtkan && (phase.kind === 'starting' || phase.kind === 'searching' || phase.kind === 'resolving') && (
-        <RiveMotion className="arcade-search-clock" motion="search" fallback="arcade/icons/clock.webp" />
-      )}
       <MatchmakingStage
         player={{ name: profile.displayName, avatarId: profile.avatarId, level: profile.knownLevel }}
         preview={phase.kind === 'found' ? phase.preview : undefined}
@@ -288,16 +337,6 @@ function ActiveMatchmaking() {
       )}
     </Card>
   );
-  if (!rakhtkan) {
-    return (
-      <>
-        {!overPage && <div className="arcade-matchmaking-scene" aria-hidden="true" />}
-        <Dialog open title={t('mm.title')} className="arcade-matchmaking-dialog" onClose={cancel}>
-          {stage}
-        </Dialog>
-      </>
-    );
-  }
   return (
     <PanelScreen className="matchmaking">
       <ScreenHeader title={t('mm.title')} onBack={cancel} />
