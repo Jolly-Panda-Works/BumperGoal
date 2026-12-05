@@ -45,11 +45,11 @@
   background-color: #121b48;
 }
 
-.bumper-panels body :is(.btn, .icon-btn, .cartoon-button),
 .bumper-panels .segmented {
   background: transparent;
 }
 
+.bumper-panels body :is(.btn, .icon-btn, .cartoon-button),
 .bumper-panels body :is(.segmented, .tabs, .avatar-choices, .local-team, .settings-layout__nav) > button,
 .bumper-panels body :is(.voice-reason, .voice-unlock),
 .bumper-panels body :is(.admin, .dash) button,
@@ -571,4 +571,24 @@
     inline-size: min(94vw, 890px);
     width: min(94vw, 890px);
   }
+}
+
+.bumper-panels
+  body
+  .arcade-friendly-dialog
+  :is(.segmented > button, .local-team > button, .dialog__actions > .btn, .dialog__header > .icon-btn) {
+  --friendly-button-art: url('/assets/arcade/surfaces/button-blue.webp');
+  background: none !important;
+  border-image: var(--friendly-button-art) 43 70 fill / 9px 13px stretch !important;
+}
+
+.bumper-panels
+  body
+  .arcade-friendly-dialog
+  :is(
+    .segmented > button[aria-checked='true'],
+    .local-team > button[aria-checked='true'],
+    .dialog__actions > .btn--primary
+  ) {
+  --friendly-button-art: url('/assets/arcade/surfaces/button-gold.webp');
 }
